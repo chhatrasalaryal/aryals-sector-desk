@@ -37,7 +37,7 @@ INDEX_TICKERS = {
     "Smallcap 250": ["NIFTYSMLCAP250.NS", "^CNXSC", "NIFTY_SMLCAP_100.NS"],
     "Nifty Bank": ["^NSEBANK"],
 }
-MAX_NEW_INDUSTRY_LOOKUPS = int(os.environ.get("MAX_INDUSTRY_LOOKUPS", "500"))
+MAX_NEW_INDUSTRY_LOOKUPS = int(os.environ.get("MAX_INDUSTRY_LOOKUPS", "1600"))
 
 
 def _get(url, tries=3):

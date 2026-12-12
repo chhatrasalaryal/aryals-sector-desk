@@ -54,6 +54,13 @@ def zigzag_contractions(h, l, pct=0.03):
     return drops
 
 
+def uptrend(c, ind):
+    """Stage 2 and strong: price > 50 EMA > 200 EMA, 50 EMA rising, RS >= 70."""
+    e50, e200 = ind["e50"], ind["e200"]
+    return (len(c) > 60 and c[-1] > e50[-1] > e200[-1] and e50[-1] > e50[-21]
+            and ind["rs"] >= 70)
+
+
 # ---------------------------------------------------------------- Daily Flag
 def daily_flag(o, h, l, c, v, ind):
     n = len(c)
@@ -139,8 +146,9 @@ def vcp(o, h, l, c, v, ind):
 # ------------------------------------------------------------ Flag / HT Flag
 def flag(o, h, l, c, v, ind):
     n = len(c)
-    if n < 60:
+    if n < 60 or not uptrend(c, ind):
         return None
+    v50 = np.mean(v[-50:])
     for p in range(n - 4, n - 22, -1):  # pole top, flag 3-20 bars long
         if h[p] < np.max(h[p:]):
             continue
@@ -159,7 +167,7 @@ def flag(o, h, l, c, v, ind):
             fdepth = (h[p] - fl) / h[p]
             if fdepth > deep or (h[p] - fl) > 0.5 * (h[p] - l[a]):
                 continue
-            if np.mean(v[p + 1:]) > 0.75 * np.mean(v[a:p + 1]):
+            if np.mean(v[p + 1:]) > 0.75 * np.mean(v[a:p + 1]) or np.mean(v[a:p + 1]) < 1.2 * v50:
                 continue
             entry = float(np.max(h[-3:]))
             return {"setup": label, "entry": entry, "stop": float(fl), "start": float(l[a]),
@@ -183,7 +191,7 @@ def strong_start(o, h, l, c, v, ind):
         return None
     r = c[1:] / c[:-1] - 1
     dots = int(np.sum((r[-w:] >= 0.05) & (v[1:][-w:] >= 5e5)))
-    if dots < 1:
+    if dots < 2 or c[-1] < ind["e20"][-1]:
         return None
     if (h[-1] - l[-1]) / c[-1] * 100 > 0.6 * ind["adr"]:
         return None
@@ -191,13 +199,13 @@ def strong_start(o, h, l, c, v, ind):
             "ladder": "std",
             "note": f"buying force {force*100:.0f}%, {dots} purple dot(s), {(1-c[-1]/hi)*100:.0f}% off high"
                     " · needs gap-up + 10% of ADV by 9:20",
-            "plus": int(dots >= 2) + int(c[-1] > ind["e20"][-1])}
+            "plus": int(dots >= 3) + int(force >= 0.5)}
 
 
 # ------------------------------------------------------------ Cup & Handle
 def cup_handle(o, h, l, c, v, ind):
     n = len(c)
-    if n < 120:
+    if n < 120 or not uptrend(c, ind) or c[-1] < 0.85 * ind["hi52"]:
         return None
     v50 = np.mean(v[-50:])
     for r in range(n - 6, n - 26, -1):  # right lip, handle 5-25 bars

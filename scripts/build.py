@@ -17,7 +17,7 @@ import setups as S  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IST = timezone(timedelta(hours=5, minutes=30))
 MIN_TURNOVER = 1e7      # Rs 1 Cr median daily traded value to count as tradable
-MIN_SECTOR = 4          # stocks needed to rank a sector
+MIN_SECTOR = 6          # stocks needed to rank a sector
 
 
 def pct_rank(s):
