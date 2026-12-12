@@ -283,7 +283,7 @@ function renderWL(){var rows=WL.map(function(s){return STK[s]}).filter(Boolean);
 
 function render(){var m=D.meta,mk=D.market;
  $("meta").innerHTML="Data as of <b>"+esc(m.as_of)+"</b> · updated "+esc(m.updated)+" · "+f(m.scanned,0)+" stocks scanned, "+f(m.tradable,0)+" tradable";
- $("mstat").innerHTML='<span class="badge '+(mk.healthy?"ok":"no")+'">'+(mk.healthy?"● ":"▲ ")+esc(mk.status)+"</span>";
+ $("mstat").innerHTML='<a class="badge '+(mk.tone==="good"||(!mk.tone&&mk.healthy)?"ok":mk.tone==="bad"?"bad":"no")+'" href="swing.html#should" style="text-decoration:none">'+(mk.healthy?"● ":"▲ ")+esc(mk.status)+"</a>";
  if(m.sample)$("sampleNote").innerHTML='<div class="sample"><b>Sample data.</b> These numbers are made up for testing. Real NSE data appears after the first daily run on GitHub.</div>';
  $("strip").innerHTML=D.indices.map(function(i){return'<div class="ix"><b>'+esc(i.name)+"</b><span>"+(i.last!=null?f(i.last,0):"")+"</span> "+pc(i.r1d)+
   '<div class="note">1W '+pc(i.r1w)+" · 1M "+pc(i.r1m)+"<br>"+f(Math.abs(i.pfh),1)+"% below 1Y high</div></div>"}).join("");

@@ -23,7 +23,7 @@ nav.jump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
 nav.jump a{padding:5px 12px;border:1px solid var(--edge);border-radius:999px;background:var(--card);font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;box-shadow:var(--sh2)}
 nav.jump a:hover{background:var(--y)}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-weight:700;font-size:13px;border:1px solid var(--edge);box-shadow:var(--sh2);color:var(--ink)}
-.badge.ok{background:var(--g)}.badge.no{background:var(--y)}
+.badge.ok{background:var(--g)}.badge.no{background:var(--y)}.badge.bad{background:var(--pk)}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}
 .card{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:16px 18px;grid-column:span 12;min-width:0;box-shadow:var(--sh)}
 .c6{grid-column:span 6}.c4{grid-column:span 4}.c8{grid-column:span 8}

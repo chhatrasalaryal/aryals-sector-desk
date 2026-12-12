@@ -304,15 +304,20 @@ def main():
         import fetch
         raw = fetch.load_all()
     data = analyze(raw)
-    out = os.path.join(ROOT, "docs", "data.json")
-    with open(out, "w") as fh:
-        json.dump(data, fh, separators=(",", ":"), allow_nan=False)
     import momentum
     sw = momentum.analyze(raw, data)
+    sh = sw["should"]
+    data["market"]["healthy"] = sh["frame"] == "Go"
+    data["market"]["status"] = {"Go": "Go: full size", "Play small": "Play small: half size",
+                                "Sit out": "Sit out: stay mostly in cash"}[sh["frame"]] + f" ({sh['passed']}/{sh['total']} checks)"
+    data["market"]["tone"] = sh["tone"]
     with open(os.path.join(ROOT, "docs", "swing.json"), "w") as fh:
         json.dump(sw, fh, separators=(",", ":"), allow_nan=False, default=lambda o: o.item() if hasattr(o, "item") else str(o))
     print(f"swing.json: {sw['n_leaders']} leaders, top groups {[t['sector'] for t in sw['top']]}, "
           f"{len(sw['ipos'])} IPOs, verdict {sw['should']['frame']}")
+    out = os.path.join(ROOT, "docs", "data.json")
+    with open(out, "w") as fh:
+        json.dump(data, fh, separators=(",", ":"), allow_nan=False)
     print(f"wrote {out}: {data['meta']['tradable']} tradable, {len(data['sectors'])} sectors, "
           f"{len(data['daily'])} daily + {len(data['weekly'])} weekly setups")
 

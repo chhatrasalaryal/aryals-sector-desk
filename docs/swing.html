@@ -62,15 +62,15 @@
 
 <div class="grid">
 <section class="card" id="mm"><h2>Market momentum</h2>
-<p class="sub">Momentum score = share of the big moves (4%+ on rising volume) over the last 10 sessions that were up. 50 means buyers and sellers are even.</p>
-<div class="mmrow"><div><div class="big" id="mmNum"></div><div class="note">score today</div></div>
+<p class="sub">Momentum score = 10-day average of (stocks up 4%+ on rising volume − stocks down 4%+ on rising volume), as % of tradable stocks. Above 0 = buyers pushing harder. The zone compares today with the score's own last year.</p>
+<div class="mmrow"><div><div class="big" id="mmNum"></div><div class="note" id="mmPct">score today</div></div>
 <div><span class="zone" id="mmZone"></span><div style="margin-top:8px;font-size:15px" id="mmSize"></div></div>
 <div class="tiles" id="mmTiles" style="flex:1;min-width:280px;margin:0"></div></div>
 <div class="zones" id="mmZones"></div>
 <p id="mmFlat" style="margin:8px 0"></p>
 <p style="margin:0 0 10px"><b>Profit booking:</b> <span id="mmBook"></span></p>
 <svg class="chart" id="mmChart" viewBox="0 0 1000 190" role="img" aria-label="Momentum score, last 30 sessions"></svg>
-<div class="legend"><span><i style="background:var(--good)"></i>45+ (half size or more)</span><span><i style="background:var(--warn)"></i>35–45</span><span><i style="background:var(--bad)"></i>below 35</span><span>Dashed lines: 45 and 55</span></div>
+<div class="legend"><span><i style="background:var(--good)"></i>Strong / Good</span><span><i style="background:var(--warn)"></i>Mixed</span><span><i style="background:var(--bad)"></i>Weak / Very weak</span><span>Dashed lines: where Mixed starts and ends</span></div>
 <h3 style="font:700 12px var(--sans);text-transform:uppercase;letter-spacing:.08em;margin:16px 0 6px">Last 7 days</h3>
 <div class="tw"><table id="tMM"></table></div></section>
 
@@ -165,12 +165,15 @@ function pb(a){return a&&a.length?'<span class="pbk">'+esc(a.join(", "))+"</span
 function tvList(a){var u=[];a.forEach(function(s){if(u.indexOf(s)<0)u.push(s)});return{t:u.map(function(s){return"NSE:"+s}).join(","),n:u.length+" stocks"}}
 
 // ---------------------------------------------------------- charts
-function mmChart(h){var svg=$("mmChart"),W=1000,H=190,pl=30,pr=6,pt=8,pb=22,iw=W-pl-pr,ih=H-pt-pb;svg.innerHTML="";
- [0,25,50,75,100].forEach(function(v){var y=pt+ih-v/100*ih;svg.appendChild(el("line",{x1:pl,x2:W-pr,y1:y,y2:y,stroke:"var(--grid)"}));txt(svg,pl-5,y+3,v,{"text-anchor":"end"})});
- [45,55].forEach(function(v){var y=pt+ih-v/100*ih;svg.appendChild(el("line",{x1:pl,x2:W-pr,y1:y,y2:y,stroke:"var(--ink2)","stroke-dasharray":"4 4","stroke-opacity":.6}))});
- var bw=iw/h.length;h.forEach(function(d,i){var v=d.mm||0,x=pl+i*bw+1,hh=v/100*ih,col=v>=45?"var(--good)":v>=35?"var(--warn)":"var(--bad)";
-  svg.appendChild(el("path",{d:rTop(x,pt+ih-hh,bw-2,hh,4),fill:col}));
-  var hit=el("rect",{x:pl+i*bw,y:pt,width:bw,height:ih,fill:"transparent"});hit.addEventListener("mousemove",function(e){showTip(e,"<b>"+fd(d.d)+"</b><br>Score "+f(d.mm,1)+" · "+esc(d.z))});
+function mmChart(h,cuts){var svg=$("mmChart"),W=1000,H=190,pl=40,pr=6,pt=8,pb=22,iw=W-pl-pr,ih=H-pt-pb;svg.innerHTML="";
+ var vals=h.map(function(d){return d.mm||0}).concat([cuts["40"],cuts["60"],0]),lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),pad=(hi-lo)*.1||1;lo-=pad;hi+=pad;
+ function Y(v){return pt+ih-(v-lo)/(hi-lo)*ih}
+ for(var g=0;g<=4;g++){var v=lo+(hi-lo)*g/4,y=Y(v);svg.appendChild(el("line",{x1:pl,x2:W-pr,y1:y,y2:y,stroke:"var(--grid)"}));txt(svg,pl-5,y+3,f(v,1),{"text-anchor":"end"})}
+ svg.appendChild(el("line",{x1:pl,x2:W-pr,y1:Y(0),y2:Y(0),stroke:"var(--ink)","stroke-opacity":.5}));
+ ["40","60"].forEach(function(k){var y=Y(cuts[k]);svg.appendChild(el("line",{x1:pl,x2:W-pr,y1:y,y2:y,stroke:"var(--ink2)","stroke-dasharray":"4 4","stroke-opacity":.7}))});
+ var bw=iw/h.length;h.forEach(function(d,i){var v=d.mm||0,x=pl+i*bw+1,y0=Y(0),y1=Y(v),col=d.tone==="good"?"var(--good)":d.tone==="warn"?"var(--warn)":"var(--bad)";
+  svg.appendChild(el("path",{d:v>=0?rTop(x,y1,bw-2,y0-y1,4):rBot(x,y0,bw-2,y1-y0,4),fill:col}));
+  var hit=el("rect",{x:pl+i*bw,y:pt,width:bw,height:ih,fill:"transparent"});hit.addEventListener("mousemove",function(e){showTip(e,"<b>"+fd(d.d)+"</b><br>Score "+f(d.mm)+"<br>"+esc(d.z)+" · better than "+d.p+"% of the last year")});
   hit.addEventListener("mouseleave",hideTip);svg.appendChild(hit)});
  [0,10,20,h.length-1].forEach(function(i){txt(svg,pl+i*bw+bw/2,H-5,fd(h[i].d),{"text-anchor":"middle"})})}
 function udChart(data){var svg=$("udChart"),W=1000,H=180,pl=30,pr=6,pt=8,pb=20,iw=W-pl-pr,ih=H-pt-pb;svg.innerHTML="";
@@ -212,19 +215,19 @@ function shareChart(s){var svg=$("shareChart"),W=560,H=280,pl=34,pr=6,pt=10,pb=2
 // ---------------------------------------------------------- render
 function render(){var m=D.momentum,s=D.should,fl=D.flow;
  $("meta").innerHTML="Data as of <b>"+esc(D.meta.as_of)+"</b> · updated "+esc(D.meta.updated)+" · "+f(s.vitals.n,0)+" tradable stocks · "+D.n_leaders+" momentum leaders";
- $("mstat").innerHTML='<span class="badge '+(s.tone==="good"?"ok":"no")+'">'+esc(s.frame)+" · "+s.passed+"/"+s.total+" checks</span>";
+ $("mstat").innerHTML='<span class="badge '+(s.tone==="good"?"ok":s.tone==="bad"?"bad":"no")+'">'+esc(s.frame)+" · "+s.passed+"/"+s.total+" checks</span>";
  if(D.meta.sample)$("sampleNote").innerHTML='<div class="sample"><b>Sample data.</b> Made-up numbers for testing.</div>';
  // momentum
- $("mmNum").textContent=f(m.mm,1);$("mmZone").textContent=m.zone.name;$("mmZone").className="zone t-"+m.zone.tone;
- $("mmSize").innerHTML="Size for <b>"+esc(m.next)+"</b>: <b>"+esc(m.zone.size)+"</b>";
+ $("mmNum").textContent=(m.mm>0?"+":"")+f(m.mm);$("mmZone").textContent=m.zone.name;$("mmZone").className="zone t-"+m.zone.tone;
+ $("mmSize").innerHTML="Size for <b>"+esc(m.next)+"</b>: <b>"+esc(m.zone.size)+"</b>";$("mmPct").textContent="better than "+m.pct+"% of the last year";
  $("mmTiles").innerHTML=[["Big up / down, 10 days",'<span class="up">'+m.up10+'</span> / <span class="dn">'+m.dn10+"</span>"],["Advancers ÷ decliners, 10 days",f(m.breadth)],
   ["At 52-week high",f(m.hi)+"%"],["At 52-week low",f(m.lo)+"%"]].map(function(t){return'<div class="tile"><b>'+t[1]+"</b><span>"+t[0]+"</span></div>"}).join("");
- $("mmZones").innerHTML=m.zones.map(function(z,i){var hi=i?m.zones[i-1].from:null,rng=z.from<0?"below "+m.zones[i-1].from:hi?z.from+"–"+hi:z.from+"+";
+ $("mmZones").innerHTML=m.zones.map(function(z,i){var hi=i?m.zones[i-1].from:null,rng=z.from==null?"below "+f(m.zones[i-1].from):hi!=null?f(z.from)+" to "+f(hi):f(z.from)+"+";
   return'<span class="'+(z.name===m.zone.name?"on":"")+'">'+rng+" · "+esc(z.name)+" · "+esc(z.size)+"</span>"}).join("");
- $("mmFlat").innerHTML="If the market stays flat tomorrow, the score will be about <b>"+f(m.flat,1)+"</b> ("+esc(m.flat_zone.toLowerCase())+").";
- $("mmBook").textContent=m.booking;mmChart(m.hist);
- table($("tMM"),[{h:"Date",l:1,r:function(x){return x.d}},{h:"Score",r:function(x){return"<b>"+f(x.mm,1)+"</b>"}},{h:"Up 4%+",r:function(x){return'<span class="up">'+x.up+"</span>"}},
-  {h:"Down 4%+",r:function(x){return'<span class="dn">'+x.dn+"</span>"}},{h:"If flat",r:function(x){return f(x.flat,1)}},{h:"Adv ÷ dec",r:function(x){return f(x.breadth)}},
+ $("mmFlat").innerHTML="If the market stays flat tomorrow, the score will be about <b>"+f(m.flat)+"</b> ("+esc(m.flat_zone.toLowerCase())+").";
+ $("mmBook").textContent=m.booking;mmChart(m.hist,m.cuts);
+ table($("tMM"),[{h:"Date",l:1,r:function(x){return x.d}},{h:"Score",r:function(x){return"<b>"+f(x.mm)+"</b>"}},{h:"Zone",l:1,r:function(x){return esc(x.z)+' <span class="mut">'+x.p+"%</span>"}},{h:"Up 4%+",r:function(x){return'<span class="up">'+x.up+"</span>"}},
+  {h:"Down 4%+",r:function(x){return'<span class="dn">'+x.dn+"</span>"}},{h:"If flat",r:function(x){return f(x.flat)}},{h:"Adv ÷ dec",r:function(x){return f(x.breadth)}},
   {h:"52W highs",r:function(x){return f(x.hi)+"%"}},{h:"52W lows",r:function(x){return f(x.lo)+"%"}}],m.last7.slice().reverse());
  // should
  $("sBanner").className="banner t-"+s.tone;$("sBanner").innerHTML='<b class="f">'+esc(s.frame)+"</b><span>"+esc(s.text)+'</span><span class="chip">'+s.passed+" of "+s.total+" checks pass</span>";

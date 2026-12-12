@@ -11,9 +11,11 @@ import pandas as pd
 MIN_TURNOVER = 1e7            # Rs 1 Cr median daily traded value
 MIN_GROUP = 5                 # stocks needed to judge a group
 TOP_N = 5
-# Momentum score zones: share of big moves (4%+ on rising volume) that were UP, last 10 sessions
-ZONES = [(65, "Strong", "Full size", "good"), (55, "Good", "Three-quarter size", "good"),
-         (45, "Mixed", "Half size", "warn"), (35, "Weak", "Quarter size", "bad"),
+# Momentum score = 10-day average of (stocks up 4%+ on rising volume minus stocks down 4%+ on
+# rising volume), as % of tradable stocks. Zones come from the score's own last-year history,
+# so "Strong" always means strong compared with what is normal.
+ZONES = [(80, "Strong", "Full size", "good"), (60, "Good", "Three-quarter size", "good"),
+         (40, "Mixed", "Half size", "warn"), (20, "Weak", "Quarter size", "bad"),
          (-1, "Very weak", "Sit out: stay in cash", "bad")]
 BOOKING = {
     "Strong": "Let winners run: book 1/3 at 3R, 1/3 at 5R, trail the rest on the 10 EMA.",
@@ -32,9 +34,10 @@ def r(x, n=2):
         return None
 
 
-def zone(mm):
+def zone(pct):
+    """pct = percentile (0-100) of today's score within the last year."""
     for lo, name, size, tone in ZONES:
-        if mm >= lo:
+        if pct >= lo:
             return {"name": name, "size": size, "tone": tone}
     return {"name": "Very weak", "size": "Sit out", "tone": "bad"}
 
@@ -73,29 +76,47 @@ def analyze(raw, main):
     lo52 = Ll.rolling(252, min_periods=120).min()
     newlo = ((Ll <= lo52) & Ll.notna()).sum(axis=1) / Cl.notna().sum(axis=1) * 100
 
-    def mm_at(i, flat=False):
-        a = i - 9 + (1 if flat else 0)
-        u, d = up4.iloc[a:i + 1].sum(), dn4.iloc[a:i + 1].sum()
-        return 100 * u / (u + d) if (u + d) else 50.0
+    tradable = Cl.notna().sum(axis=1).replace(0, np.nan)
+    net = ((up4 - dn4) / tradable * 100).fillna(0)
 
-    mm_hist = [{"d": idx[i].strftime("%Y-%m-%d"), "mm": r(mm_at(i), 1), "z": zone(mm_at(i))["name"]}
-               for i in range(n - 30, n)]
+    def mm_at(i, flat=False):
+        w = net.iloc[i - 9 + (1 if flat else 0):i + 1]
+        return float(w.sum() / 10)
+
+    mm_series = pd.Series([mm_at(i) for i in range(max(10, n - 260), n)], index=idx[max(10, n - 260):n])
+
+    def pct_of(v, upto):
+        hist = mm_series.loc[:upto].iloc[-250:]
+        return float((hist < v).mean() * 100) if len(hist) > 20 else 50.0
+
+    def zinfo(i, flat=False):
+        v = mm_at(i, flat)
+        p = pct_of(v, idx[i])
+        return v, p, zone(p)
+
+    cuts = {q: float(np.percentile(mm_series.iloc[-250:], q)) for q in (20, 40, 60, 80)}
+    mm_hist = []
+    for i in range(n - 30, n):
+        v, p, zz = zinfo(i)
+        mm_hist.append({"d": idx[i].strftime("%Y-%m-%d"), "mm": r(v, 2), "p": r(p, 0), "z": zz["name"], "tone": zz["tone"]})
     last7 = []
     for i in range(n - 7, n):
-        last7.append({"d": idx[i].strftime("%d %b"), "mm": r(mm_at(i), 1), "up": int(up4.iloc[i]),
-                      "dn": int(dn4.iloc[i]), "flat": r(mm_at(i, True), 1),
+        v, p, zz = zinfo(i)
+        last7.append({"d": idx[i].strftime("%d %b"), "mm": r(v, 2), "p": r(p, 0), "z": zz["name"], "up": int(up4.iloc[i]),
+                      "dn": int(dn4.iloc[i]), "flat": r(mm_at(i, True), 2),
                       "breadth": r(adv.iloc[i - 9:i + 1].sum() / max(dec.iloc[i - 9:i + 1].sum(), 1), 2),
                       "hi": r(newhi.iloc[i], 2), "lo": r(newlo.iloc[i], 2)})
-    mm_now = mm_at(n - 1)
-    z = zone(mm_now)
+    mm_now, mm_pct, z = zinfo(n - 1)
+    fv, fp, fz = zinfo(n - 1, True)
     breadth10 = adv.iloc[-10:].sum() / max(dec.iloc[-10:].sum(), 1)
-    momentum = {"mm": r(mm_now, 1), "zone": z, "flat": r(mm_at(n - 1, True), 1),
-                "flat_zone": zone(mm_at(n - 1, True))["name"],
+    zones_out = []
+    for lo, nm, sz, _ in ZONES:
+        zones_out.append({"name": nm, "size": sz, "from": r(cuts.get(lo), 2) if lo > 0 else None})
+    momentum = {"mm": r(mm_now, 2), "pct": r(mm_pct, 0), "zone": z, "flat": r(fv, 2), "flat_zone": fz["name"],
                 "next": next_session(idx[-1]).strftime("%a %d %b"), "up10": int(up4.iloc[-10:].sum()),
                 "dn10": int(dn4.iloc[-10:].sum()), "breadth": r(breadth10, 2), "hi": r(newhi.iloc[-1], 2),
-                "lo": r(newlo.iloc[-1], 2), "booking": BOOKING[z["name"]],
-                "zones": [{"from": lo, "name": nm, "size": sz} for lo, nm, sz, _ in ZONES],
-                "hist": mm_hist, "last7": last7}
+                "lo": r(newlo.iloc[-1], 2), "booking": BOOKING[z["name"]], "zones": zones_out,
+                "cuts": {str(k): r(v, 2) for k, v in cuts.items()}, "hist": mm_hist, "last7": last7}
 
     # ------------------------------------------------------- leaders
     def rs_at(end):
@@ -251,7 +272,7 @@ def analyze(raw, main):
                 why += " (buy only these leaders)"
             elif t["new"]:
                 why += ", new in the top 5"
-            ready.append({"sector": t["sector"], "why": why, "stocks": buy})
+            ready.append({"sector": t["sector"], "why": why, "stocks": buy[:5]})
         else:
             watch.append({"sector": t["sector"], "why": "strong, but no leader in a buyable setup yet"})
     for g in sorted(now, key=lambda g: now[g]["rank"]):
@@ -311,11 +332,12 @@ def analyze(raw, main):
         {"ok": bool(mid and mid[0]), "text": "Midcap 150 is above its 20-day average"},
         {"ok": bool(mid and mid[1]), "text": "Midcap 150's 20-day average is rising"},
         {"ok": bool(above20("Smallcap 250") and above20("Smallcap 250")[0]), "text": "Smallcap 250 is above its 20-day average"},
+        {"ok": p20 >= 50, "text": f"{p20:.0f}% of stocks are above their 20-day average (need 50%+)"},
         {"ok": p50 >= 50, "text": f"{p50:.0f}% of stocks are above their 50-day average (need 50%+)"},
     ]
     nh, nl = int((Hl.iloc[-1] >= Hl.rolling(21).max().iloc[-1]).sum()), int((Ll.iloc[-1] <= Ll.rolling(21).min().iloc[-1]).sum())
     bchk = [
-        {"ok": mm_now >= 45, "text": f"Momentum score {mm_now:.0f} ({z['name'].lower()}; need 45+)"},
+        {"ok": mm_pct >= 40, "text": f"Momentum score {mm_now:.2f} is {z['name'].lower()} (better than {mm_pct:.0f}% of the last year; need 40%+)"},
         {"ok": nh > nl, "text": f"1-month highs beat lows: {nh} vs {nl}"},
         {"ok": bo_pct >= 50, "text": f"Breakouts are working: {bo_ok} of {bo_n} recent breakouts still holding ({bo_pct:.0f}%)"},
         {"ok": up4.iloc[-5:].sum() > dn4.iloc[-5:].sum(),
@@ -323,9 +345,9 @@ def analyze(raw, main):
         {"ok": len(lead_now) >= len(lead_prev), "text": f"Momentum leaders growing: {len(lead_now)} now vs {len(lead_prev)} a week ago"},
     ]
     passed = sum(c["ok"] for c in trend + bchk)
-    if passed >= 8:
+    if passed >= 9:
         frame, ftext = "Go", "Good weather. Normal size, take the best setups in the top groups and let winners run."
-    elif passed >= 5:
+    elif passed >= 6:
         frame, ftext = "Play small", "Mixed weather. Half size, only the cleanest setups in the top 1-2 groups, book profits faster."
     else:
         frame, ftext = "Sit out", "Bad weather. Stay mostly in cash, protect open trades and wait for breadth to come back."
@@ -401,7 +423,7 @@ def analyze(raw, main):
         if f < 10 or n - f > 120:
             continue
         c = C[s].iloc[f:]
-        if (C[s] * V[s]).iloc[f:].median() < 5e6:
+        if (C[s] * V[s]).iloc[f:].median() < MIN_TURNOVER:
             continue
         list_c, last = c.iloc[0], c.iloc[-1]
         hi = H[s].iloc[f:].max()
