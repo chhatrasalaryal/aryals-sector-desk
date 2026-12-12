@@ -64,6 +64,15 @@ td.wrap{white-space:normal;min-width:120px}
 .gA{background:var(--q-lead);color:var(--good)}.gB{background:var(--q-imp);color:var(--s1)}.gC{background:var(--hover);color:var(--ink2)}
 .star{cursor:pointer;color:var(--ink2);background:none;border:0;font-size:15px;padding:0 4px}.star.on{color:#f2a600}
 .chart{width:100%;height:auto;display:block}
+.rrgwrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.rrgwrap{grid-template-columns:1fr}}
+#rrgChart g.sec{cursor:pointer;transition:opacity .15s}
+.rq{margin:0 0 10px}.rq h3{font-size:12.5px;margin:0 0 4px;display:flex;align-items:center;gap:6px}
+.rq h3 small{color:var(--ink2);font-weight:500}
+.rr{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:6px;font-size:13px;cursor:pointer}
+.rr:hover,.rr.on{background:var(--hover)}.rr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rn{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:11px;color:#fff;font-size:11px;font-weight:700;padding:0 4px}
+.rr .hd{color:var(--ink2);font-size:12px;white-space:nowrap}
 .chart text{fill:var(--ink2);font-size:11px}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;padding:6px 8px;border-radius:6px;
 z-index:9;display:none;max-width:260px;line-height:1.35}
@@ -111,12 +120,14 @@ footer{color:var(--ink2);font-size:12px;margin:20px 0 40px}
 
 <section class="card"><h2>Strongest stocks in the Top 7</h2><div class="leaders" id="leaders"></div></section>
 
-<section class="card c6" id="rrg"><h2>Sector rotation (RRG)<span class="sp"></span>
-<span class="seg" id="rrgSel"><button data-v="7" aria-pressed="true">Top 7</button><button data-v="all">All</button></span></h2>
-<p class="sub">Each sector against an equal-weight index of all tradable NSE stocks. Tail = last 5 weeks, dot = today.</p>
-<svg class="chart" id="rrgChart" viewBox="0 0 520 440" role="img" aria-label="Relative rotation graph"></svg></section>
+<section class="card" id="rrg"><h2>Sector rotation (RRG)<span class="sp"></span>
+<span class="seg" id="rrgSel" aria-label="Which sectors"><button data-v="7" aria-pressed="true">Top 7</button><button data-v="15">Top 15</button><button data-v="all">All</button></span>
+<span class="seg" id="rrgTail" aria-label="Tail length"><button data-v="1">1W</button><button data-v="3" aria-pressed="true">3W</button><button data-v="5">5W</button></span></h2>
+<p class="sub">Each sector against an equal-weight index of all tradable NSE stocks. <b>Right</b> = stronger than the market, <b>up</b> = gaining strength. Sectors usually turn clockwise: Improving → Leading → Weakening → Lagging. Numbers are the sector ranks; the tail shows where it came from. Hover or tap a sector to follow it.</p>
+<div class="rrgwrap"><svg class="chart" id="rrgChart" viewBox="0 0 640 500" role="img" aria-label="Relative rotation graph"></svg>
+<div id="rrgList"></div></div></section>
 
-<section class="card c6" id="hl"><h2>Fresh highs against fresh lows</h2>
+<section class="card" id="hl"><h2>Fresh highs against fresh lows</h2>
 <div class="tiles" id="hlTiles" style="margin:0 0 10px"></div>
 <p class="sub">New 1-month highs (up) and lows (down), last 60 sessions</p>
 <svg class="chart" id="hlChart" viewBox="0 0 520 220" role="img" aria-label="Daily new highs and lows"></svg>
@@ -233,29 +244,70 @@ function breadthChart(n){var svg=$("brChart"),W=1000,Hh=200,data=D.breadth.slice
   hit.addEventListener("mouseleave",hideTip);svg.appendChild(hit)});
  var step=Math.ceil(data.length/6);for(var i=0;i<data.length;i+=step){var t=svgEl("text",{x:pad.l+i*bw+bw/2,y:Hh-5,"text-anchor":"middle"});t.textContent=fmtD(data[i].d);svg.appendChild(t)}}
 
-function rrgChart(mode){var svg=$("rrgChart"),W=520,Hh=440;svg.innerHTML="";
- var set=mode==="all"?D.rrg:D.rrg.filter(function(r){return D.top7.indexOf(r.name)>=0});
- var xs=[],ys=[];set.forEach(function(r){r.pts.forEach(function(p){xs.push(p[0]);ys.push(p[1])})});
- var dx=Math.max(2,Math.max.apply(null,xs.map(function(x){return Math.abs(x-100)})))*1.12,
-     dy=Math.max(1,Math.max.apply(null,ys.map(function(y){return Math.abs(y-100)})))*1.12;
- var pad=30,iw=W-2*pad,ih=Hh-2*pad;
- function X(v){return pad+(v-(100-dx))/(2*dx)*iw}function Y(v){return pad+ih-(v-(100-dy))/(2*dy)*ih}
- [["var(--q-imp)",pad,pad,"Improving"],["var(--q-lead)",X(100),pad,"Leading"],["var(--q-lag)",pad,Y(100),"Lagging"],["var(--q-weak)",X(100),Y(100),"Weakening"]].forEach(function(q){
-  svg.appendChild(svgEl("rect",{x:q[1],y:q[2],width:iw/2,height:ih/2,fill:q[0]}));
-  var t=svgEl("text",{x:q[1]+(q[3]==="Leading"||q[3]==="Weakening"?iw/2-6:6),y:q[2]+(q[2]===pad?14:ih/2-6),"text-anchor":q[3]==="Leading"||q[3]==="Weakening"?"end":"start","font-weight":"600"});
-  t.textContent=q[3];svg.appendChild(t)});
- var tx=svgEl("text",{x:W/2,y:Hh-8,"text-anchor":"middle"});tx.textContent="Relative strength →";svg.appendChild(tx);
- var ty=svgEl("text",{x:12,y:Hh/2,"text-anchor":"middle",transform:"rotate(-90 12 "+Hh/2+")"});ty.textContent="Momentum →";svg.appendChild(ty);
- var placed=[];
- set.forEach(function(r){var pts=r.pts.map(function(p){return[X(p[0]),Y(p[1])]});
-  svg.appendChild(svgEl("polyline",{points:pts.map(function(p){return p.join(",")}).join(" "),fill:"none",stroke:"var(--s1)","stroke-width":2,opacity:.45,"stroke-linejoin":"round"}));
-  pts.slice(0,-1).forEach(function(p){svg.appendChild(svgEl("circle",{cx:p[0],cy:p[1],r:2.2,fill:"var(--s1)",opacity:.5}))});
-  var e=pts[pts.length-1],dot=svgEl("circle",{cx:e[0],cy:e[1],r:5,fill:"var(--s1)",stroke:"var(--card)","stroke-width":2});svg.appendChild(dot);
-  var ly=e[1]-8;placed.forEach(function(p){if(Math.abs(p[0]-e[0])<70&&Math.abs(p[1]-ly)<11)ly=p[1]-12});placed.push([e[0],ly]);
-  var right=e[0]>W-130;var lab=svgEl("text",{x:right?e[0]-7:e[0]+7,y:ly,"text-anchor":right?"end":"start","font-size":"11","font-weight":"600",style:"fill:var(--ink)"});lab.textContent=r.name.length>22?r.name.slice(0,21)+"…":r.name;svg.appendChild(lab);
-  var hit=svgEl("circle",{cx:e[0],cy:e[1],r:12,fill:"transparent"});var last=r.pts[r.pts.length-1];
-  hit.addEventListener("mousemove",function(ev){showTip(ev,"<b>"+esc(r.name)+"</b><br>RS-ratio "+f(last[0])+"<br>Momentum "+f(last[1]))});
-  hit.addEventListener("mouseleave",hideTip);svg.appendChild(hit)})}
+var RRG={mode:"7",tail:3,sel:null};
+var QC={Leading:"var(--good)",Improving:"var(--s1)",Weakening:"var(--warn)",Lagging:"var(--bad)"};
+var QTXT={Leading:"strong and still gaining",Improving:"weak but gaining",Weakening:"strong but fading",Lagging:"weak and fading"};
+function quad(p){return p[0]>=100?(p[1]>=100?"Leading":"Weakening"):(p[1]>=100?"Improving":"Lagging")}
+function shortName(n){n=n.replace("Drug Manufacturers - ","Drugs - ").replace("Specialty & Generic","Spec. & Generic").replace(" Manufacturing"," Mfg").replace("Specialty ","Spec. ");
+ return n.length>24?n.slice(0,23)+"…":n}
+function heading(a,b){var x=b[0]-a[0],y=b[1]-a[1];return(y>=0?"↑":"↓")+(x>=0?" stronger":" weaker")}
+function rrgHighlight(name){document.querySelectorAll("#rrgChart g.sec").forEach(function(g){var me=g.getAttribute("data-n")===name;
+  g.style.opacity=!name||me?1:.12;var l=g.querySelector(".lbl");if(l)l.style.display=(me||(!name&&RRG.mode==="7"))?"":"none";if(me)g.parentNode.appendChild(g)});
+ document.querySelectorAll("#rrgList .rr").forEach(function(r){r.classList.toggle("on",r.getAttribute("data-n")===name)})}
+function rrgChart(){var svg=$("rrgChart"),W=640,Hh=500;svg.innerHTML="";
+ var rank={};D.sectors.forEach(function(s){rank[s.name]=s.rank});
+ var set=D.rrg.filter(function(r){var k=rank[r.name]||99;return RRG.mode==="all"||k<=+RRG.mode}).sort(function(a,b){return(rank[a.name]||99)-(rank[b.name]||99)});
+ var T=RRG.tail;function tail(r){return r.pts.slice(-(T+1))}
+ var cx=[],cy=[],tx=[],ty=[];set.forEach(function(r){var t=tail(r),c=t[t.length-1];cx.push(Math.abs(c[0]-100));cy.push(Math.abs(c[1]-100));
+  t.forEach(function(p){tx.push(Math.abs(p[0]-100));ty.push(Math.abs(p[1]-100))})});
+ function mx(a){return a.length?Math.max.apply(null,a):1}
+ // scale fits today's dots; tails may run off the edge (clipped) rather than squash everything
+ var dx=Math.max(mx(cx),Math.min(mx(tx),mx(cx)*1.6),0.8)*1.15,dy=Math.max(mx(cy),Math.min(mx(ty),mx(cy)*1.6),0.4)*1.15;
+ var pl=34,pr=12,pt=12,pb=34,iw=W-pl-pr,ih=Hh-pt-pb;
+ function X(v){return pl+(v-(100-dx))/(2*dx)*iw}function Y(v){return pt+ih-(v-(100-dy))/(2*dy)*ih}
+ var defs=svgEl("defs",{}),cp=svgEl("clipPath",{id:"rrgclip"});cp.appendChild(svgEl("rect",{x:pl,y:pt,width:iw,height:ih}));defs.appendChild(cp);svg.appendChild(defs);
+ [["Improving","var(--q-imp)",pl,pt],["Leading","var(--q-lead)",pl+iw/2,pt],["Lagging","var(--q-lag)",pl,pt+ih/2],["Weakening","var(--q-weak)",pl+iw/2,pt+ih/2]].forEach(function(q){
+  svg.appendChild(svgEl("rect",{x:q[2],y:q[3],width:iw/2,height:ih/2,fill:q[1]}));
+  var right=q[0]==="Leading"||q[0]==="Weakening",top=q[3]===pt;
+  var t=svgEl("text",{x:right?q[2]+iw/2-8:q[2]+8,y:top?q[3]+18:q[3]+ih/2-10,"text-anchor":right?"end":"start","font-weight":"700","font-size":"13",style:"fill:"+QC[q[0]]});
+  t.textContent=q[0];svg.appendChild(t);
+  var s2=svgEl("text",{x:right?q[2]+iw/2-8:q[2]+8,y:top?q[3]+32:q[3]+ih/2-24,"text-anchor":right?"end":"start","font-size":"10.5"});s2.textContent=QTXT[q[0]];svg.appendChild(s2)});
+ svg.appendChild(svgEl("line",{x1:pl,x2:pl+iw,y1:Y(100),y2:Y(100),stroke:"var(--ink2)","stroke-opacity":.35}));
+ svg.appendChild(svgEl("line",{x1:X(100),x2:X(100),y1:pt,y2:pt+ih,stroke:"var(--ink2)","stroke-opacity":.35}));
+ var ax=svgEl("text",{x:pl+iw,y:Hh-8,"text-anchor":"end"});ax.textContent="Relative strength vs market →";svg.appendChild(ax);
+ var ax2=svgEl("text",{x:pl,y:Hh-8});ax2.textContent="← weaker";svg.appendChild(ax2);
+ var ay=svgEl("text",{x:13,y:pt+ih/2,"text-anchor":"middle",transform:"rotate(-90 13 "+(pt+ih/2)+")"});ay.textContent="Momentum →";svg.appendChild(ay);
+ var placed=[],layer=svgEl("g",{"clip-path":"url(#rrgclip)"});svg.appendChild(layer);
+ set.forEach(function(r){var t=tail(r),c=t[t.length-1],q=quad(c),col=QC[q],pts=t.map(function(p){return[X(p[0]),Y(p[1])]}),e=pts[pts.length-1];
+  var g=svgEl("g",{"class":"sec","data-n":r.name});
+  g.appendChild(svgEl("polyline",{points:pts.map(function(p){return p.join(",")}).join(" "),fill:"none",stroke:col,"stroke-width":2,"stroke-opacity":.6,"stroke-linejoin":"round","stroke-linecap":"round"}));
+  pts.slice(0,-1).forEach(function(p,i){g.appendChild(svgEl("circle",{cx:p[0],cy:p[1],r:2+i*0.8,fill:col,"fill-opacity":.55}))});
+  g.appendChild(svgEl("circle",{cx:e[0],cy:e[1],r:11,fill:col,stroke:"var(--card)","stroke-width":2}));
+  var num=svgEl("text",{x:e[0],y:e[1]+3.8,"text-anchor":"middle","font-size":"10.5","font-weight":"700",style:"fill:#fff;pointer-events:none"});num.textContent=rank[r.name];g.appendChild(num);
+  // label: try right, left, above, below; skip spots already used
+  var nm=shortName(r.name),lw=nm.length*6.3+6,cands=[[e[0]+15,e[1]+4,"start"],[e[0]-15,e[1]+4,"end"],[e[0],e[1]-16,"middle"],[e[0],e[1]+25,"middle"]],pick=cands[0];
+  for(var i=0;i<cands.length;i++){var c0=cands[i],x0=c0[2]==="start"?c0[0]:c0[2]==="end"?c0[0]-lw:c0[0]-lw/2,box=[x0,c0[1]-11,lw,14];
+   if(x0<pl||x0+lw>pl+iw)continue;
+   if(!placed.some(function(b){return box[0]<b[0]+b[2]&&b[0]<box[0]+box[2]&&box[1]<b[1]+b[3]&&b[1]<box[1]+box[3]})){pick=c0;placed.push(box);break}}
+  var lab=svgEl("text",{"class":"lbl",x:pick[0],y:pick[1],"text-anchor":pick[2],"font-size":"11.5","font-weight":"600",style:"fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;pointer-events:none"});
+  lab.textContent=nm;if(RRG.mode!=="7")lab.style.display="none";g.appendChild(lab);
+  var prev=t[t.length-2]||c;
+  g.addEventListener("mouseenter",function(){rrgHighlight(r.name)});
+  g.addEventListener("mousemove",function(ev){showTip(ev,"<b>#"+rank[r.name]+" "+esc(r.name)+"</b><br>"+q+" ("+QTXT[q]+")<br>Last week: "+heading(prev,c)+"<br>RS-ratio "+f(c[0])+" · Momentum "+f(c[1]))});
+  g.addEventListener("mouseleave",function(){hideTip();rrgHighlight(RRG.sel)});
+  g.addEventListener("click",function(){RRG.sel=RRG.sel===r.name?null:r.name;rrgHighlight(RRG.sel)});
+  layer.appendChild(g)});
+ // side list grouped by quadrant
+ var groups={Leading:[],Improving:[],Weakening:[],Lagging:[]};
+ set.forEach(function(r){var t=tail(r),c=t[t.length-1];groups[quad(c)].push({r:r,c:c,prev:t[t.length-2]||c})});
+ $("rrgList").innerHTML=["Leading","Improving","Weakening","Lagging"].map(function(k){var g=groups[k];if(!g.length)return"";
+  return'<div class="rq"><h3><span class="rn" style="background:'+QC[k]+';min-width:12px;height:12px;padding:0"></span>'+k+" <small>"+QTXT[k]+" · "+g.length+"</small></h3>"+
+  g.map(function(x){return'<div class="rr" data-n="'+esc(x.r.name)+'"><span class="rn" style="background:'+QC[k]+'">'+rank[x.r.name]+'</span><span class="nm" title="'+esc(x.r.name)+'">'+esc(x.r.name)+
+   '</span><span class="hd">'+heading(x.prev,x.c)+"</span></div>"}).join("")+"</div>"}).join("");
+ $("rrgList").querySelectorAll(".rr").forEach(function(el){var n=el.getAttribute("data-n");
+  el.onmouseenter=function(){rrgHighlight(n)};el.onmouseleave=function(){rrgHighlight(RRG.sel)};
+  el.onclick=function(){RRG.sel=RRG.sel===n?null:n;rrgHighlight(RRG.sel)}});
+ if(RRG.sel&&set.some(function(r){return r.name===RRG.sel}))rrgHighlight(RRG.sel);else RRG.sel=null}
 
 // ------------------------------------------------------------- sizing
 function sizing(entry,stop){var cap=+$("pCap").value||0,risk=(+$("pRisk").value||0)/100,mx=(+$("pMax").value||0)/100,half=$("pHalf").checked;
@@ -330,7 +382,7 @@ function render(){var m=D.meta,mk=D.market;
  table($("t7"),secCols,t7);table($("tS"),secCols.slice(0,9),D.sectors,{sort:2});$("sCnt").textContent=D.sectors.length;
  $("leaders").innerHTML=t7.map(function(x){return'<div class="lc"><h3><span>'+esc(x.name)+'</span><span class="mut">#'+x.rank+"</span></h3>"+
   x.leaders.map(function(l){return"<div><span>"+starBtn(l.s)+tv(l.s)+'</span><span>RS '+l.rs+" · 1M "+pc(l.r1m)+"</span></div>"}).join("")+"</div>"}).join("");
- rrgChart("7");
+ rrgChart();
  var hl=D.hl.today;$("hlTiles").innerHTML=[["1 month","m1"],["6 months","m6"],["52 weeks","y1"]].map(function(k){var v=hl[k[1]];
   return'<div class="tile"><b><span class="up">'+v[0]+'</span> / <span class="dn">'+v[1]+"</span></b><span>"+k[0]+" highs / lows</span></div>"}).join("");
  mirrorBars($("hlChart"),520,220,D.hl.hist,"h","l",["1M highs","1M lows"]);
@@ -345,7 +397,8 @@ function render(){var m=D.meta,mk=D.market;
   tF.set(r.slice(0,200))});
  renderWL();calc();
  document.querySelectorAll("#brRange button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#brRange button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});breadthChart(+b.dataset.n)}});
- document.querySelectorAll("#rrgSel button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#rrgSel button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});rrgChart(b.dataset.v)}});
+ [["rrgSel","mode"],["rrgTail","tail"]].forEach(function(c){document.querySelectorAll("#"+c[0]+" button").forEach(function(b){b.onclick=function(){
+  document.querySelectorAll("#"+c[0]+" button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});RRG[c[1]]=c[1]==="tail"?+b.dataset.v:b.dataset.v;rrgChart()}})});
 }
 fetch("data.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){D=d;render()})
  .catch(function(e){$("meta").textContent="Could not load data.json: "+e.message});
