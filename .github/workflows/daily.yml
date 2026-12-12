@@ -29,6 +29,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data.json data/industry_cache.json
+          git add docs/data.json docs/swing.json data/industry_cache.json
           git diff --cached --quiet || git commit -m "Data update $(TZ=Asia/Kolkata date '+%d %b %Y, %H:%M IST')"
           git push

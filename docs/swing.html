@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Momentum · Aryals Sector Desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23fff0b5' stroke='%2318181b' stroke-width='2'/><path d='M7 22l6-7 5 4 7-9' stroke='%2318181b' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--seg1:#3552c8;--seg2:#00806a;--seg3:#f08b52;--seg4:#9b3fb5}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--seg1:#6f86ff;--seg2:#1ba585;--seg3:#e6703f;--seg4:#b77be0}}
+:root[data-theme="dark"]{--seg1:#6f86ff;--seg2:#1ba585;--seg3:#e6703f;--seg4:#b77be0}
+.big{font:800 64px/1 var(--disp);letter-spacing:-.02em}
+.mmrow{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center}
+.zone{display:inline-block;padding:4px 12px;border:1px solid var(--edge);border-radius:999px;font-weight:700;box-shadow:var(--sh2)}
+.t-good{background:var(--g)}.t-warn{background:var(--y)}.t-bad{background:var(--pk)}
+.zones{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.zones span{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+.zones span.on{border-color:var(--edge);background:var(--y);font-weight:700}
+.chk{list-style:none;margin:0;padding:0}.chk li{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.chk li:last-child{border-bottom:0}
+.ok,.no{flex:0 0 22px;height:22px;border-radius:11px;border:1px solid var(--edge);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+.ok{background:var(--g)}.no{background:var(--pk)}
+.banner{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--edge);border-radius:12px;margin-bottom:14px}
+.banner b.f{font:800 26px var(--disp)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.gc{border:1px solid var(--edge);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.gc h3{margin:0 0 6px;font:800 18px var(--disp);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.gc h3 .rk{font:700 13px var(--mono);color:var(--ink2)}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;border:1px solid var(--edge);border-radius:999px;padding:1px 8px;background:var(--card)}
+.c-hot{background:var(--o)}.c-early{background:var(--b)}.c-quiet{background:var(--card)}.c-new{background:var(--y)}
+.c-tight{background:var(--g)}.c-pullback{background:var(--b)}.c-extended{background:var(--pk)}
+.c-strong{background:var(--g)}.c-basing{background:var(--y)}.c-weak{background:var(--pk)}
+.reason{font-size:13.5px;color:var(--ink2);margin:4px 0 8px}
+.sl{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px dashed var(--line);font-size:13.5px;align-items:center}
+.sl .pbk{font-size:11.5px;color:var(--ink2)}
+.sl>span:last-child{white-space:nowrap}.sl>span:first-child{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+#gTop{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.glance{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:760px){.glance{grid-template-columns:1fr}}
+.glance ul{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}
+.glance li{display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:860px){.plan{grid-template-columns:1fr}}
+.plan .gc h3{font-size:16px}.plan .p-ready{background:var(--g)}.plan .p-watch{background:var(--y)}.plan .p-avoid{background:var(--pk)}
+.pi{padding:6px 0;border-top:1px dashed var(--edge)}.pi b{display:block}.pi span{font-size:13px;color:var(--ink2)}
+.mv-up{color:var(--good);font-weight:700}.mv-down{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+<header>
+  <div><h1>Aryals Sector Desk <small>Momentum</small></h1><div class="meta" id="meta">Loading…</div></div>
+  <div style="display:flex;gap:8px;align-items:center"><span id="mstat"></span>
+  <button class="btn" id="theme" aria-label="Switch light or dark" style="font-size:16px;padding:3px 12px">◐</button></div>
+</header>
+<nav class="topnav"><a href="./">Sectors &amp; setups</a><a href="swing.html" aria-current="page">Momentum</a></nav>
+<div id="sampleNote"></div>
+<nav class="jump"><a href="#mm">Market momentum</a><a href="#should">Should you trade?</a><a href="#flow">Money flow</a>
+<a href="#groups">Top groups</a><a href="#broad">Broad moves</a><a href="#others">Other leaders</a><a href="#glance">All groups</a>
+<a href="#plan">Sector plan</a><a href="#ipos">IPOs</a></nav>
+
+<div class="grid">
+<section class="card" id="mm"><h2>Market momentum</h2>
+<p class="sub">Momentum score = share of the big moves (4%+ on rising volume) over the last 10 sessions that were up. 50 means buyers and sellers are even.</p>
+<div class="mmrow"><div><div class="big" id="mmNum"></div><div class="note">score today</div></div>
+<div><span class="zone" id="mmZone"></span><div style="margin-top:8px;font-size:15px" id="mmSize"></div></div>
+<div class="tiles" id="mmTiles" style="flex:1;min-width:280px;margin:0"></div></div>
+<div class="zones" id="mmZones"></div>
+<p id="mmFlat" style="margin:8px 0"></p>
+<p style="margin:0 0 10px"><b>Profit booking:</b> <span id="mmBook"></span></p>
+<svg class="chart" id="mmChart" viewBox="0 0 1000 190" role="img" aria-label="Momentum score, last 30 sessions"></svg>
+<div class="legend"><span><i style="background:var(--good)"></i>45+ (half size or more)</span><span><i style="background:var(--warn)"></i>35–45</span><span><i style="background:var(--bad)"></i>below 35</span><span>Dashed lines: 45 and 55</span></div>
+<h3 style="font:700 12px var(--sans);text-transform:uppercase;letter-spacing:.08em;margin:16px 0 6px">Last 7 days</h3>
+<div class="tw"><table id="tMM"></table></div></section>
+
+<section class="card" id="should"><h2>Should you be trading right now?</h2>
+<div class="banner" id="sBanner"></div>
+<div class="cols"><div><h3 style="margin:0 0 6px;font:700 13px var(--sans);text-transform:uppercase;letter-spacing:.08em">Trend check</h3><ul class="chk" id="sTrend"></ul></div>
+<div><h3 style="margin:0 0 6px;font:700 13px var(--sans);text-transform:uppercase;letter-spacing:.08em">Breadth check</h3><ul class="chk" id="sBreadth"></ul></div></div>
+<h3 style="margin:18px 0 6px;font:700 13px var(--sans);text-transform:uppercase;letter-spacing:.08em">Market vital signs</h3>
+<div class="tiles" id="sVitals" style="margin:0"></div>
+<h3 style="margin:18px 0 2px;font:700 13px var(--sans);text-transform:uppercase;letter-spacing:.08em">Big movers up vs down each day</h3>
+<p class="sub" style="margin:2px 0 6px">Last 20 sessions. Taller bars above the line = buyers in control.</p>
+<svg class="chart" id="udChart" viewBox="0 0 1000 180" role="img" aria-label="Big up and down movers per day"></svg>
+<div class="legend"><span><i style="background:var(--s1)"></i>Up 4%+</span><span><i style="background:var(--s2)"></i>Down 4%+</span></div></section>
+
+<section class="card" id="flow"><h2>Where is the money going?</h2>
+<p style="margin:0;font:800 22px var(--disp)" id="fHead"></p><p class="sub" style="margin:4px 0 10px" id="fSub"></p>
+<div class="tw"><table id="tFlow"></table></div>
+<div class="cols" style="margin-top:14px">
+<div><h3 style="margin:0 0 2px;font:700 13px var(--sans);text-transform:uppercase;letter-spacing:.08em">Which segment is rising? Last 1 month</h3>
+<p class="sub" style="margin:2px 0 6px">Average liquid stock in each segment, starting at 100.</p>
+<svg class="chart" id="perfChart" viewBox="0 0 560 280" role="img" aria-label="Segment performance, last month"></svg></div>
+<div><h3 style="margin:0 0 2px;font:700 13px var(--sans);text-transform:uppercase;letter-spacing:.08em">Where is the money traded? Week by week</h3>
+<p class="sub" style="margin:2px 0 6px">Each bar = one week of traded value (100%). A growing slice = money moving there.</p>
+<svg class="chart" id="shareChart" viewBox="0 0 560 280" role="img" aria-label="Weekly traded value share by segment"></svg>
+<div class="legend" id="shareLeg"></div></div></div>
+<p class="note" id="fSrc" style="margin-top:8px"></p></section>
+
+<section class="card" id="groups"><h2>Top momentum groups</h2>
+<p class="sub" id="gSub"></p><div class="cols" id="gTop"></div>
+<p class="note" style="margin:12px 0 4px">TradingView list, all leaders in these groups (<span id="gTvN"></span>):</p>
+<textarea class="tvl" id="gTv" readonly></textarea> <button class="btn" data-copy="gTv">Copy</button></section>
+
+<section class="card" id="broad"><h2>Sectors where most stocks are moving</h2>
+<p class="sub">Groups of 6+ stocks where 60%+ rose over the last 2 weeks and 70%+ are above their 20-day average.</p>
+<div class="cols" id="bList"></div></section>
+
+<section class="card" id="others"><h2>Momentum stocks outside the top 5 <span class="cnt" id="oCnt"></span></h2>
+<p class="sub">Every momentum leader whose group is not in the top 5 today. A strong stock can move before its group does.</p>
+<div class="tw"><table id="tO"></table></div>
+<p class="note" style="margin:10px 0 4px">TradingView list (<span id="oTvN"></span>):</p>
+<textarea class="tvl" id="oTv" readonly></textarea> <button class="btn" data-copy="oTv">Copy</button></section>
+
+<section class="card" id="glance"><h2>All groups at a glance</h2>
+<p class="sub" id="glRule"></p><div class="glance" id="glCols"></div></section>
+
+<section class="card" id="plan"><h2>Today's sector plan</h2>
+<p class="sub" id="pSub">Everything above, sorted. Trade only from the first column.</p>
+<div class="plan" id="pCols"></div>
+<p class="note" style="margin:12px 0 4px">TradingView list, Ready stocks (<span id="pTvN"></span>):</p>
+<textarea class="tvl" id="pTv" readonly></textarea> <button class="btn" data-copy="pTv">Copy</button></section>
+
+<section class="card" id="ipos"><h2>Recent IPOs: which ones are acting strong <span class="cnt" id="iCnt"></span></h2>
+<div id="ivm"></div>
+<p class="sub">Listed in the last ~6 months. ★ = in one of today's top momentum groups.</p>
+<div class="tw"><table id="tI"></table></div></section>
+</div>
+<footer>For your own analysis. Rules, not recommendations. Data: NSE stock list, niftyindices.com, Yahoo Finance (end of day).</footer>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+(function(){
+"use strict";
+var D,$=function(id){return document.getElementById(id)},tip=$("tip");
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function f(x,d){if(x==null||isNaN(x))return"–";return Number(x).toLocaleString("en-IN",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d})}
+function pc(x,d){if(x==null)return'<span class="mut">–</span>';return'<span class="'+(x>0?"up":x<0?"dn":"mut")+'">'+(x>0?"+":"")+f(x,d==null?1:d)+"%</span>"}
+function tv(s){return'<a href="https://www.tradingview.com/chart/?symbol=NSE:'+encodeURIComponent(s)+'" target="_blank" rel="noopener">'+esc(s)+"</a>"}
+function showTip(e,h){tip.innerHTML=h;tip.style.display="block";var x=e.clientX+14,y=e.clientY+14;if(x+tip.offsetWidth>innerWidth-8)x=e.clientX-tip.offsetWidth-14;
+ if(y+tip.offsetHeight>innerHeight-8)y=e.clientY-tip.offsetHeight-14;tip.style.left=x+"px";tip.style.top=y+"px"}
+function hideTip(){tip.style.display="none"}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+var WL=store("asd_watch")||[];
+function star(s){var on=WL.indexOf(s)>=0;return'<button class="star'+(on?" on":"")+'" data-star="'+esc(s)+'" aria-label="Watch '+esc(s)+'">'+(on?"★":"☆")+"</button>"}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-star]");if(b){var s=b.getAttribute("data-star"),i=WL.indexOf(s);if(i>=0)WL.splice(i,1);else WL.push(s);
+ store("asd_watch",WL);document.querySelectorAll('[data-star="'+CSS.escape(s)+'"]').forEach(function(x){x.className="star"+(i<0?" on":"");x.textContent=i<0?"★":"☆"});return}
+ var c=e.target.closest("[data-copy]");if(c){var t=$(c.getAttribute("data-copy"));t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).catch(function(){document.execCommand("copy")});
+ c.textContent="Copied";setTimeout(function(){c.textContent="Copy"},1200)}});
+(function(){var t=store("asd_theme");if(t)document.documentElement.setAttribute("data-theme",t);
+ $("theme").onclick=function(){var r=document.documentElement,dark=r.getAttribute("data-theme")==="dark"||(!r.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches);
+ var n=dark?"light":"dark";r.setAttribute("data-theme",n);store("asd_theme",n)}})();
+function table(el,cols,rows){var sk=null,dir=-1;function draw(){var r=rows.slice();if(sk!=null){var c=cols[sk];r.sort(function(a,b){var x=c.v(a),y=c.v(b);if(x==null)return 1;if(y==null)return -1;return(x>y?1:x<y?-1:0)*dir})}
+ el.innerHTML="<thead><tr>"+cols.map(function(c,i){return'<th class="'+(c.l?"l":"")+'" data-i="'+i+'" scope="col">'+c.h+(i===sk?(dir>0?" ▲":" ▼"):"")+"</th>"}).join("")+"</tr></thead><tbody>"+
+ (r.length?r.map(function(x){return"<tr>"+cols.map(function(c){return'<td class="'+(c.l?"l":"")+(c.w?" wrap":"")+'">'+c.r(x)+"</td>"}).join("")+"</tr>"}).join(""):'<tr><td colspan="'+cols.length+'" class="l mut">Nothing here today.</td></tr>')+"</tbody>"}
+ el.onclick=function(e){var th=e.target.closest("th");if(!th)return;var i=+th.getAttribute("data-i");if(!cols[i].v)return;if(sk===i)dir=-dir;else{sk=i;dir=cols[i].l?1:-1}draw()};draw()}
+var NS="http://www.w3.org/2000/svg";function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e}
+function txt(svg,x,y,s,a){var t=el("text",Object.assign({x:x,y:y},a||{}));t.textContent=s;svg.appendChild(t);return t}
+function rTop(x,y,w,h,r){r=Math.min(r,w/2,h);if(h<=0)return"";return"M"+x+","+(y+h)+"V"+(y+r)+"Q"+x+","+y+" "+(x+r)+","+y+"H"+(x+w-r)+"Q"+(x+w)+","+y+" "+(x+w)+","+(y+r)+"V"+(y+h)+"Z"}
+function rBot(x,y,w,h,r){r=Math.min(r,w/2,h);if(h<=0)return"";return"M"+x+","+y+"V"+(y+h-r)+"Q"+x+","+(y+h)+" "+(x+r)+","+(y+h)+"H"+(x+w-r)+"Q"+(x+w)+","+(y+h)+" "+(x+w)+","+(y+h-r)+"V"+y+"Z"}
+function fd(s){var d=new Date(s+"T00:00:00");return d.toLocaleDateString("en-IN",{day:"numeric",month:"short"})}
+function tag(t){return t?'<span class="chip c-'+t+'">'+t+"</span>":""}
+function pb(a){return a&&a.length?'<span class="pbk">'+esc(a.join(", "))+"</span>":""}
+function tvList(a){var u=[];a.forEach(function(s){if(u.indexOf(s)<0)u.push(s)});return{t:u.map(function(s){return"NSE:"+s}).join(","),n:u.length+" stocks"}}
+
+// ---------------------------------------------------------- charts
+function mmChart(h){var svg=$("mmChart"),W=1000,H=190,pl=30,pr=6,pt=8,pb=22,iw=W-pl-pr,ih=H-pt-pb;svg.innerHTML="";
+ [0,25,50,75,100].forEach(function(v){var y=pt+ih-v/100*ih;svg.appendChild(el("line",{x1:pl,x2:W-pr,y1:y,y2:y,stroke:"var(--grid)"}));txt(svg,pl-5,y+3,v,{"text-anchor":"end"})});
+ [45,55].forEach(function(v){var y=pt+ih-v/100*ih;svg.appendChild(el("line",{x1:pl,x2:W-pr,y1:y,y2:y,stroke:"var(--ink2)","stroke-dasharray":"4 4","stroke-opacity":.6}))});
+ var bw=iw/h.length;h.forEach(function(d,i){var v=d.mm||0,x=pl+i*bw+1,hh=v/100*ih,col=v>=45?"var(--good)":v>=35?"var(--warn)":"var(--bad)";
+  svg.appendChild(el("path",{d:rTop(x,pt+ih-hh,bw-2,hh,4),fill:col}));
+  var hit=el("rect",{x:pl+i*bw,y:pt,width:bw,height:ih,fill:"transparent"});hit.addEventListener("mousemove",function(e){showTip(e,"<b>"+fd(d.d)+"</b><br>Score "+f(d.mm,1)+" · "+esc(d.z))});
+  hit.addEventListener("mouseleave",hideTip);svg.appendChild(hit)});
+ [0,10,20,h.length-1].forEach(function(i){txt(svg,pl+i*bw+bw/2,H-5,fd(h[i].d),{"text-anchor":"middle"})})}
+function udChart(data){var svg=$("udChart"),W=1000,H=180,pl=30,pr=6,pt=8,pb=20,iw=W-pl-pr,ih=H-pt-pb;svg.innerHTML="";
+ var mx=Math.max(1,Math.max.apply(null,data.map(function(d){return Math.max(d.up,d.dn)}))),z=pt+ih/2,sc=(ih/2)/mx,bw=iw/data.length;
+ [mx,0,-mx].forEach(function(v){var y=z-v*sc;svg.appendChild(el("line",{x1:pl,x2:W-pr,y1:y,y2:y,stroke:"var(--grid)"}));txt(svg,pl-4,y+3,Math.abs(v),{"text-anchor":"end"})});
+ data.forEach(function(d,i){var x=pl+i*bw+1;svg.appendChild(el("path",{d:rTop(x,z-d.up*sc,bw-2,d.up*sc-1,4),fill:"var(--s1)"}));svg.appendChild(el("path",{d:rBot(x,z+1,bw-2,d.dn*sc-1,4),fill:"var(--s2)"}));
+  var hit=el("rect",{x:pl+i*bw,y:pt,width:bw,height:ih,fill:"transparent"});hit.addEventListener("mousemove",function(e){showTip(e,"<b>"+fd(d.d)+"</b><br>Up 4%+: "+d.up+"<br>Down 4%+: "+d.dn)});
+  hit.addEventListener("mouseleave",hideTip);svg.appendChild(hit)});
+ [0,10,data.length-1].forEach(function(i){txt(svg,pl+i*bw+bw/2,H-4,fd(data[i].d),{"text-anchor":"middle"})})}
+var SEGC={"Large cap":"var(--seg1)","Mid cap":"var(--seg2)","Small cap":"var(--seg3)","Micro cap":"var(--seg4)"};
+function perfChart(p){var svg=$("perfChart"),W=560,H=280,pl=34,pr=74,pt=10,pb=22,iw=W-pl-pr,ih=H-pt-pb;svg.innerHTML="";
+ var names=Object.keys(p.series),all=[];names.forEach(function(k){all=all.concat(p.series[k])});
+ var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;
+ function X(i){return pl+i/(p.dates.length-1)*iw}function Y(v){return pt+ih-(v-lo)/(hi-lo)*ih}
+ var step=(hi-lo)/4;for(var g=0;g<=4;g++){var v=lo+g*step,y=Y(v);svg.appendChild(el("line",{x1:pl,x2:pl+iw,y1:y,y2:y,stroke:"var(--grid)","stroke-dasharray":Math.abs(v-100)<step/2?"":""}));txt(svg,pl-4,y+3,f(v,0),{"text-anchor":"end"})}
+ svg.appendChild(el("line",{x1:pl,x2:pl+iw,y1:Y(100),y2:Y(100),stroke:"var(--ink2)","stroke-dasharray":"4 4","stroke-opacity":.6}));
+ var ends=[];names.forEach(function(k){var s=p.series[k];svg.appendChild(el("polyline",{points:s.map(function(v,i){return X(i)+","+Y(v)}).join(" "),fill:"none",stroke:SEGC[k],"stroke-width":2.2,"stroke-linejoin":"round"}));
+  svg.appendChild(el("circle",{cx:X(s.length-1),cy:Y(s[s.length-1]),r:4,fill:SEGC[k],stroke:"var(--card)","stroke-width":2}));ends.push({k:k,y:Y(s[s.length-1]),v:s[s.length-1]})});
+ ends.sort(function(a,b){return a.y-b.y});for(var i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<13)ends[i].y=ends[i-1].y+13;
+ ends.forEach(function(e){var t=txt(svg,pl+iw+8,e.y+4,e.k.replace(" cap","")+" "+f(e.v-100,1),{"font-weight":"700",style:"fill:var(--ink)"})});
+ [0,Math.floor(p.dates.length/2),p.dates.length-1].forEach(function(i){txt(svg,X(i),H-5,fd(p.dates[i]),{"text-anchor":i===0?"start":i===p.dates.length-1?"end":"middle"})});
+ var cross=el("line",{y1:pt,y2:pt+ih,stroke:"var(--ink2)","stroke-opacity":0});svg.appendChild(cross);
+ var hit=el("rect",{x:pl,y:pt,width:iw,height:ih,fill:"transparent"});svg.appendChild(hit);
+ hit.addEventListener("mousemove",function(e){var r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,i=Math.max(0,Math.min(p.dates.length-1,Math.round((x-pl)/iw*(p.dates.length-1))));
+  cross.setAttribute("x1",X(i));cross.setAttribute("x2",X(i));cross.setAttribute("stroke-opacity",.5);
+  showTip(e,"<b>"+fd(p.dates[i])+"</b><br>"+names.map(function(k){return esc(k)+": "+f(p.series[k][i],1)}).join("<br>"))});
+ hit.addEventListener("mouseleave",function(){cross.setAttribute("stroke-opacity",0);hideTip()})}
+function shareChart(s){var svg=$("shareChart"),W=560,H=280,pl=34,pr=6,pt=10,pb=22,iw=W-pl-pr,ih=H-pt-pb;svg.innerHTML="";
+ var names=Object.keys(s.series),bw=iw/s.weeks.length;
+ [0,25,50,75,100].forEach(function(v){var y=pt+ih-v/100*ih;svg.appendChild(el("line",{x1:pl,x2:W-pr,y1:y,y2:y,stroke:"var(--grid)"}));txt(svg,pl-4,y+3,v+"%",{"text-anchor":"end"})});
+ s.weeks.forEach(function(w,i){var y=pt+ih,x=pl+i*bw+4,wd=bw-8;names.forEach(function(k,j){var v=s.series[k][i]||0,h=v/100*ih;y-=h;
+   var rr=el("rect",{x:x,y:y+(j?1:0),width:wd,height:Math.max(0,h-(j?1:0)),fill:SEGC[k],rx:j===names.length-1?4:0});svg.appendChild(rr);
+   if(i===s.weeks.length-1&&h>14)txt(svg,x+wd/2,y+h/2+4,f(v,0)+"%",{"text-anchor":"middle","font-weight":"700",style:"fill:#fff"})});
+  var hit=el("rect",{x:pl+i*bw,y:pt,width:bw,height:ih,fill:"transparent"});hit.addEventListener("mousemove",function(e){showTip(e,"<b>Week to "+esc(w)+"</b><br>"+names.map(function(k){return esc(k)+": "+f(s.series[k][i],1)+"%"}).join("<br>"))});
+  hit.addEventListener("mouseleave",hideTip);svg.appendChild(hit);
+  if(i%2===1||i===s.weeks.length-1)txt(svg,pl+i*bw+bw/2,H-5,w,{"text-anchor":"middle"})});
+ $("shareLeg").innerHTML=names.map(function(k){return'<span><i style="background:'+SEGC[k]+'"></i>'+esc(k)+"</span>"}).join("")}
+
+// ---------------------------------------------------------- render
+function render(){var m=D.momentum,s=D.should,fl=D.flow;
+ $("meta").innerHTML="Data as of <b>"+esc(D.meta.as_of)+"</b> · updated "+esc(D.meta.updated)+" · "+f(s.vitals.n,0)+" tradable stocks · "+D.n_leaders+" momentum leaders";
+ $("mstat").innerHTML='<span class="badge '+(s.tone==="good"?"ok":"no")+'">'+esc(s.frame)+" · "+s.passed+"/"+s.total+" checks</span>";
+ if(D.meta.sample)$("sampleNote").innerHTML='<div class="sample"><b>Sample data.</b> Made-up numbers for testing.</div>';
+ // momentum
+ $("mmNum").textContent=f(m.mm,1);$("mmZone").textContent=m.zone.name;$("mmZone").className="zone t-"+m.zone.tone;
+ $("mmSize").innerHTML="Size for <b>"+esc(m.next)+"</b>: <b>"+esc(m.zone.size)+"</b>";
+ $("mmTiles").innerHTML=[["Big up / down, 10 days",'<span class="up">'+m.up10+'</span> / <span class="dn">'+m.dn10+"</span>"],["Advancers ÷ decliners, 10 days",f(m.breadth)],
+  ["At 52-week high",f(m.hi)+"%"],["At 52-week low",f(m.lo)+"%"]].map(function(t){return'<div class="tile"><b>'+t[1]+"</b><span>"+t[0]+"</span></div>"}).join("");
+ $("mmZones").innerHTML=m.zones.map(function(z,i){var hi=i?m.zones[i-1].from:null,rng=z.from<0?"below "+m.zones[i-1].from:hi?z.from+"–"+hi:z.from+"+";
+  return'<span class="'+(z.name===m.zone.name?"on":"")+'">'+rng+" · "+esc(z.name)+" · "+esc(z.size)+"</span>"}).join("");
+ $("mmFlat").innerHTML="If the market stays flat tomorrow, the score will be about <b>"+f(m.flat,1)+"</b> ("+esc(m.flat_zone.toLowerCase())+").";
+ $("mmBook").textContent=m.booking;mmChart(m.hist);
+ table($("tMM"),[{h:"Date",l:1,r:function(x){return x.d}},{h:"Score",r:function(x){return"<b>"+f(x.mm,1)+"</b>"}},{h:"Up 4%+",r:function(x){return'<span class="up">'+x.up+"</span>"}},
+  {h:"Down 4%+",r:function(x){return'<span class="dn">'+x.dn+"</span>"}},{h:"If flat",r:function(x){return f(x.flat,1)}},{h:"Adv ÷ dec",r:function(x){return f(x.breadth)}},
+  {h:"52W highs",r:function(x){return f(x.hi)+"%"}},{h:"52W lows",r:function(x){return f(x.lo)+"%"}}],m.last7.slice().reverse());
+ // should
+ $("sBanner").className="banner t-"+s.tone;$("sBanner").innerHTML='<b class="f">'+esc(s.frame)+"</b><span>"+esc(s.text)+'</span><span class="chip">'+s.passed+" of "+s.total+" checks pass</span>";
+ function chk(a){return a.map(function(c){return'<li><span class="'+(c.ok?"ok":"no")+'">'+(c.ok?"✓":"✗")+"</span><span>"+esc(c.text)+"</span></li>"}).join("")}
+ $("sTrend").innerHTML=chk(s.trend);$("sBreadth").innerHTML=chk(s.breadth);var v=s.vitals;
+ $("sVitals").innerHTML=[[v.p10+"%","above 10-day avg"],[v.p20+"%","above 20-day avg"],[v.p50+"%","above 50-day avg"],[v.bo_pct+"%","of "+v.bo_n+" recent breakouts holding"],
+  [v.leaders+' <small class="mut" style="font-size:14px">vs '+v.leaders_prev+"</small>","momentum leaders (vs last week)"],[v.ep_hold+" / "+v.ep_n,"gap-ups on big volume still holding"],
+  ['<span class="up">'+v.up5+'</span> / <span class="dn">'+v.dn5+"</span>","big up / down days, 5 sessions"]].map(function(t){return'<div class="tile"><b>'+t[0]+"</b><span>"+t[1]+"</span></div>"}).join("");
+ udChart(s.updown);
+ // flow
+ $("fHead").textContent=fl.headline;$("fSub").textContent=fl.sub;$("fSrc").textContent="Segments: "+fl.source+". Large = Nifty 100, Mid = Midcap 150, Small = Smallcap 250, Micro = Microcap 250 (liquid stocks only).";
+ table($("tFlow"),[{h:"Segment",l:1,r:function(x){return'<i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+SEGC[x.name]+';margin-right:6px"></i><b>'+esc(x.name)+"</b>"+(x.lead?' <span class="chip c-new">leading</span>':"")}},
+  {h:"Stocks",v:function(x){return x.n},r:function(x){return x.n}},{h:"Points /12",v:function(x){return x.points},r:function(x){return"<b>"+x.points+"</b>"}},
+  {h:"1W",v:function(x){return x.r1w},r:function(x){return pc(x.r1w)}},{h:"1M",v:function(x){return x.r1m},r:function(x){return pc(x.r1m)}},
+  {h:"% > 20D",v:function(x){return x.breadth},r:function(x){return f(x.breadth,0)+"%"}},{h:"Value share",v:function(x){return x.share},r:function(x){return f(x.share,1)+"%"}},
+  {h:"Share change",v:function(x){return x.flow},r:function(x){return pc(x.flow,2).replace("%"," pts")}}],fl.segments);
+ perfChart(fl.perf);shareChart(fl.share);
+ // groups
+ $("gSub").textContent="Groups holding the most momentum leaders. Leader = "+D.rules.leader+".";var allL=[];
+ $("gTop").innerHTML=D.top.map(function(t){t.stocks.forEach(function(x){allL.push(x.s)});
+  return'<div class="gc"><h3><span class="rk">#'+t.rank+"</span>"+esc(t.sector)+' <span class="chip c-'+t.verdict.toLowerCase()+'">'+t.verdict+"</span>"+(t.new?'<span class="chip c-new">new</span>':'<span class="chip">'+t.weeks+(t.weeks>=4?"+":"")+" wk"+(t.weeks>1?"s":"")+" in top 5</span>")+"</h3>"+
+  '<div class="note">Rest of group: '+esc(t.support)+(t.was?" · last week #"+t.was:"")+"</div>"+
+  '<p class="reason">'+esc(t.reason)+"</p>"+t.stocks.map(function(x){return'<div class="sl"><span>'+star(x.s)+tv(x.s)+" "+tag(x.tag)+pb(x.pb)+"</span><span>RS "+x.rs+" · "+pc(x.r1m)+"</span></div>"}).join("")+"</div>"}).join("")||'<p class="mut">No hot groups today.</p>';
+ var g=tvList(allL);$("gTv").value=g.t;$("gTvN").textContent=g.n;
+ $("bList").innerHTML=D.broad.map(function(b){return'<div class="gc"><h3>'+esc(b.group)+"</h3>"+'<div class="note">'+b.up+" of "+b.n+" rose in 2 weeks ("+f(b.share,0)+"%) · "+f(b.above20,0)+"% above 20-day avg · median 1M "+pc(b.med1m)+" · "+b.leaders+" leaders</div>"+
+  b.stocks.map(function(x){return'<div class="sl"><span>'+star(x.s)+tv(x.s)+" "+tag(x.tag)+"</span><span>RS "+x.rs+" · 1M "+pc(x.r1m)+"</span></div>"}).join("")+"</div>"}).join("")||'<p class="mut">No group is moving broadly right now.</p>';
+ $("oCnt").textContent=D.others.length;
+ table($("tO"),[{h:"",r:function(x){return star(x.s)}},{h:"Stock",l:1,v:function(x){return x.s},r:function(x){return tv(x.s)+'<div class="note">'+esc(x.name).slice(0,30)+"</div>"}},
+  {h:"Group",l:1,w:1,v:function(x){return x.group},r:function(x){return esc(x.group)+' <span class="chip c-'+String(x.status).toLowerCase()+'">'+esc(x.status)+"</span>"}},
+  {h:"Setup",l:1,r:function(x){return tag(x.tag)+" "+pb(x.pb)}},{h:"1M",v:function(x){return x.r1m},r:function(x){return pc(x.r1m)}},{h:"RS",v:function(x){return x.rs},r:function(x){return x.rs}}],D.others);
+ var o=tvList(D.others.map(function(x){return x.s}));$("oTv").value=o.t;$("oTvN").textContent=o.n;
+ $("glRule").textContent=D.rules.hot+". ▲ / ▼ = moved up / down 2+ places since last week. Number = rank.";
+ $("glCols").innerHTML=["Hot","Early","Quiet"].map(function(k){var a=D.glance[k];return'<div class="gc"><h3>'+k+' <span class="chip c-'+k.toLowerCase()+'">'+a.length+"</span></h3><ul>"+
+  a.map(function(x){return"<li><span>"+(x.move==="up"?'<span class="mv-up">▲</span> ':x.move==="down"?'<span class="mv-down">▼</span> ':"")+esc(x.sector)+'</span><span class="mut">'+(x.leaders?x.leaders+" ldr · ":"")+"#"+x.rank+"</span></li>"}).join("")+"</ul></div>"}).join("");
+ var P=D.plan,ready=[];P.ready.forEach(function(x){ready=ready.concat(x.stocks)});
+ if(P.frame==="Sit out")$("pSub").innerHTML="<b>The market check says sit out.</b> Treat Ready as a watchlist until the checks improve.";
+ else if(P.frame==="Play small")$("pSub").innerHTML="Everything above, sorted. Trade only from the first column, at <b>half size</b>.";
+ function col(k,cls,title,items,stocks){return'<div class="gc '+cls+'"><h3>'+title+' <span class="chip">'+items.length+"</span></h3>"+(items.map(function(x){return'<div class="pi"><b>'+esc(x.sector)+"</b><span>"+esc(x.why)+"</span>"+
+  (x.stocks?'<div style="margin-top:4px">'+x.stocks.map(function(s){return tv(s)}).join(", ")+"</div>":"")+"</div>"}).join("")||'<p class="mut" style="margin:4px 0">None today.</p>')+"</div>"}
+ $("pCols").innerHTML=col("r","p-ready","Ready",P.ready)+col("w","p-watch","Watchlist",P.watch)+col("a","p-avoid","Avoid",P.avoid);
+ var pr=tvList(ready);$("pTv").value=pr.t;$("pTvN").textContent=pr.n;
+ // ipos
+ $("iCnt").textContent=D.ipos.length;var I=D.ivm;
+ $("ivm").innerHTML=I?'<div class="banner t-'+(I.side==="IPOs"?"good":I.side==="Even"?"warn":"warn")+'"><b class="f" style="font-size:20px">'+esc(I.headline)+"</b><span>"+esc(I.advice)+"</span></div>"+
+  '<div class="tw" style="margin-bottom:12px"><table><thead><tr><th class="l">Test</th><th>IPOs ('+I.n_ipo+')</th><th>Main board ('+I.n_main+')</th><th>Stronger</th></tr></thead><tbody>'+
+  I.tests.map(function(t){var pcnt=t.label.indexOf("Share")===0;return'<tr><td class="l">'+esc(t.label)+"</td><td>"+(pcnt?f(t.ipo,0)+"%":pc(t.ipo))+"</td><td>"+(pcnt?f(t.main,0)+"%":pc(t.main))+"</td><td><b>"+esc(t.win)+"</b></td></tr>"}).join("")+"</tbody></table></div>":"";
+ table($("tI"),[{h:"",r:function(x){return star(x.s)}},{h:"Stock",l:1,v:function(x){return x.s},r:function(x){return(x.star?"★ ":"")+tv(x.s)+'<div class="note">'+esc(x.name).slice(0,32)+"</div>"}},
+  {h:"Status",l:1,v:function(x){return x.status},r:function(x){return'<span class="chip c-'+x.status.toLowerCase()+'">'+x.status+'</span><div class="note">'+esc(x.note)+"</div>"}},
+  {h:"Sector",l:1,w:1,v:function(x){return x.sector},r:function(x){return esc(x.sector)}},{h:"Listed",v:function(x){return -x.days},r:function(x){return esc(x.listed)+'<div class="note">'+x.days+" sessions</div>"}},
+  {h:"Close",v:function(x){return x.c},r:function(x){return f(x.c)}},{h:"vs listing",v:function(x){return x.vs_list},r:function(x){return pc(x.vs_list)}},
+  {h:"Off high",v:function(x){return -x.off_hi},r:function(x){return f(x.off_hi,1)+"%"}}],D.ipos)}
+fetch("swing.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){D=d;render()}).catch(function(e){$("meta").textContent="Could not load swing.json: "+e.message});
+})();
+</script>
+</body>
+</html>

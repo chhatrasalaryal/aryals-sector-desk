@@ -23,6 +23,18 @@ fresh highs vs lows, and daily + weekly swing setups scanned with my playbook ru
 "Tradable" = median 20-day traded value ≥ ₹1 Cr and price ≥ ₹10.
 Setup rules live in `scripts/setups.py`; targets follow the T1–T4 ladder (Daily Flag: 3R / 5R).
 
+## Momentum page (`swing.html`)
+| Section | Rule |
+|---|---|
+| Market momentum | Score = % of the last 10 sessions' big moves (4%+ on rising volume) that were up. 65+ full size · 55–65 three-quarter · 45–55 half · 35–45 quarter · below 35 cash. "If flat" drops the oldest day and adds a day with no big moves |
+| Should you trade? | 5 trend checks (Nifty 50, Midcap 150, Smallcap 250 vs 20-day avg, Midcap trend, % above 50-day) + 5 breadth checks (score 45+, 1M highs > lows, breakouts holding 50%+, big up > big down this week, leaders growing). 8+ Go · 5–7 Play small · else Sit out |
+| Money flow | Large/Mid/Small/Micro = Nifty 100 / Midcap 150 / Smallcap 250 / Microcap 250 (liquid stocks). 4 tests (1W, 1M, % above 20-day, change in traded-value share) scored 3-2-1-0 |
+| Momentum leader | RS 80+, price > rising 20 EMA > 50 EMA, up 10%+ in 1M or 25%+ in 3M, within 15% of 52-week high |
+| Groups | Hot = 3+ leaders (or 2 that are a quarter of the group) · Early = 1–2 · Quiet = none. Top 5 ranked by leaders, share of leaders and 2-week participation |
+| Setup tags | tight = 3-day range ≤ ~1.3× ADR and within 3% of the 10 EMA · pullback = dipped to the 10/20 EMA and held · extended = 15%+ above the 20 EMA |
+| Sector plan | Ready = top-5 group with a leader that is tight or pulling back · Watch = top-5 group with no buyable leader, or a group climbing 2+ places · Avoid = dropped out of the top 5 or lost 2+ leaders in a week |
+| Recent IPOs | Listed in the last ~120 sessions. Strong = above listing-day close and within 15% of its high · Basing = within 10% of listing and 25% of high · Weak = the rest |
+
 ## How it updates
 `.github/workflows/daily.yml` runs at 17:11 IST every weekday: it downloads the NSE stock list,
 NSE industry lists and Yahoo end-of-day prices, runs `scripts/build.py`, and commits `docs/data.json`.

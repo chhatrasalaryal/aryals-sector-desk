@@ -287,6 +287,9 @@ def sample_data(n_stocks=320, days=520, seed=7):
         names[sym] = f"Sample Company {j}"
         sectors[sym] = secs[si]
     prices = {k: pd.DataFrame(v, index=idx) for k, v in cols.items()}
+    for j, start in ((310, 60), (311, 90), (312, 40), (313, 110), (314, 25)):  # sample IPOs
+        for k in prices:
+            prices[k].iloc[:days - start, j] = np.nan
     ew = prices["Close"].pct_change().mean(axis=1).fillna(0)
     indices = {"Nifty 50": 24000 * (1 + ew * 0.7).cumprod(), "Midcap 150": 21000 * (1 + ew).cumprod(),
                "Smallcap 250": 17000 * (1 + ew * 1.2).cumprod()}
@@ -304,6 +307,12 @@ def main():
     out = os.path.join(ROOT, "docs", "data.json")
     with open(out, "w") as fh:
         json.dump(data, fh, separators=(",", ":"), allow_nan=False)
+    import momentum
+    sw = momentum.analyze(raw, data)
+    with open(os.path.join(ROOT, "docs", "swing.json"), "w") as fh:
+        json.dump(sw, fh, separators=(",", ":"), allow_nan=False, default=lambda o: o.item() if hasattr(o, "item") else str(o))
+    print(f"swing.json: {sw['n_leaders']} leaders, top groups {[t['sector'] for t in sw['top']]}, "
+          f"{len(sw['ipos'])} IPOs, verdict {sw['should']['frame']}")
     print(f"wrote {out}: {data['meta']['tradable']} tradable, {len(data['sectors'])} sectors, "
           f"{len(data['daily'])} daily + {len(data['weekly'])} weekly setups")
 

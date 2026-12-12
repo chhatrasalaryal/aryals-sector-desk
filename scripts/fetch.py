@@ -29,6 +29,9 @@ INDEX_LISTS = [  # broad lists that carry an "Industry" column
     "ind_niftymicrocap250_list.csv",
     "ind_nifty500list.csv",
 ]
+# Market-cap segments (official NSE index lists)
+SEGMENT_LISTS = {"Large cap": "ind_nifty100list.csv", "Mid cap": "ind_niftymidcap150list.csv",
+                 "Small cap": "ind_niftysmallcap250list.csv", "Micro cap": "ind_niftymicrocap250_list.csv"}
 # Yahoo symbols for the index strip; first one that returns data wins.
 INDEX_TICKERS = {
     "Nifty 50": ["^NSEI"],
@@ -82,6 +85,20 @@ def nse_industries():
                 out[sym] = str(r.get("Industry", "Other")).strip()
                 names[sym] = str(r.get("Company Name", sym)).strip()
     return out, names
+
+
+def nse_segments():
+    """{segment: [symbols]} from the niftyindices lists; empty if blocked."""
+    out = {}
+    for seg, f in SEGMENT_LISTS.items():
+        txt = _get("https://niftyindices.com/IndexConstituent/" + f)
+        if not txt:
+            continue
+        df = pd.read_csv(io.StringIO(txt))
+        df.columns = [c.strip() for c in df.columns]
+        if "Symbol" in df.columns:
+            out[seg] = [str(x).strip() for x in df["Symbol"]]
+    return out
 
 
 def yahoo_industries(symbols):
@@ -178,4 +195,4 @@ def load_all():
     for s in symbols:
         sectors[s] = (overrides.get(s) or yind.get(s) or nse_ind.get(s) or "Other").strip()
     return {"names": universe, "sectors": sectors, "prices": prices,
-            "indices": download_indices()}
+            "indices": download_indices(), "segments": nse_segments()}
