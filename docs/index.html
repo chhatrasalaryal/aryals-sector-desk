@@ -66,6 +66,7 @@ td.wrap{white-space:normal;min-width:120px}
 .chart{width:100%;height:auto;display:block}
 .rrgwrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:18px;align-items:start}
 @media(max-width:860px){.rrgwrap{grid-template-columns:1fr}}
+#rrgList{max-height:520px;overflow:auto;padding-right:4px}
 #rrgChart g.sec{cursor:pointer;transition:opacity .15s}
 .rq{margin:0 0 10px}.rq h3{font-size:12.5px;margin:0 0 4px;display:flex;align-items:center;gap:6px}
 .rq h3 small{color:var(--ink2);font-weight:500}
@@ -123,7 +124,7 @@ footer{color:var(--ink2);font-size:12px;margin:20px 0 40px}
 <section class="card" id="rrg"><h2>Sector rotation (RRG)<span class="sp"></span>
 <span class="seg" id="rrgSel" aria-label="Which sectors"><button data-v="7" aria-pressed="true">Top 7</button><button data-v="15">Top 15</button><button data-v="all">All</button></span>
 <span class="seg" id="rrgTail" aria-label="Tail length"><button data-v="1">1W</button><button data-v="3" aria-pressed="true">3W</button><button data-v="5">5W</button></span></h2>
-<p class="sub">Each sector against an equal-weight index of all tradable NSE stocks. <b>Right</b> = stronger than the market, <b>up</b> = gaining strength. Sectors usually turn clockwise: Improving → Leading → Weakening → Lagging. Numbers are the sector ranks; the tail shows where it came from. Hover or tap a sector to follow it.</p>
+<p class="sub">Each sector against an equal-weight index of all tradable NSE stocks. <b>Right</b> = stronger than the market, <b>up</b> = gaining strength. Sectors usually turn clockwise: Improving → Leading → Weakening → Lagging. Numbers are the sector ranks; the tail shows where it came from. Hover or tap a sector to follow it. In the list, the arrow is last week’s move.</p>
 <div class="rrgwrap"><svg class="chart" id="rrgChart" viewBox="0 0 640 500" role="img" aria-label="Relative rotation graph"></svg>
 <div id="rrgList"></div></div></section>
 
@@ -250,7 +251,7 @@ var QTXT={Leading:"strong and still gaining",Improving:"weak but gaining",Weaken
 function quad(p){return p[0]>=100?(p[1]>=100?"Leading":"Weakening"):(p[1]>=100?"Improving":"Lagging")}
 function shortName(n){n=n.replace("Drug Manufacturers - ","Drugs - ").replace("Specialty & Generic","Spec. & Generic").replace(" Manufacturing"," Mfg").replace("Specialty ","Spec. ");
  return n.length>24?n.slice(0,23)+"…":n}
-function heading(a,b){var x=b[0]-a[0],y=b[1]-a[1];return(y>=0?"↑":"↓")+(x>=0?" stronger":" weaker")}
+function heading(a,b){var x=b[0]-a[0],y=b[1]-a[1];return x>=0?(y>=0?"↗ gaining":"↘ easing"):(y>=0?"↖ recovering":"↙ slipping")}
 function rrgHighlight(name){document.querySelectorAll("#rrgChart g.sec").forEach(function(g){var me=g.getAttribute("data-n")===name;
   g.style.opacity=!name||me?1:.12;var l=g.querySelector(".lbl");if(l)l.style.display=(me||(!name&&RRG.mode==="7"))?"":"none";if(me)g.parentNode.appendChild(g)});
  document.querySelectorAll("#rrgList .rr").forEach(function(r){r.classList.toggle("on",r.getAttribute("data-n")===name)})}
