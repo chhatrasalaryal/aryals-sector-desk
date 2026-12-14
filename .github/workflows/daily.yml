@@ -1,8 +1,13 @@
 name: Daily update
 
 on:
+  # GitHub sometimes skips or delays scheduled runs, so there are backups.
+  # Re-running is harmless: it only commits when the data changed.
   schedule:
-    - cron: "41 11 * * 1-5"   # 17:11 IST, Mon-Fri, after NSE close
+    - cron: "41 11 * * 1-5"   # 17:11 IST Mon-Fri, after NSE close
+    - cron: "17 13 * * 1-5"   # 18:47 IST backup
+    - cron: "23 15 * * 1-5"   # 20:53 IST backup
+    - cron: "37 1 * * 2-6"    # 07:07 IST next morning, last backup
   workflow_dispatch:
 
 permissions:
