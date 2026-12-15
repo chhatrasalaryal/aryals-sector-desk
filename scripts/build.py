@@ -89,6 +89,19 @@ def analyze(raw):
     breadth_hist = [{"d": d.strftime("%Y-%m-%d"), "p50": r(a50[d], 1), "p20": r(a20[d], 1)}
                     for d in idx[-hist_days:]]
 
+    # daily breadth table: every NSE stock with a price that day
+    r1all = C.pct_change(fill_method=None)
+    r5all = C / C.shift(5) - 1
+    counts = {"u45": (r1all >= 0.045).sum(axis=1), "d45": (r1all <= -0.045).sum(axis=1),
+              "u20": (r5all >= 0.20).sum(axis=1), "d20": (r5all <= -0.20).sum(axis=1)}
+    for n_ in (20, 50, 200):
+        m = C.rolling(n_, min_periods=n_).mean()
+        ok = m.notna() & C.notna()
+        counts[f"a{n_}"] = ((C > m) & ok).sum(axis=1)
+        counts[f"b{n_}"] = ((C <= m) & ok).sum(axis=1)
+    breadth_table = [dict({"d": d.strftime("%Y-%m-%d")}, **{k: int(v[d]) for k, v in counts.items()})
+                     for d in reversed(idx[-60:])]
+
     Hl, Ll = H[liquid], L[liquid]
     hl_today, hl_hist = {}, []
     for key, n in (("m1", 21), ("m6", 126), ("y1", 252)):
@@ -248,7 +261,7 @@ def analyze(raw):
     return {"meta": {"updated": now.strftime("%d %b %Y, %I:%M %p IST"), "as_of": last.strftime("%d %b %Y"),
                      "scanned": int(len(C.columns)), "tradable": len(liquid), "sample": bool(raw.get("sample")),
                      "as_of_iso": last.strftime("%Y-%m-%d"), "final": True},
-            "market": market, "indices": indices, "breadth": breadth_hist,
+            "market": market, "indices": indices, "breadth": breadth_hist, "btable": breadth_table,
             "hl": {"today": hl_today, "hist": hl_hist}, "updown": updown,
             "sectors": sectors_out, "top7": top7, "rrg": rrg,
             "daily": daily_out, "weekly": weekly_out, "stocks": stocks}
