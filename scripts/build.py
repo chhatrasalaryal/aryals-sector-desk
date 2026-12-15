@@ -246,7 +246,8 @@ def analyze(raw):
 
     now = datetime.now(IST)
     return {"meta": {"updated": now.strftime("%d %b %Y, %I:%M %p IST"), "as_of": last.strftime("%d %b %Y"),
-                     "scanned": int(len(C.columns)), "tradable": len(liquid), "sample": bool(raw.get("sample"))},
+                     "scanned": int(len(C.columns)), "tradable": len(liquid), "sample": bool(raw.get("sample")),
+                     "as_of_iso": last.strftime("%Y-%m-%d"), "final": True},
             "market": market, "indices": indices, "breadth": breadth_hist,
             "hl": {"today": hl_today, "hist": hl_hist}, "updown": updown,
             "sectors": sectors_out, "top7": top7, "rrg": rrg,
@@ -296,6 +297,20 @@ def sample_data(n_stocks=320, days=520, seed=7):
     return {"names": names, "sectors": sectors, "prices": prices, "indices": indices, "sample": True}
 
 
+CLOSE_DONE = (15, 45)   # IST: after this, today's candle counts as final
+
+
+def drop_unfinished(raw):
+    """If the run is before 15:45 IST, drop today's partial candle."""
+    now = datetime.now(IST)
+    if (now.hour, now.minute) >= CLOSE_DONE:
+        return
+    today = pd.Timestamp(now.date())
+    for k, df in raw["prices"].items():
+        raw["prices"][k] = df[df.index.normalize() < today]
+    raw["indices"] = {k: v[v.index.normalize() < today] for k, v in raw["indices"].items()}
+
+
 def main():
     sample = "--sample" in sys.argv
     if sample:
@@ -303,6 +318,7 @@ def main():
     else:
         import fetch
         raw = fetch.load_all()
+        drop_unfinished(raw)
     data = analyze(raw)
     import momentum
     sw = momentum.analyze(raw, data)
