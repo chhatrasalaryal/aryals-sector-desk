@@ -38,6 +38,8 @@
 <svg class="chart" id="brChart" viewBox="0 0 1000 200" role="img" aria-label="Breadth history"></svg></section>
 
 <section class="card" id="btable"><h2>Market breadth, day by day <span class="cnt" id="btN"></span></h2>
+<h3 style="margin:0 0 8px;font:700 12px var(--sans);text-transform:uppercase;letter-spacing:.08em">What the breadth is saying</h3>
+<div id="bRead"></div>
 <p class="sub">Counts of all NSE stocks with a price that day, newest first. Scroll inside the table for the past year. Green = buyers have the upper hand in that pair, pink = sellers do. Click a heading to sort.</p>
 <div class="tw" id="btWrap"><table id="tBT"></table></div></section>
 
@@ -307,6 +309,13 @@ function render(){var m=D.meta,mk=D.market;
   {h:"Above<br>20dma",v:function(x){return x.a20},r:pair("a20","b20",true)},{h:"Below<br>20dma",v:function(x){return x.b20},r:pair("b20","a20",false)},
   {h:"Above<br>50dma",v:function(x){return x.a50},r:pair("a50","b50",true)},{h:"Below<br>50dma",v:function(x){return x.b50},r:pair("b50","a50",false)},
   {h:"Above<br>200dma",v:function(x){return x.a200},r:pair("a200","b200",true)},{h:"Below<br>200dma",v:function(x){return x.b200},r:pair("b200","a200",false)}];
+ (function(R){if(!R)return;var tl={good:"t-good",warn:"t-warn",bad:"t-bad"};
+  var h='<div class="bread"><div class="banner '+tl[R.tone]+'" style="margin-bottom:10px"><span class="zone '+tl[R.tone]+'">'+esc(R.mood)+'</span><b class="bh">'+esc(R.headline)+'</b></div>'+
+  '<p class="bact"><b>What to do:</b> '+esc(R.action)+'</p><div class="bnotes">'+R.notes.map(function(n){return'<div class="bn"><span class="bdot '+tl[n.tone]+'"></span><div><b>'+esc(n.title)+'.</b> '+esc(n.text)+"</div></div>"}).join("")+"</div>";
+  if(R.history&&R.history.length){h+='<div class="bhist"><b>History check</b> <span class="mut">(what the average tradable stock did over the next '+R.fwd_days+' sessions)</span><ul>'+
+   R.history.map(function(x){return"<li>On "+x.n+" past "+esc(x.label)+": average "+(x.avg>=0?"+":"")+f(x.avg,1)+"%, up "+x.up+"% of the time.</li>"}).join("")+
+   (R.base&&R.base.avg!=null?'<li class="mut">For comparison, on any day: average '+(R.base.avg>=0?"+":"")+f(R.base.avg,1)+"%, up "+R.base.up+"% of the time.</li>":"")+"</ul></div>"}
+  $("bRead").innerHTML=h+'<p class="note" style="margin:6px 0 12px">Written automatically from the numbers below each evening. Patterns, not promises.</p></div>'})(D.bread);
  table($("tBT"),btCols,D.btable||[]);$("btN").textContent=(D.btable||[]).length+" days";
  (function(){var w=$("btWrap"),rows=w.querySelectorAll("tbody tr"),h=w.querySelector("thead").offsetHeight;
   for(var i=0;i<Math.min(7,rows.length);i++)h+=rows[i].offsetHeight;w.style.maxHeight=(h+2)+"px"})();

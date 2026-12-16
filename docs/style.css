@@ -94,3 +94,14 @@ footer{color:var(--ink2);font-size:12px;margin:20px 0 40px}
 #tBT td,#tBT th{text-align:right}#tBT th{white-space:normal;vertical-align:bottom;line-height:1.25;z-index:2}#tBT td:first-child,#tBT th:first-child{text-align:left}
 
 header .btn,header .badge{flex-shrink:0;white-space:nowrap}
+
+.banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--edge);border-radius:12px}
+.banner.t-good{background:var(--g)}.banner.t-warn{background:var(--y)}.banner.t-bad{background:var(--pk)}
+.zone{display:inline-block;padding:3px 12px;border:1px solid var(--edge);border-radius:999px;font-weight:700;background:var(--card)}
+.bh{font:800 20px/1.2 var(--disp)}
+.bact{margin:0 0 10px;font-size:15px}
+.bnotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:6px 18px}
+.bn{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:4px 0}
+.bdot{flex:0 0 12px;height:12px;border-radius:50%;border:1px solid var(--edge);margin-top:4px}
+.bdot.t-good{background:var(--good)}.bdot.t-warn{background:var(--warn)}.bdot.t-bad{background:var(--bad)}
+.bhist{margin-top:10px;font-size:14px;border-top:1px dashed var(--line);padding-top:8px}.bhist ul{margin:4px 0 0;padding-left:20px}

@@ -130,6 +130,14 @@ def analyze(raw):
                     "pfh": r((bench.iloc[-1] / bench.iloc[-252:].max() - 1) * 100),
                     "above20": bool(bench.iloc[-1] > bench.iloc[-20:].mean())})
 
+    import breadth_read as BR
+    n50 = next((i for i in indices if i["name"] == "Nifty 50"), None)
+    try:
+        bread = BR.build(counts, bench, n50["pfh"] if n50 else None)
+    except Exception as e:  # never let the commentary break the build
+        print("breadth read skipped:", e)
+        bread = None
+
     # ------------------------------------------------------------------ sectors
     groups = st.groupby("sector").groups
     groups = {k: list(v) for k, v in groups.items() if len(v) >= MIN_SECTOR and k != "Other"}
@@ -261,7 +269,7 @@ def analyze(raw):
     return {"meta": {"updated": now.strftime("%d %b %Y, %I:%M %p IST"), "as_of": last.strftime("%d %b %Y"),
                      "scanned": int(len(C.columns)), "tradable": len(liquid), "sample": bool(raw.get("sample")),
                      "as_of_iso": last.strftime("%Y-%m-%d"), "final": True},
-            "market": market, "indices": indices, "breadth": breadth_hist, "btable": breadth_table,
+            "market": market, "indices": indices, "breadth": breadth_hist, "btable": breadth_table, "bread": bread,
             "hl": {"today": hl_today, "hist": hl_hist}, "updown": updown,
             "sectors": sectors_out, "top7": top7, "rrg": rrg,
             "daily": daily_out, "weekly": weekly_out, "stocks": stocks}
@@ -346,6 +354,8 @@ def main():
     data["market"]["status"] = {"Go": "Go: full size", "Play small": "Play small: half size",
                                 "Sit out": "Sit out: stay mostly in cash"}[sh["frame"]] + f" ({sh['passed']}/{sh['total']} checks)"
     data["market"]["tone"] = sh["tone"]
+    import breadth_read as BR
+    data["bread"] = BR.add_breakouts(data.get("bread"), sh.get("vitals"))
     with open(os.path.join(ROOT, "docs", "swing.json"), "w") as fh:
         json.dump(sw, fh, separators=(",", ":"), allow_nan=False, default=lambda o: o.item() if hasattr(o, "item") else str(o))
     print(f"swing.json: {sw['n_leaders']} leaders, top groups {[t['sector'] for t in sw['top']]}, "
