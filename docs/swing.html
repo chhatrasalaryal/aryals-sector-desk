@@ -32,7 +32,7 @@
 .chip{display:inline-block;font-size:11.5px;font-weight:700;border:1px solid var(--edge);border-radius:999px;padding:1px 8px;background:var(--card)}
 .c-hot{background:var(--o)}.c-early{background:var(--b)}.c-quiet{background:var(--card)}.c-new{background:var(--y)}
 .c-tight{background:var(--g)}.c-pullback{background:var(--b)}.c-extended{background:var(--pk)}
-.c-strong{background:var(--g)}.c-basing{background:var(--y)}.c-weak{background:var(--pk)}
+.c-strong{background:var(--g)}.c-basing{background:var(--y)}.c-weak{background:var(--pk)}.c-new{background:var(--b)}
 .reason{font-size:13.5px;color:var(--ink2);margin:4px 0 8px}
 .sl{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px dashed var(--line);font-size:13.5px;align-items:center}
 .sl .pbk{font-size:11.5px;color:var(--ink2)}
@@ -125,7 +125,10 @@
 <section class="card" id="ipos"><h2>Recent IPOs: which ones are acting strong <span class="cnt" id="iCnt"></span></h2>
 <div id="ivm"></div>
 <p class="sub">Listed in the last ~6 months. ★ = in one of today's top momentum groups.</p>
-<div class="tw"><table id="tI"></table></div></section>
+<div class="tw"><table id="tI"></table></div>
+<p class="note" style="margin:10px 0 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">TradingView list (<span id="iTvN"></span>):
+<select id="iTvSel" aria-label="Which IPOs to copy"><option value="all">All IPOs</option><option value="sb">Strong + Basing</option><option value="s">Strong only</option></select></p>
+<textarea class="tvl" id="iTv" readonly></textarea> <button class="btn" data-copy="iTv">Copy</button></section>
 </div>
 <footer>For your own analysis. Rules, not recommendations. Data: NSE stock list, niftyindices.com, Yahoo Finance (end of day).</footer>
 </div>
@@ -163,7 +166,7 @@ function rBot(x,y,w,h,r){r=Math.min(r,w/2,h);if(h<=0)return"";return"M"+x+","+y+
 function fd(s){var d=new Date(s+"T00:00:00");return d.toLocaleDateString("en-IN",{day:"numeric",month:"short"})}
 function tag(t){return t?'<span class="chip c-'+t+'">'+t+"</span>":""}
 function pb(a){return a&&a.length?'<span class="pbk">'+esc(a.join(", "))+"</span>":""}
-function tvList(a){var u=[];a.forEach(function(s){if(u.indexOf(s)<0)u.push(s)});return{t:u.map(function(s){return"NSE:"+s}).join(","),n:u.length+" stocks"}}
+function tvList(a){var u=[];a.forEach(function(s){if(u.indexOf(s)<0)u.push(s)});return{t:u.map(function(s){return"NSE:"+s}).join(","),n:u.length+" stock"+(u.length===1?"":"s")}}
 
 // ---------------------------------------------------------- charts
 function mmChart(h,cuts){var svg=$("mmChart"),W=1000,H=190,pl=40,pr=6,pt=8,pb=22,iw=W-pl-pr,ih=H-pt-pb;svg.innerHTML="";
@@ -277,9 +280,12 @@ function render(){var m=D.momentum,s=D.should,fl=D.flow;
   I.tests.map(function(t){var pcnt=t.label.indexOf("Share")===0;return'<tr><td class="l">'+esc(t.label)+"</td><td>"+(pcnt?f(t.ipo,0)+"%":pc(t.ipo))+"</td><td>"+(pcnt?f(t.main,0)+"%":pc(t.main))+"</td><td><b>"+esc(t.win)+"</b></td></tr>"}).join("")+"</tbody></table></div>":"";
  table($("tI"),[{h:"",r:function(x){return star(x.s)}},{h:"Stock",l:1,v:function(x){return x.s},r:function(x){return(x.star?"★ ":"")+tv(x.s)+'<div class="note">'+esc(x.name).slice(0,32)+"</div>"}},
   {h:"Status",l:1,v:function(x){return x.status},r:function(x){return'<span class="chip c-'+x.status.toLowerCase()+'">'+x.status+'</span><div class="note">'+esc(x.note)+"</div>"}},
-  {h:"Sector",l:1,w:1,v:function(x){return x.sector},r:function(x){return esc(x.sector)}},{h:"Listed",v:function(x){return -x.days},r:function(x){return esc(x.listed)+'<div class="note">'+x.days+" sessions</div>"}},
+  {h:"Sector",l:1,w:1,v:function(x){return x.sector},r:function(x){return esc(x.sector)}},{h:"Listed",v:function(x){return -x.days},r:function(x){return esc(x.listed)+'<div class="note">'+x.days+" session"+(x.days===1?"":"s")+"</div>"}},
   {h:"Close",v:function(x){return x.c},r:function(x){return f(x.c)}},{h:"vs listing",v:function(x){return x.vs_list},r:function(x){return pc(x.vs_list)}},
-  {h:"Off high",v:function(x){return -x.off_hi},r:function(x){return f(x.off_hi,1)+"%"}}],D.ipos)}
+  {h:"Off high",v:function(x){return -x.off_hi},r:function(x){return f(x.off_hi,1)+"%"}}],D.ipos);
+ function ipoTv(){var k=$("iTvSel").value,a=D.ipos.filter(function(x){return k==="all"||x.status==="Strong"||(k==="sb"&&x.status==="Basing")}).map(function(x){return x.s});
+  var l=tvList(a);$("iTv").value=l.t;$("iTvN").textContent=l.n}
+ $("iTvSel").onchange=ipoTv;ipoTv()}
 (window.ASD_load?ASD_load("swing.json"):fetch("swing.json").then(function(r){return r.json()})).then(function(d){D=d;render()}).catch(function(e){$("meta").textContent="Could not load swing.json: "+e.message});
 })();
 </script>

@@ -428,7 +428,9 @@ def analyze(raw, main):
         list_c, last = c.iloc[0], c.iloc[-1]
         hi = H[s].iloc[f:].max()
         off = (1 - last / hi) * 100
-        if last >= list_c and off <= 15:
+        if n - f < 5:
+            st, note = "New", "Listed in the last few sessions; too early to judge."
+        elif last >= list_c and off <= 15:
             st, note = "Strong", "Above its listing-day close and near its high."
         elif last >= 0.9 * list_c and off <= 25:
             st, note = "Basing", "Holding near its listing price, building a base."
@@ -437,7 +439,7 @@ def analyze(raw, main):
         ipos.append({"s": s, "name": names.get(s, s), "sector": sectors.get(s, "Other"), "status": st, "note": note,
                      "listed": idx[f].strftime("%d %b"), "days": n - f, "vs_list": r((last / list_c - 1) * 100, 1),
                      "off_hi": r(off, 1), "c": r(last), "star": sectors.get(s) in top_set})
-    ipos.sort(key=lambda d: ({"Strong": 0, "Basing": 1, "Weak": 2}[d["status"]], d["days"]))
+    ipos.sort(key=lambda d: ({"Strong": 0, "Basing": 1, "New": 2, "Weak": 3}[d["status"]], d["days"]))
 
     # IPO stocks (listed in the last ~year) vs the main board
     recent = [s for s in liquid if n - pos[first[s]] <= 250]
