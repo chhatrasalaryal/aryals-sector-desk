@@ -30,6 +30,11 @@ def main():
     # On an NSE holiday the newest session stays behind "want"; a rebuild then just
     # refreshes the same data, which is harmless.
     run = not (have == want and final) or os.environ.get("FORCE") == "true"
+    market_open = now.weekday() < 5 and (9, 0) <= (now.hour, now.minute) < (16, 0)
+    if market_open:
+        # Yahoo's daily history is incomplete for many stocks while NSE is trading.
+        run = False
+        print("Market is open: Yahoo's data is incomplete until after the close. Skipping; runs after 4 PM will update.")
     print(f"now {now:%Y-%m-%d %H:%M} IST, last session {want}, site has {have} (final={final}), run={run}")
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
