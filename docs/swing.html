@@ -130,6 +130,7 @@
 <footer>For your own analysis. Rules, not recommendations. Data: NSE stock list, niftyindices.com, Yahoo Finance (end of day).</footer>
 </div>
 <div class="tip" id="tip"></div>
+<script src="refresh.js"></script>
 <script>
 (function(){
 "use strict";
@@ -279,7 +280,7 @@ function render(){var m=D.momentum,s=D.should,fl=D.flow;
   {h:"Sector",l:1,w:1,v:function(x){return x.sector},r:function(x){return esc(x.sector)}},{h:"Listed",v:function(x){return -x.days},r:function(x){return esc(x.listed)+'<div class="note">'+x.days+" sessions</div>"}},
   {h:"Close",v:function(x){return x.c},r:function(x){return f(x.c)}},{h:"vs listing",v:function(x){return x.vs_list},r:function(x){return pc(x.vs_list)}},
   {h:"Off high",v:function(x){return -x.off_hi},r:function(x){return f(x.off_hi,1)+"%"}}],D.ipos)}
-fetch("swing.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){D=d;render()}).catch(function(e){$("meta").textContent="Could not load swing.json: "+e.message});
+(window.ASD_load?ASD_load("swing.json"):fetch("swing.json").then(function(r){return r.json()})).then(function(d){D=d;render()}).catch(function(e){$("meta").textContent="Could not load swing.json: "+e.message});
 })();
 </script>
 </body>

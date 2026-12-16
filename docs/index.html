@@ -99,6 +99,7 @@
 <footer id="foot">For your own analysis. Rules, not recommendations. Data: NSE stock list, niftyindices.com, Yahoo Finance (end of day).</footer>
 </div>
 <div class="tip" id="tip"></div>
+<script src="refresh.js"></script>
 <script>
 (function(){
 "use strict";
@@ -339,7 +340,7 @@ function render(){var m=D.meta,mk=D.market;
  [["rrgSel","mode"],["rrgTail","tail"]].forEach(function(c){document.querySelectorAll("#"+c[0]+" button").forEach(function(b){b.onclick=function(){
   document.querySelectorAll("#"+c[0]+" button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});RRG[c[1]]=c[1]==="tail"?+b.dataset.v:b.dataset.v;rrgChart()}})});
 }
-fetch("data.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){D=d;render()})
+(window.ASD_load?ASD_load("data.json"):fetch("data.json").then(function(r){return r.json()})).then(function(d){D=d;render()})
  .catch(function(e){$("meta").textContent="Could not load data.json: "+e.message});
 })();
 </script>
