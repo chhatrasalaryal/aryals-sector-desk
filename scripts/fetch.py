@@ -152,10 +152,33 @@ def download_prices(symbols, period="2y", chunk=150):
     out = {}
     for k, frames in parts.items():
         w = pd.concat(frames, axis=1) if frames else pd.DataFrame()
-        w = w.loc[:, ~w.columns.duplicated()]
-        w.index = pd.to_datetime(w.index).tz_localize(None)
+        w = w.loc[:, ~w.columns.duplicated(keep="last")]
+        if len(w):
+            w.index = pd.to_datetime(w.index).tz_localize(None)
         out[k] = w.sort_index()
     return out
+
+
+def missing_symbols(prices, symbols):
+    c = prices["Close"]
+    return [s for s in symbols if s not in c.columns or c[s].notna().sum() == 0]
+
+
+def download_with_retry(symbols):
+    """Download, then retry whatever came back empty (Yahoo sometimes throttles)."""
+    prices = download_prices(symbols)
+    for attempt in range(2):
+        miss = missing_symbols(prices, symbols)
+        print(f"prices: {len(symbols) - len(miss)} of {len(symbols)} stocks downloaded")
+        if len(miss) <= 0.05 * len(symbols):
+            break
+        time.sleep(45 * (attempt + 1))
+        extra = download_prices(miss, chunk=50)
+        for k in prices:
+            if len(extra[k].columns):
+                prices[k] = pd.concat([prices[k], extra[k]], axis=1)
+                prices[k] = prices[k].loc[:, ~prices[k].columns.duplicated(keep="last")].sort_index()
+    return prices
 
 
 def download_indices():
@@ -184,7 +207,7 @@ def load_all():
     if not universe:
         raise SystemExit("Could not download the NSE stock list.")
     symbols = sorted(universe)
-    prices = download_prices(symbols)
+    prices = download_with_retry(symbols)
     # only look up finer industries for stocks that actually trade
     c = prices["Close"]
     liquid = [s for s in c.columns if c[s].notna().sum() > 60]

@@ -100,7 +100,7 @@ def analyze(raw):
         counts[f"a{n_}"] = ((C > m) & ok).sum(axis=1)
         counts[f"b{n_}"] = ((C <= m) & ok).sum(axis=1)
     breadth_table = [dict({"d": d.strftime("%Y-%m-%d")}, **{k: int(v[d]) for k, v in counts.items()})
-                     for d in reversed(idx[-60:])]
+                     for d in reversed(idx[-250:])]
 
     Hl, Ll = H[liquid], L[liquid]
     hl_today, hl_hist = {}, []
@@ -332,6 +332,12 @@ def main():
         import fetch
         raw = fetch.load_all()
         drop_unfinished(raw)
+        c = raw["prices"]["Close"]
+        have = int(c.iloc[-1].notna().sum()) if len(c) else 0
+        print(f"stocks with a close on {c.index[-1].date() if len(c) else '-'}: {have} of {len(raw['names'])}")
+        if have < max(800, 0.5 * len(raw["names"])):
+            raise SystemExit(f"Only {have} stocks have prices; the download looks throttled. "
+                             "Not publishing; the next scheduled try will run again.")
     data = analyze(raw)
     import momentum
     sw = momentum.analyze(raw, data)

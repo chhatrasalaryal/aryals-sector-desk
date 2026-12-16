@@ -91,4 +91,4 @@ footer{color:var(--ink2);font-size:12px;margin:20px 0 40px}
 
 .bt{display:inline-block;min-width:44px;padding:1px 6px;border-radius:6px}
 .bt-g{background:var(--g);font-weight:700}.bt-r{background:var(--pk)}
-#tBT td,#tBT th{text-align:right}#tBT th{white-space:normal;vertical-align:bottom;line-height:1.25}#tBT td:first-child,#tBT th:first-child{text-align:left}
+#tBT td,#tBT th{text-align:right}#tBT th{white-space:normal;vertical-align:bottom;line-height:1.25;z-index:2}#tBT td:first-child,#tBT th:first-child{text-align:left}

@@ -37,10 +37,9 @@
 <p class="sub">Share of tradable stocks above their 50-day average. Dashed line at 50%.</p>
 <svg class="chart" id="brChart" viewBox="0 0 1000 200" role="img" aria-label="Breadth history"></svg></section>
 
-<section class="card" id="btable"><h2>Market breadth, day by day<span class="sp"></span>
-<span class="seg" id="btRange"><button data-n="12" aria-pressed="true">12 days</button><button data-n="30">30 days</button><button data-n="60">60 days</button></span></h2>
-<p class="sub">Counts of all NSE stocks with a price that day. Green = buyers have the upper hand in that pair, pink = sellers do. Click a heading to sort.</p>
-<div class="tw"><table id="tBT"></table></div></section>
+<section class="card" id="btable"><h2>Market breadth, day by day <span class="cnt" id="btN"></span></h2>
+<p class="sub">Counts of all NSE stocks with a price that day, newest first. Scroll inside the table for the past year. Green = buyers have the upper hand in that pair, pink = sellers do. Click a heading to sort.</p>
+<div class="tw" id="btWrap"><table id="tBT"></table></div></section>
 
 <section class="card" id="sectors"><h2>Top 7 sectors</h2>
 <p class="sub">Score 0–100 blends 3M, 1M and 1W returns of an equal-weight sector index, % of stocks above the 50-day average, and median RS. Arrows show the rank change over 5 sessions.</p>
@@ -299,15 +298,17 @@ function render(){var m=D.meta,mk=D.market;
  mirrorBars($("udChart"),360,170,D.updown,"up","dn",["Up 4%+","Down 4%+"]);
  breadthChart(126);
  function pair(a,b,good){return function(x){var v=x[a],w=x[b];return'<span class="bt'+(v>w?(good?" bt-g":" bt-r"):"")+'">'+f(v,0)+"</span>"}}
- function bd(d){var t=new Date(d+"T00:00:00");return t.toLocaleDateString("en-IN",{weekday:"short"})+" "+t.toLocaleDateString("en-IN",{day:"numeric",month:"short"})}
+ var btYear=(D.btable&&D.btable[0])?D.btable[0].d.slice(0,4):"";
+ function bd(d){var t=new Date(d+"T00:00:00");return t.toLocaleDateString("en-IN",{weekday:"short"})+" "+t.toLocaleDateString("en-IN",{day:"numeric",month:"short"})+(d.slice(0,4)!==btYear?" ’"+d.slice(2,4):"")}
  var btCols=[{h:"Date",l:1,v:function(x){return x.d},r:function(x){return"<b>"+bd(x.d)+"</b>"}},
   {h:"Up 4.5%+<br>today",v:function(x){return x.u45},r:pair("u45","d45",true)},{h:"Down 4.5%+<br>today",v:function(x){return x.d45},r:pair("d45","u45",false)},
   {h:"Up 20%+<br>in 5d",v:function(x){return x.u20},r:pair("u20","d20",true)},{h:"Down 20%+<br>in 5d",v:function(x){return x.d20},r:pair("d20","u20",false)},
   {h:"Above<br>20dma",v:function(x){return x.a20},r:pair("a20","b20",true)},{h:"Below<br>20dma",v:function(x){return x.b20},r:pair("b20","a20",false)},
   {h:"Above<br>50dma",v:function(x){return x.a50},r:pair("a50","b50",true)},{h:"Below<br>50dma",v:function(x){return x.b50},r:pair("b50","a50",false)},
   {h:"Above<br>200dma",v:function(x){return x.a200},r:pair("a200","b200",true)},{h:"Below<br>200dma",v:function(x){return x.b200},r:pair("b200","a200",false)}];
- var btT=table($("tBT"),btCols,(D.btable||[]).slice(0,12));
- document.querySelectorAll("#btRange button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#btRange button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});btT.set((D.btable||[]).slice(0,+b.dataset.n))}});
+ table($("tBT"),btCols,D.btable||[]);$("btN").textContent=(D.btable||[]).length+" days";
+ (function(){var w=$("btWrap"),rows=w.querySelectorAll("tbody tr"),h=w.querySelector("thead").offsetHeight;
+  for(var i=0;i<Math.min(7,rows.length);i++)h+=rows[i].offsetHeight;w.style.maxHeight=(h+2)+"px"})();
  var t7=D.sectors.slice(0,7),mxS=100;
  var secCols=[{h:"#",v:function(x){return -x.rank},r:function(x){var ch=x.rank_prev?x.rank_prev-x.rank:0;
    return x.rank+(ch?' <span class="'+(ch>0?"up":"dn")+'">'+(ch>0?"▲":"▼")+Math.abs(ch)+"</span>":"")}},
