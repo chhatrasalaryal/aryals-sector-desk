@@ -199,13 +199,41 @@ def download_indices():
     return out
 
 
+def _cache(name, value=None):
+    """Read or write a JSON copy in data/, used when NSE blocks the download."""
+    path = os.path.join(DATA, name)
+    if value is not None:
+        with open(path, "w") as fh:
+            json.dump(value, fh, indent=0, sort_keys=True)
+        return value
+    if os.path.exists(path):
+        with open(path) as fh:
+            return json.load(fh)
+    return None
+
+
 def load_all():
     universe = nse_universe()
+    if len(universe) > 1000:
+        _cache("universe.json", universe)
+        print(f"NSE stock list: {len(universe)} stocks (fresh)")
+    else:
+        universe = _cache("universe.json") or {}
+        print(f"NSE stock list blocked; using saved copy ({len(universe)} stocks)")
     nse_ind, idx_names = nse_industries()
-    if not universe:  # NSE list blocked: fall back to the index lists
+    segs = nse_segments()
+    if len(nse_ind) > 500 and len(segs) == 4:
+        _cache("nse_lists.json", {"industries": nse_ind, "names": idx_names, "segments": segs})
+    else:
+        saved = _cache("nse_lists.json") or {}
+        nse_ind = nse_ind if len(nse_ind) > 500 else saved.get("industries", nse_ind)
+        idx_names = idx_names or saved.get("names", {})
+        segs = segs if len(segs) == 4 else saved.get("segments", segs)
+        print("NSE index lists blocked; using saved copy" if saved else "NSE index lists blocked; no saved copy yet")
+    if not universe:
         universe = idx_names
     if not universe:
-        raise SystemExit("Could not download the NSE stock list.")
+        raise SystemExit("Could not download the NSE stock list and no saved copy exists.")
     symbols = sorted(universe)
     prices = download_with_retry(symbols)
     # only look up finer industries for stocks that actually trade
@@ -218,4 +246,4 @@ def load_all():
     for s in symbols:
         sectors[s] = (overrides.get(s) or yind.get(s) or nse_ind.get(s) or "Other").strip()
     return {"names": universe, "sectors": sectors, "prices": prices,
-            "indices": download_indices(), "segments": nse_segments()}
+            "indices": download_indices(), "segments": segs}
