@@ -153,10 +153,21 @@ def download_prices(symbols, period="2y", chunk=150):
     for k, frames in parts.items():
         w = pd.concat(frames, axis=1) if frames else pd.DataFrame()
         w = w.loc[:, ~w.columns.duplicated(keep="last")]
-        if len(w):
-            w.index = pd.to_datetime(w.index).tz_localize(None)
-        out[k] = w.sort_index()
+        out[k] = by_date(w)
     return out
+
+
+def by_date(df):
+    """One row per calendar day. Yahoo sometimes stamps the same session with different
+    times of day for different stocks, which would split one day into two rows."""
+    if not len(df):
+        return df
+    ix = pd.to_datetime(df.index)
+    if ix.tz is not None:
+        ix = ix.tz_convert("Asia/Kolkata").tz_localize(None)
+    df = df.copy()
+    df.index = ix.normalize()
+    return df.groupby(level=0).last().sort_index()
 
 
 def missing_symbols(prices, symbols):
@@ -177,7 +188,7 @@ def download_with_retry(symbols):
         for k in prices:
             if len(extra[k].columns):
                 prices[k] = pd.concat([prices[k], extra[k]], axis=1)
-                prices[k] = prices[k].loc[:, ~prices[k].columns.duplicated(keep="last")].sort_index()
+                prices[k] = by_date(prices[k].loc[:, ~prices[k].columns.duplicated(keep="last")])
     return prices
 
 
@@ -193,8 +204,7 @@ def download_indices():
                 c = df["Close"]
                 if isinstance(c, pd.DataFrame):
                     c = c.iloc[:, 0]
-                c.index = pd.to_datetime(c.index).tz_localize(None)
-                out[name] = c.dropna()
+                out[name] = by_date(c.to_frame()).iloc[:, 0].dropna()
                 break
     return out
 
