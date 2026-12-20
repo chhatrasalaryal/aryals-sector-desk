@@ -45,7 +45,12 @@
 
 <section class="card" id="sectors"><h2>Top 7 sectors</h2>
 <p class="sub">Score 0–100 blends 3M, 1M and 1W returns of an equal-weight sector index, % of stocks above the 50-day average, and median RS. Arrows show the rank change over 5 sessions.</p>
-<div class="tw"><table id="t7"></table></div></section>
+<div class="tw"><table id="t7"></table></div>
+<div class="cpbar"><span class="note">Copy for TradingView:</span>
+<button class="btn" id="cpLeaders">All Top 7 leaders</button>
+<button class="btn" id="cpAll" style="background:var(--card)">Every stock in the Top 7 sectors</button>
+<span class="note" id="cpMsg"></span></div>
+<textarea class="tvl" id="t7Tv" readonly aria-label="TradingView list"></textarea></section>
 
 <section class="card"><h2>Strongest stocks in the Top 7</h2><div class="leaders" id="leaders"></div></section>
 
@@ -115,12 +120,15 @@ function showTip(e,html){tip.innerHTML=html;tip.style.display="block";var x=e.cl
  if(x+tip.offsetWidth>innerWidth-8)x=e.clientX-tip.offsetWidth-14;if(y+tip.offsetHeight>innerHeight-8)y=e.clientY-tip.offsetHeight-14;
  tip.style.left=x+"px";tip.style.top=y+"px"}
 function hideTip(){tip.style.display="none"}
+function copyText(t){function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()}
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).catch(fb);else fb()}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 var WL = store("asd_watch") || [];
 function starBtn(s){return'<button class="star'+(WL.indexOf(s)>=0?" on":"")+'" data-star="'+esc(s)+'" aria-label="Watch '+esc(s)+'">'+(WL.indexOf(s)>=0?"★":"☆")+"</button>"}
 document.addEventListener("click",function(e){
  var b=e.target.closest("[data-star]");if(b){var s=b.getAttribute("data-star"),i=WL.indexOf(s);if(i>=0)WL.splice(i,1);else WL.push(s);store("asd_watch",WL);
   document.querySelectorAll('[data-star="'+CSS.escape(s)+'"]').forEach(function(x){x.className="star"+(i<0?" on":"");x.textContent=i<0?"★":"☆"});renderWL();return}
+ var cp=e.target.closest("[data-cp]");if(cp){copyText(cp.getAttribute("data-cp"));var o=cp.textContent;cp.textContent="Copied ✓";setTimeout(function(){cp.textContent=o},1500);return}
  var c=e.target.closest("[data-copy]");if(c){var t=$(c.getAttribute("data-copy"));t.select();
   (navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).catch(function(){document.execCommand("copy")});
   c.textContent="Copied";setTimeout(function(){c.textContent="Copy"},1200)}
@@ -327,8 +335,18 @@ function render(){var m=D.meta,mk=D.market;
   {h:"1D",v:function(x){return x.r1d},r:function(x){return pc(x.r1d)}},{h:"1W",v:function(x){return x.r1w},r:function(x){return pc(x.r1w)}},
   {h:"1M",v:function(x){return x.r1m},r:function(x){return pc(x.r1m)}},{h:"3M",v:function(x){return x.r3m},r:function(x){return pc(x.r3m)}},
   {h:"% > 50D",v:function(x){return x.p50},r:function(x){return f(x.p50,0)+"%"}},{h:"Median RS",v:function(x){return x.rs},r:function(x){return f(x.rs,0)}},
-  {h:"Leaders",l:1,w:1,r:function(x){return x.leaders.map(function(l){return tv(l.s)}).join(", ")}}];
- table($("t7"),secCols,t7);table($("tS"),secCols.slice(0,9),D.sectors,{sort:2});$("sCnt").textContent=D.sectors.length;
+  {h:"Leaders",l:1,w:1,r:function(x){return x.leaders.map(function(l){return tv(l.s)}).join(", ")+
+   ' <button class="btn cpb" data-cp="'+x.leaders.map(function(l){return"NSE:"+l.s}).join(",")+'" title="Copy these '+x.leaders.length+' for TradingView">Copy</button>'}}];
+ table($("t7"),secCols,t7);
+ (function(){var lead=[],all=[];t7.forEach(function(x){x.leaders.forEach(function(l){if(lead.indexOf(l.s)<0)lead.push(l.s)})});
+  var names=t7.map(function(x){return x.name});
+  D.stocks.forEach(function(a){if(names.indexOf(a[2])>=0)all.push({s:a[0],rs:a[8],sec:names.indexOf(a[2])})});
+  all.sort(function(a,b){return a.sec-b.sec||b.rs-a.rs});all=all.map(function(x){return x.s});
+  function put(list,label){var t=list.map(function(s){return"NSE:"+s}).join(",");$("t7Tv").value=t;copyText(t);
+   $("cpMsg").textContent="Copied "+list.length+" "+label+" ✓";setTimeout(function(){$("cpMsg").textContent=""},2500)}
+  $("cpLeaders").textContent="All Top 7 leaders ("+lead.length+")";$("cpAll").textContent="Every stock in the Top 7 sectors ("+all.length+")";
+  $("t7Tv").value=lead.map(function(s){return"NSE:"+s}).join(",");
+  $("cpLeaders").onclick=function(){put(lead,"leaders")};$("cpAll").onclick=function(){put(all,"stocks")}})();table($("tS"),secCols.slice(0,9),D.sectors,{sort:2});$("sCnt").textContent=D.sectors.length;
  $("leaders").innerHTML=t7.map(function(x){return'<div class="lc"><h3><span>'+esc(x.name)+'</span><span class="mut">#'+x.rank+"</span></h3>"+
   x.leaders.map(function(l){return"<div><span>"+starBtn(l.s)+tv(l.s)+'</span><span>RS '+l.rs+" · 1M "+pc(l.r1m)+"</span></div>"}).join("")+"</div>"}).join("");
  rrgChart();
