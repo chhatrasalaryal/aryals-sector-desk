@@ -17,7 +17,7 @@
   <div style="display:flex;gap:8px;align-items:center"><span id="mstat"></span>
   <button class="btn" id="theme" aria-label="Switch light or dark" style="font-size:16px;padding:3px 12px">◐</button></div>
 </header>
-<nav class="topnav"><a href="./" aria-current="page">Sectors &amp; setups</a><a href="swing.html">Momentum</a><a href="ipo.html">IPOs</a></nav>
+<nav class="topnav"><a href="./" aria-current="page">Sectors &amp; setups</a><a href="swing.html">Momentum</a><a href="money.html">Money &amp; risk</a><a href="ipo.html">IPOs</a></nav>
 <div id="ipoStrip"></div>
 <div id="sampleNote"></div>
 <nav class="jump">
@@ -278,6 +278,14 @@ function calc(){var e=+$("pE").value,s=+$("pS").value,r=sizing(e,s);
  ["pCap","pRisk","pMax","pE","pS","pHalf","pFollow"].forEach(function(id){$(id).addEventListener("input",calc)})})();
 
 // ------------------------------------------------------------- render
+// from flows.json (evening job): surveillance flags, results dates and delivery
+var FL=null;
+function daysTo(d){return Math.round((Date.parse(d)-Date.parse(new Date(Date.now()+198e5).toISOString().slice(0,10)))/864e5)}
+function riskTag(s){if(!FL)return"";var o="",g=(FL.flags&&FL.flags.by[s])||[],e=(FL.events||[]).filter(function(x){return x.s===s&&x.res&&daysTo(x.d)>=0&&daysTo(x.d)<=14})[0],q=FL.delivery&&FL.delivery.by[s];
+ g.forEach(function(x){o+=' <span class="vd bt-r">'+esc(x)+"</span>"});
+ if(e)o+=' <span class="vd rk-w">Results '+fmtD(e.d)+"</span>";
+ if(q&&q[2]>=1.5)o+=' <span class="vd gA" title="Delivered value against its 20-day average">Delivery '+f(q[2],1)+"×</span>";
+ return o?'<div class="rkl">'+o+"</div>":""}
 var tD,tW;
 var VC={Works:"gA",Losing:"bt-r",Unproven:"gC","Too few":"gC"};
 function scOf(n){return((D.score&&D.score.setups)||[]).filter(function(x){return x.setup===n})[0]}
@@ -288,11 +296,13 @@ function renderBrief(){var B=D.brief;if(!B)return;$("brief").hidden=false;$("bfD
  $("bfStance").className="bfst "+tc;
  $("bfStance").innerHTML='<b class="bfh">'+esc(B.frame)+"</b><dl><div><dt>Keep invested</dt><dd>"+esc(B.exposure)+"</dd></div><div><dt>New trades</dt><dd>"+esc(B.size)+"</dd></div><div><dt>Checks passing</dt><dd>"+B.passed+" of "+B.total+"</dd></div></dl>"+
   (B.next?"<details><summary>"+B.next.more+" more "+(B.next.more===1?"check":"checks")+" to reach “"+esc(B.next.name)+"”</summary><p>These checks fail right now:</p><ul>"+B.next.fails.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</ul></details>":"");
- $("bfCh").innerHTML=B.changes.map(function(c){return'<li><span class="bdot t-'+c.tone+'"></span><span><span class="vh">'+(c.tone==="good"?"Better: ":"Worse: ")+"</span>"+esc(c.text)+"</span></li>"}).join("")||'<li class="mut">Nothing important changed.</li>';
+ $("bfCh").innerHTML=B.changes.map(function(c){return'<li><span class="bdot t-'+c.tone+'"></span><span><span class="vh">'+(c.tone==="good"?"Better: ":"Worse: ")+"</span>"+esc(c.text)+"</span></li>"}).join("")+cashLine()||'<li class="mut">Nothing important changed.</li>';
  $("bfIh").textContent=B.frame==="Sit out"?"Top 5 to watch, not to buy yet":"Top ideas";
- table($("tBF"),[{h:"",r:function(x){return starBtn(x.s)}},{h:"Stock",l:1,r:function(x){return tv(x.s)+'<div class="note">'+esc(x.name).slice(0,30)+"</div>"}},
+ table($("tBF"),[{h:"",r:function(x){return starBtn(x.s)}},{h:"Stock",l:1,r:function(x){return tv(x.s)+'<div class="note">'+esc(x.name).slice(0,30)+"</div>"+riskTag(x.s)}},
   {h:"Setup",l:1,r:function(x){return esc(x.setup)+scTag(x.setup)}},{h:"Why it’s here",l:1,r:function(x){return'<span style="white-space:normal">'+esc(x.why)+'</span><div class="note">'+esc(x.sector)+"</div>"}},
   {h:"Close",r:function(x){return f(x.c)}},{h:"Buy above",r:function(x){return"<b>"+f(x.entry)+"</b>"}},{h:"Stop",r:function(x){return f(x.stop)+' <span class="mut">'+f(x.sl,1)+"%</span>"}}],B.ideas)}
+function cashLine(){var h=FL&&FL.cash;if(!h||!h.length)return"";var x=h[h.length-1];function w(n,v){return n+(v>=0?" bought":" sold")+" ₹"+f(Math.abs(v),0)+" Cr"}
+ return'<li><span class="bdot '+(x.fii>=0?"t-good":"t-bad")+'"></span><span><a href="money.html">'+w("Foreign funds",x.fii)+" and "+w("Indian funds",x.dii)+"</a> on "+fmtD(x.d)+".</span></li>"}
 function renderStance(){var fr=stance(),on=$("pFollow").checked,h="";
  if(on&&fr==="Sit out")h='<div class="banner t-bad stn"><b>Market check: sit out.</b> <span>Treat this as a watchlist. Quantities come back when the checks improve.</span></div>';
  else if(on&&fr==="Play small")h='<div class="banner t-warn stn"><b>Market check: play small.</b> <span>Quantities below are already cut to half.</span></div>';
@@ -313,7 +323,7 @@ function renderScore(){var S=D.score,el=$("scBody");
   {h:"Last 3 months",v:function(x){return x.recent.avg},r:function(x){return r1(x.recent)}},{h:"Days held",v:function(x){return x.hold},r:function(x){return x.hold}}],S.setups)}
 function setupCols(){return[
  {h:"",r:function(x){return starBtn(x.s)}},
- {h:"Stock",l:1,v:function(x){return x.s},r:function(x){return tv(x.s)+'<div class="note">'+esc(x.name).slice(0,28)+"</div>"}},
+ {h:"Stock",l:1,v:function(x){return x.s},r:function(x){return tv(x.s)+'<div class="note">'+esc(x.name).slice(0,28)+"</div>"+riskTag(x.s)}},
  {h:"Setup",l:1,v:function(x){return x.setup},r:function(x){return'<span class="g g'+x.grade+'">'+x.grade+"</span> "+esc(x.setup)+scTag(x.setup)+'<div class="note">'+esc(x.note)+"</div>"}},
  {h:"Sector",l:1,w:1,v:function(x){return x.srank},r:function(x){return esc(x.sector)+' <span class="mut">#'+x.srank+"</span>"}},
  {h:"Close",v:function(x){return x.c},r:function(x){return f(x.c)}},
@@ -415,7 +425,8 @@ function render(){var m=D.meta,mk=D.market;
  [["rrgSel","mode"],["rrgTail","tail"]].forEach(function(c){document.querySelectorAll("#"+c[0]+" button").forEach(function(b){b.onclick=function(){
   document.querySelectorAll("#"+c[0]+" button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});RRG[c[1]]=c[1]==="tail"?+b.dataset.v:b.dataset.v;rrgChart()}})});
 }
-(window.ASD_load?ASD_load("data.json"):fetch("data.json").then(function(r){return r.json()})).then(function(d){D=d;render()})
+function getJ(n){return window.ASD_load?ASD_load(n):fetch(n).then(function(r){return r.json()})}
+Promise.all([getJ("data.json"),getJ("flows.json").catch(function(){return null})]).then(function(a){D=a[0];FL=a[1];render()})
  .catch(function(e){$("meta").textContent="Could not load data.json: "+e.message});
 })();
 </script>

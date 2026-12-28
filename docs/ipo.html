@@ -46,7 +46,7 @@
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="mstat"></span>
   <button class="btn" id="theme" aria-label="Switch light or dark" style="font-size:16px;padding:3px 12px">◐</button></div>
 </header>
-<nav class="topnav" aria-label="Pages"><a href="./">Sectors &amp; setups</a><a href="swing.html">Momentum</a><a href="ipo.html" aria-current="page">IPOs</a></nav>
+<nav class="topnav" aria-label="Pages"><a href="./">Sectors &amp; setups</a><a href="swing.html">Momentum</a><a href="money.html">Money &amp; risk</a><a href="ipo.html" aria-current="page">IPOs</a></nav>
 <div id="stale"></div>
 <nav class="jump" aria-label="On this page"><a href="#notice">Notices</a><a href="#dates">Dates</a><a href="#compare">Compare</a><a href="#mood">Is it a good time?</a><a href="#listed">Already listed</a><a href="#later">Dates awaited</a><a href="#rules">How to apply</a></nav>
 
@@ -62,7 +62,7 @@
 
 <section class="card" id="compare"><h2>Compare open and upcoming <span class="cnt" id="cCnt"></span><span class="sp"></span>
 <span class="seg" data-seg="c" role="group" aria-label="Which IPOs"><button data-v="" aria-pressed="true">All</button><button data-v="M" aria-pressed="false">Mainboard</button><button data-v="S" aria-pressed="false">SME</button></span></h2>
-<p class="sub">Minimum money is worked out at the top of the price band: 1 lot for mainboard, 2 lots for SME.</p>
+<p class="sub">Minimum money is worked out at the top of the price band: 1 lot for mainboard, 2 lots for SME. Subscription is the whole issue at the last check; big funds usually bid on the last day.</p>
 <div class="tw"><table id="tC"></table></div><div class="tiles" id="money"></div></section>
 
 <section class="card" id="mood"><h2>Is it a good time for IPOs?</h2>
@@ -88,7 +88,7 @@
 <li><b>Before you apply:</b> read why the company is raising money, whether existing owners are selling, and how its valuation compares with listed rivals.</li>
 </ul></section>
 </main>
-<footer>For your own tracking. Not advice to apply. Always confirm dates and prices in your broker app: companies can change them. IPO dates: Zerodha, OpenIPO, IPO Guru, India IPO. Prices: Yahoo Finance (end of day). Application rules: NSE. Your marks are saved only in this browser.</footer>
+<footer>For your own tracking. Not advice to apply. Always confirm dates and prices in your broker app: companies can change them. IPO dates: NSE, Zerodha, OpenIPO, IPO Guru, India IPO. IPOs that are only on BSE SME are not added automatically. Prices: Yahoo Finance (end of day). Application rules: NSE. Your marks are saved only in this browser.</footer>
 </div>
 <script src="refresh.js"></script>
 <script src="ipo-core.js"></script>
@@ -158,7 +158,7 @@ function compare(){var t=A.now(),m=A.marks(),all=D.ipos.filter(function(i){var p
   {h:"Your mark",l:1,v:function(i){return m[i.id]||""},r:function(i){return({applied:"Applied",skip:"Not for me",got:"Allotted"})[m[i.id]]||'<span class="mut">Undecided</span>'}},
   {h:"Apply by",v:function(i){return i.close},r:function(i){return A.day(i.close)}},{h:"Price",v:function(i){return i.hi},r:band},
   {h:"Lot",v:function(i){return i.lot},r:function(i){return i.lot?f(i.lot):"–"}},{h:"Minimum money",v:A.minMoney,r:function(i){var c=A.minMoney(i);return c?"<b>"+A.rs(c)+"</b>":"–"}},
-  {h:"Issue size",v:function(i){return i.size},r:function(i){return i.size?"₹"+f(i.size,0)+" Cr":"–"}},{h:"Lists",v:function(i){return i.list},r:function(i){return A.day(i.list)}}],l,"No open or upcoming IPO here right now.");
+  {h:"Subscribed",v:function(i){return i.sub},r:function(i){return i.sub==null?"–":f(i.sub,1)+" times"}},{h:"Issue size",v:function(i){return i.size},r:function(i){return i.size?"₹"+f(i.size,0)+" Cr":"–"}},{h:"Lists",v:function(i){return i.list},r:function(i){return A.day(i.list)+(i.est?'<div class="note">estimate</div>':"")}}],l,"No open or upcoming IPO here right now.");
  function sum(a){return a.reduce(function(s,i){return s+(A.minMoney(i)||0)},0)}
  var mb=all.filter(function(i){return i.type==="M"&&A.phase(i,t)==="open"}),ap=D.ipos.filter(function(i){var p=A.phase(i,t);return m[i.id]==="applied"&&i.lot&&(p==="open"||(p==="wait"&&(!i.allot||t.d<=i.allot)))});
  $("money").innerHTML=[[A.rs(sum(mb)),"to apply once in every open mainboard IPO ("+mb.length+")"],[A.rs(sum(ap)),"blocked by IPOs you marked as applied, at the minimum bid ("+ap.length+")"]].map(function(x){return'<div class="tile"><b>'+x[0]+"</b><span>"+x[1]+"</span></div>"}).join("")}

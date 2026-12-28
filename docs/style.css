@@ -126,3 +126,5 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .vd{display:inline-block;font:700 11px var(--sans);border:1px solid var(--edge);border-radius:999px;padding:0 7px;white-space:nowrap}
 .stn{margin-bottom:10px}.how{margin-top:10px;font-size:14px}
 @media(max-width:760px){header>div{flex-wrap:wrap;max-width:100%}}
+.rkl{white-space:normal;margin-top:3px;max-width:200px}.rk-w{background:var(--y)}.gA.vd,.vd.gA{background:var(--g)}
+.topnav{flex-wrap:wrap}

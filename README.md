@@ -46,9 +46,21 @@ Setup rules live in `scripts/setups.py`; targets follow the T1–T4 ladder (Dail
 | Is it a good time? | How many of the last 20 mainboard IPOs with a price are above their IPO price |
 | Already listed | Last close (from `swing.json`) against the IPO price |
 
-IPO dates live in `docs/ipos.json`, one line per IPO (`type`: M mainboard, S SME, I InvIT; `lo`/`hi` price band; `size` in Rs crore).
-Statuses follow from the dates, so they change by themselves. **New IPOs are not fetched automatically yet**: add a line and
-update `checked`. The page warns when the list is more than 3 days old. Shared logic: `docs/ipo-core.js`.
+IPO dates live in `docs/ipos.json`, one line per IPO (`type`: M mainboard, S SME, I InvIT; `lo`/`hi` price band; `size` in Rs crore;
+`est` = listing date is an estimate). `scripts/ipos.py` updates it from NSE's IPO lists and Zerodha's public IPO page. Details you type in
+(lot, sector, size) are kept. **IPOs only on BSE SME are not picked up**: add those by hand. Shared logic: `docs/ipo-core.js`.
+
+## Money & risk page (`money.html`)
+| Section | How it works |
+|---|---|
+| Big money | FII/DII net cash buying, and the share of FII index futures that is long |
+| Delivery | Up (or down) 1.5%+ with delivered value 2x its 20-session average, 35%+ delivery and Rs 5 Cr+ delivered |
+| Deals | Net bulk and block deals of Rs 1 Cr+. Same-day round trips and transfers inside one fund house are dropped; individuals are not named |
+| Results | Board-meeting dates filed with NSE |
+| Red flags | ASM, GSM, ESM, insolvency, default and high pledge from NSE's surveillance file |
+
+Flagged stocks and those with results within a few days are kept out of the Morning brief.
+`scripts/flows.py` writes `docs/flows.json`; it runs from `.github/workflows/flows.yml` at 08:03 daily, and 13:03, 19:33 and 21:33 IST on weekdays.
 
 ## How it updates
 `.github/workflows/daily.yml` runs at 17:11 IST every weekday: it downloads the NSE stock list,

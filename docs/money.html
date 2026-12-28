@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money &amp; risk · Aryals Sector Desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23fff0b5' stroke='%2318181b' stroke-width='2'/><path d='M7 22l6-7 5 4 7-9' stroke='%2318181b' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.lead{font:800 24px/1.25 var(--disp);margin:0 0 6px}.lead+p{margin:0 0 4px;max-width:75ch}
+.two>div{min-width:0}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:14px}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.two h3{font:700 14px var(--sans);margin:0 0 4px}
+.vd.red{background:var(--pk)}.vd.yel{background:var(--y)}.vd.grn{background:var(--g)}
+.ww{white-space:normal!important;min-width:140px}.tile b span{font-size:inherit;color:inherit}.tile b .up{color:var(--good)}.tile b .dn{color:var(--bad)}
+dl.gl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 24px}dl.gl dt{font-weight:700}dl.gl dd{margin:0;font-size:14px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+<header>
+  <div><h1>Aryals Sector Desk <small>Money &amp; risk</small></h1><div class="meta" id="meta">Loading…</div></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="theme" aria-label="Switch light or dark" style="font-size:16px;padding:3px 12px">◐</button></div>
+</header>
+<nav class="topnav" aria-label="Pages"><a href="./">Sectors &amp; setups</a><a href="swing.html">Momentum</a><a href="money.html" aria-current="page">Money &amp; risk</a><a href="ipo.html">IPOs</a></nav>
+<div id="ipoStrip"></div>
+<nav class="jump" aria-label="On this page"><a href="#big">Big money</a><a href="#deliv">Delivery buying</a><a href="#deals">Bulk and block deals</a><a href="#res">Results calendar</a><a href="#flags">Red flags</a><a href="#words">What the words mean</a></nav>
+<main class="grid">
+<section class="card" id="big"><h2>Is big money with you?</h2><p class="lead" id="bH"></p><p id="bT"></p><div class="tiles" id="bTiles"></div>
+<div class="two"><div><h3>Foreign funds’ index futures: share that is long</h3><p class="sub" style="margin:0 0 6px">Above 50% leans towards a rise, below 50% towards a fall</p><svg class="chart" id="cF" viewBox="0 0 560 220" role="img" aria-label="Share of foreign funds' index futures that is long, by day"></svg></div>
+<div><h3>Net cash buying per day, ₹ crore</h3><p class="sub" style="margin:0 0 6px" id="cCs"></p><div class="tw" style="max-height:230px"><table id="tCash"></table></div></div></div></section>
+
+<section class="card" id="deliv"><h2>Real buying: delivery <span class="cnt" id="dN"></span><span class="sp"></span><span class="seg" data-k="del" role="group" aria-label="Which side"><button data-v="buy" aria-pressed="true">Rising</button><button data-v="sell" aria-pressed="false">Falling</button></span></h2>
+<p class="sub" id="dS"></p><div class="tw"><table id="tDl"></table></div>
+<p class="note" style="margin:10px 0 4px">TradingView list:</p><textarea class="tvl" id="dTv" readonly aria-label="TradingView list"></textarea> <button class="btn" id="dCp">Copy</button></section>
+
+<section class="card" id="deals"><h2>Bulk and block deals <span class="cnt" id="kN"></span><span class="sp"></span><span class="seg" data-k="deal" role="group" aria-label="Whose deals"><button data-v="Fund or institution" aria-pressed="true">Funds</button><button data-v="" aria-pressed="false">Everyone</button></span></h2>
+<p class="sub">Net buying or selling of ₹1 crore or more, last 10 sessions. In-and-out trades on the same day, and transfers inside one fund house, are left out. Individuals are not named.</p><div class="tw"><table id="tK"></table></div></section>
+
+<section class="card" id="res"><h2>Results calendar <span class="cnt" id="rN"></span><span class="sp"></span><span class="seg" data-k="res" role="group" aria-label="Which stocks"><button data-v="mine" aria-pressed="true">On my radar</button><button data-v="" aria-pressed="false">All</button></span></h2>
+<p class="sub">Dates companies have told NSE. No date here doesn’t mean no results soon. “On my radar” = in today’s setups, a momentum leader, or starred by you.</p><div class="tw"><table id="tR"></table></div></section>
+
+<section class="card" id="flags"><h2>Red flags on your radar <span class="cnt" id="fN"></span></h2>
+<p class="sub" id="fS"></p><div class="tw"><table id="tG"></table></div>
+<label style="display:block;margin-top:12px;font-weight:600">Check any stock<br><input id="fq" placeholder="NSE symbol, e.g. TCS" autocomplete="off" style="margin-top:4px;width:100%;max-width:300px"></label><p id="fA" role="status" aria-live="polite" style="margin:8px 0 0"></p></section>
+
+<section class="card" id="words"><h2>What the words mean</h2><dl class="gl">
+<div><dt>Delivery</dt><dd>Shares bought and kept, not sold the same day. A price rise on heavy delivery is a stronger sign than one on day trading.</dd></div>
+<div><dt>FII and DII</dt><dd>Foreign funds, and Indian funds such as mutual funds and insurers.</dd></div>
+<div><dt>Bulk and block deals</dt><dd>Large trades that exchanges must publish with the names of the buyer and seller.</dd></div>
+<div><dt>ASM, GSM, ESM</dt><dd>Lists of stocks the exchanges are watching closely, often with higher margins or trading limits. They can be hard to exit.</dd></div>
+<div><dt>Pledge</dt><dd>Promoters have borrowed against a lot of their shares. If the price falls, lenders can sell them.</dd></div>
+<div><dt>Insolvency</dt><dd>The company is in the insolvency process. Shareholders often lose everything.</dd></div></dl></section>
+</main>
+<footer>For your own analysis. Rules, not recommendations. Data: NSE (delivery, FII/DII, derivatives positions, deals, board meetings, surveillance lists).</footer>
+</div>
+<div class="tip" id="tip"></div>
+<script src="refresh.js"></script><script src="ipo-core.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)},M,D,S,seg={del:"buy",deal:"Fund or institution",res:"mine"},radar={};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function f(x,d){return Number(x).toLocaleString("en-IN",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+function sg(x,d){return'<span class="'+(x>0?"up":x<0?"dn":"")+'">'+(x>0?"+":x<0?"−":"")+f(Math.abs(x),d)+"</span>"}
+function day(s,w){var o={day:"numeric",month:"short",timeZone:"UTC"};if(w)o.weekday="short";return new Date(s+"T00:00:00Z").toLocaleDateString("en-IN",o)}
+function tv(s){return'<a target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=NSE:'+encodeURIComponent(s)+'">'+esc(s)+"</a>"}
+function stk(x){return"<b>"+tv(x.s)+'</b><div class="note">'+esc(x.name||"").slice(0,34)+"</div>"}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+(function(){var r=document.documentElement,t=store("asd_theme");if(t)r.setAttribute("data-theme",t);$("theme").onclick=function(){var a=r.getAttribute("data-theme"),n=(a==="dark"||(!a&&matchMedia("(prefers-color-scheme: dark)").matches))?"light":"dark";r.setAttribute("data-theme",n);store("asd_theme",n)}})();
+function table(el,cols,rows,empty){var k=null,dir=-1;function draw(){var r=rows.slice();if(k!=null)r.sort(function(a,b){var x=cols[k].v(a),y=cols[k].v(b);return(x>y?1:x<y?-1:0)*dir});
+ el.innerHTML="<thead><tr>"+cols.map(function(c,i){return'<th scope="col" class="'+(c.l?"l":"")+'"'+(i===k?' aria-sort="'+(dir>0?"ascending":"descending")+'"':"")+">"+(c.v?'<button data-i="'+i+'" style="all:unset;cursor:pointer">'+c.h+(i===k?(dir>0?" ▲":" ▼"):"")+"</button>":c.h)+"</th>"}).join("")+"</tr></thead><tbody>"+
+ (r.length?r.map(function(x){return"<tr>"+cols.map(function(c){return'<td class="'+(c.l?"l ":"")+(c.w?"ww":"")+'">'+c.r(x)+"</td>"}).join("")+"</tr>"}).join(""):'<tr><td class="l mut ww" colspan="'+cols.length+'">'+empty+"</td></tr>")+"</tbody>"}
+ el.onclick=function(e){var b=e.target.closest("button[data-i]");if(!b)return;var i=+b.getAttribute("data-i");if(k===i)dir=-dir;else{k=i;dir=cols[i].l?1:-1}draw();el.querySelector('button[data-i="'+i+'"]').focus()};draw()}
+function chips(a){return(a||[]).map(function(x){return'<span class="vd '+({Setup:"grn",Leader:"grn",Starred:"yel"}[x]||"")+'">'+x+"</span>"}).join(" ")}
+function add(s,t){var a=radar[s]=radar[s]||[];if(a.indexOf(t)<0)a.push(t)}
+
+function line(h){var g=$("cF"),NS="http://www.w3.org/2000/svg",W=560,H=220,l=36,r=46,t=10,b=22,iw=W-l-r,ih=H-t-b;g.innerHTML="";
+ function el(n,a,x){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;g.appendChild(e);return e}
+ var v=h.map(function(x){return x.pct}),lo=Math.max(0,Math.floor(Math.min.apply(null,v.concat(45))/10)*10-0),hi=Math.min(100,Math.ceil(Math.max.apply(null,v.concat(55))/10)*10);
+ function X(i){return l+(h.length>1?i/(h.length-1):1)*iw}function Y(p){return t+ih-(p-lo)/(hi-lo)*ih}
+ for(var p=lo;p<=hi;p+=10){el("line",{x1:l,x2:W-r,y1:Y(p),y2:Y(p),stroke:p===50?"var(--ink2)":"var(--grid)","stroke-dasharray":p===50?"4 4":""});el("text",{x:l-5,y:Y(p)+4,"text-anchor":"end"},p+"%")}
+ el("polyline",{points:h.map(function(x,i){return X(i)+","+Y(x.pct)}).join(" "),fill:"none",stroke:"var(--s1)","stroke-width":2.4,"stroke-linejoin":"round"});
+ var n=h.length-1;el("circle",{cx:X(n),cy:Y(v[n]),r:4.5,fill:"var(--s1)",stroke:"var(--card)","stroke-width":2});el("text",{x:X(n)+8,y:Y(v[n])+4,style:"fill:var(--ink);font-weight:700;font-size:13px"},f(v[n])+"%");
+ [0,Math.floor(n/2),n].forEach(function(i,j){el("text",{x:X(i),y:H-5,"text-anchor":j===0?"start":j===2?"end":"middle"},day(h[i].d))});
+ var tip=$("tip"),hit=el("rect",{x:l,y:t,width:iw,height:ih,fill:"transparent"});
+ hit.addEventListener("mousemove",function(e){var q=g.getBoundingClientRect(),i=Math.max(0,Math.min(n,Math.round(((e.clientX-q.left)/q.width*W-l)/iw*n))),x=h[i];tip.innerHTML="<b>"+day(x.d)+"</b><br>"+f(x.pct,1)+"% long<br>"+f(x.l)+" long, "+f(x.s)+" short";tip.style.display="block";tip.style.left=Math.min(e.clientX+14,innerWidth-190)+"px";tip.style.top=(e.clientY+14)+"px"});
+ hit.addEventListener("mouseleave",function(){tip.style.display="none"})}
+
+function big(){var c=M.cash||[],u=M.futures||[],x=c[c.length-1],z=u[u.length-1],bits=[],t=[];
+ if(x){var A=x.fii>=0,B=x.dii>=0;$("bH").textContent=A&&B?"Foreign and Indian funds are both buying":!A&&!B?"Foreign and Indian funds are both selling":A?"Foreign funds are buying, Indian funds are selling":"Foreign funds are selling, Indian funds are buying";
+  t.push([sg(x.fii)+" Cr","foreign funds (FII), "+day(x.d)],[sg(x.dii)+" Cr","Indian funds (DII), "+day(x.d)]);
+  if(c.length>=5){var s5=c.slice(-5).reduce(function(a,q){return a+q.fii},0);t.push([sg(s5)+" Cr","foreign funds, last 5 sessions"])}}
+ else $("bH").textContent="FII and DII numbers haven’t loaded yet";
+ if(z){t.push([f(z.pct)+"%","of foreign funds’ index futures are long"]);var w=u[Math.max(0,u.length-6)];
+  bits.push("In index futures, foreign funds hold "+f(z.pct)+" long contracts for every "+f(100-z.pct)+" short: "+(z.pct<35?"strongly positioned for falling prices.":z.pct<50?"leaning towards falling prices.":z.pct<65?"leaning towards rising prices.":"strongly positioned for rising prices.")+" Some of this protects shares they own, so it is a hint and not a forecast."+(Math.abs(z.pct-w.pct)>=3?" That share has "+(z.pct>w.pct?"risen":"fallen")+" from "+f(w.pct)+"% in a week.":""));
+  if(z.pct<20)bits.push("When this gets very low, a small bit of good news can set off a sharp bounce as they buy back.");line(u.slice(-60))}
+ $("bT").textContent=bits.join(" ");$("bTiles").innerHTML=t.map(function(q){return'<div class="tile"><b>'+q[0]+"</b><span>"+q[1]+"</span></div>"}).join("");
+ $("cCs").textContent=c.length<5?"NSE only gives the latest day, so this history builds up from now":"Newest first";
+ table($("tCash"),[{h:"Date",l:1,r:function(q){return day(q.d,1)}},{h:"Foreign (FII)",r:function(q){return sg(q.fii)}},{h:"Indian (DII)",r:function(q){return sg(q.dii)}},{h:"Together",r:function(q){return"<b>"+sg(q.fii+q.dii)+"</b>"}}],c.slice(-30).reverse(),"No data yet.")}
+function deliv(){var q=M.delivery;if(!q){$("dS").textContent="Delivery data hasn’t loaded yet.";return}var up=seg.del==="buy",r=q[seg.del];$("dN").textContent=up?q.n_buy:q.n_sell;
+ $("dS").textContent=(up?"Up 1.5% or more":"Down 1.5% or more")+" on "+day(q.d,1)+", with at least twice the usual delivery. "+(up?"Someone is buying to keep.":"Holders are getting out. Be careful with these.");
+ table($("tDl"),[{h:"Stock",l:1,v:function(x){return x.s},r:stk},{h:"On my radar",l:1,r:function(x){return chips(radar[x.s])+((M.flags&&M.flags.by[x.s])||[]).map(function(y){return' <span class="vd red">'+esc(y)+"</span>"}).join("")||'<span class="mut">–</span>'}},{h:"Close",v:function(x){return x.c},r:function(x){return f(x.c,2)}},{h:"Day",v:function(x){return x.chg},r:function(x){return sg(x.chg,1)+"%"}},
+  {h:"Delivery vs usual",v:function(x){return x.x},r:function(x){return"<b>"+f(x.x,1)+" times</b>"}},{h:"Kept, % of trades",v:function(x){return x.dp},r:function(x){return x.dp+'%<div class="note">usual '+x.avg+"%</div>"}},{h:"Value kept",v:function(x){return x.val},r:function(x){return"₹"+f(x.val,0)+" Cr"}}],r,"No stock passed this test that day.");
+ $("dTv").value=r.map(function(x){return"NSE:"+x.s}).join(",")}
+function deal(){var r=(M.deals||[]).filter(function(x){return!seg.deal||x.kind===seg.deal});$("kN").textContent=r.length;
+ table($("tK"),[{h:"Date",l:1,v:function(x){return x.d},r:function(x){return day(x.d,1)}},{h:"Stock",l:1,v:function(x){return x.s},r:stk},{h:"Who",l:1,w:1,v:function(x){return x.who},r:function(x){return esc(x.who)+(seg.deal||x.kind==="Individual"?"":'<div class="note">'+x.kind+"</div>")}},
+  {h:"Did what",l:1,v:function(x){return x.side},r:function(x){return'<span class="vd '+(x.side==="Buy"?"grn":"red")+'">'+(x.side==="Buy"?"Bought":"Sold")+"</span>"}},{h:"Value",v:function(x){return x.val},r:function(x){return"<b>₹"+f(x.val,1)+" Cr</b>"}},{h:"On my radar",l:1,r:function(x){return chips(radar[x.s])||'<span class="mut">–</span>'}}],r,"No fund deals of this size in the last sessions.")}
+function res(){var t=new Date(Date.now()+198e5).toISOString().slice(0,10),r=(M.events||[]).filter(function(x){return x.d>=t&&(!seg.res||(radar[x.s]&&x.res))});$("rN").textContent=r.length;
+ table($("tR"),[{h:"Date",l:1,v:function(x){return x.d},r:function(x){var n=Math.round((Date.parse(x.d)-Date.parse(t))/864e5);return"<b>"+day(x.d,1)+"</b>"+(n<=7?' <span class="vd yel">'+(n===0?"today":n===1?"tomorrow":"in "+n+" days")+"</span>":"")}},{h:"Stock",l:1,v:function(x){return x.s},r:stk},{h:"What",l:1,w:1,v:function(x){return x.what},r:function(x){return esc(x.what)}},{h:"On my radar",l:1,r:function(x){return chips(radar[x.s])||'<span class="mut">–</span>'}}],r,"None of the stocks on your radar has announced a results date yet.")}
+function flag(){var F=M.flags;if(!F){$("fS").textContent="Surveillance lists haven’t loaded yet.";return}var r=Object.keys(radar).filter(function(s){return F.by[s]}).map(function(s){return{s:s,name:NM[s],f:F.by[s]}}).sort(function(a,b){return b.f.length-a.f.length||a.s.localeCompare(b.s)});$("fN").textContent=r.length;
+ $("fS").textContent="From NSE’s surveillance file of "+day(F.d,1)+". These stocks are kept out of the Morning brief.";
+ table($("tG"),[{h:"Stock",l:1,v:function(x){return x.s},r:stk},{h:"Flags",l:1,w:1,r:function(x){return x.f.map(function(y){return'<span class="vd red">'+esc(y)+"</span>"}).join(" ")}},{h:"Where you see it",l:1,r:function(x){return chips(radar[x.s])}}],r,"None of today’s setups, leaders or starred stocks is flagged.")}
+$("fq").oninput=function(){var s=this.value.trim().toUpperCase(),o=$("fA");if(!s||!M||!M.flags){o.textContent="";return}var g=M.flags.by[s],e=(M.events||[]).filter(function(x){return x.s===s&&x.res})[0],known=NM[s]||g;
+ o.textContent=!known?"No tradable stock with that symbol.":s+": "+(g?"flagged for "+g.join(", ")+".":"no red flags on NSE’s lists.")+(e?" Results on "+day(e.d,1)+".":"")};
+$("dCp").onclick=function(){var x=$("dTv"),o=this;x.select();(navigator.clipboard?navigator.clipboard.writeText(x.value):Promise.reject()).catch(function(){document.execCommand("copy")});o.textContent="Copied";setTimeout(function(){o.textContent="Copy"},1200)};
+var draw={del:deliv,deal:deal,res:res},NM={};
+document.addEventListener("click",function(e){var b=e.target.closest(".seg button");if(!b||!M)return;var g=b.parentNode,k=g.getAttribute("data-k");seg[k]=b.getAttribute("data-v");g.querySelectorAll("button").forEach(function(q){q.setAttribute("aria-pressed",q===b)});draw[k]()});
+function J(n){return(window.ASD_load?ASD_load(n):fetch(n).then(function(r){return r.json()})).catch(function(){return null})}
+Promise.all([J("flows.json"),J("data.json"),J("swing.json")]).then(function(a){M=a[0];D=a[1];S=a[2];
+ if(!M){$("meta").textContent="The first money and risk update hasn’t run yet. It runs on weekday evenings.";return}
+ $("meta").innerHTML="Updated "+esc(M.updated)+(M.delivery?" · delivery for <b>"+day(M.delivery.d,1)+"</b>":"");
+ if(D){D.stocks.forEach(function(x){NM[x[0]]=x[1]});D.daily.concat(D.weekly).forEach(function(x){add(x.s,"Setup")})}
+ if(S){(S.top||[]).forEach(function(g){g.stocks.forEach(function(x){add(x.s,"Leader")})});(S.others||[]).forEach(function(x){add(x.s,"Leader")})}
+ (store("asd_watch")||[]).forEach(function(s){add(s,"Starred")});
+ big();deliv();deal();res();flag()}).catch(function(e){$("meta").textContent="Could not show this page: "+e.message});
+})();
+</script>
+</body>
+</html>

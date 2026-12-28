@@ -383,7 +383,11 @@ def main():
             with open(path) as fh:
                 hist = json.load(fh)
         prev = [x for x in hist if x["d"] < data["meta"]["as_of_iso"]] if not sample else []
-        data["brief"] = plain(brief.build(data, sw, score, prev[-1] if prev else None))
+        flows, fpath = None, os.path.join(ROOT, "docs", "flows.json")
+        if os.path.exists(fpath) and not sample:
+            with open(fpath, encoding="utf-8") as fh:
+                flows = json.load(fh)
+        data["brief"] = plain(brief.build(data, sw, score, prev[-1] if prev else None, flows))
         if not sample:
             with open(path, "w") as fh:
                 json.dump(brief.record(hist, data, sw), fh, indent=0)

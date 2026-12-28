@@ -1,0 +1,40 @@
+name: Flows and IPOs
+
+on:
+  # Separate from the price update: NSE publishes delivery, FII/DII and deals in the evening.
+  schedule:
+    - cron: "33 2 * * *"         # 08:03 IST every day
+    - cron: "33 7 * * 1-5"       # 13:03 IST Mon-Fri, for IPO subscription
+    - cron: "3 14,16 * * 1-5"    # 19:33 and 21:33 IST Mon-Fri
+  workflow_dispatch:
+  push:                          # run once whenever these scripts change
+    branches: [main]
+    paths: ["scripts/flows.py", "scripts/ipos.py", "scripts/web.py", ".github/workflows/flows.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+jobs:
+  flows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: Download and build
+        run: python scripts/flows.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/flows.json docs/ipos.json
+          git diff --cached --quiet || git commit -m "Flows and IPO update $(TZ=Asia/Kolkata date '+%d %b %Y, %H:%M IST')"
+          git pull --rebase -q || true
+          git push

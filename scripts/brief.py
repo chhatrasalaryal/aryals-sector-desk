@@ -1,14 +1,16 @@
 """Morning brief: one screen that answers "what do I do today?" from the numbers already worked out."""
+from datetime import date, timedelta
+
 EXPOSURE = {"Go": "80–100%", "Play small": "40–60%", "Sit out": "0–20%"}
 SIZE = {"Go": "Full size", "Play small": "Half size", "Sit out": "No new trades"}
 NEXT = {"Sit out": ("Play small", 6), "Play small": ("Go", 9)}
 
 
-def ideas(data, score, n=5):
+def ideas(data, score, n=5, avoid=()):
     sc = {x["setup"]: x for x in (score or {}).get("setups", [])}
     best = {}
     for x in data["daily"] + data["weekly"]:
-        if x["grade"] == "C" or not x["sl"] or x["sl"] > 8 or x["sl"] < 0.5:
+        if x["s"] in avoid or x["grade"] == "C" or not x["sl"] or x["sl"] > 8 or x["sl"] < 0.5:
             continue
         k = sc.get(x["setup"], {})
         v = k.get("verdict")
@@ -63,7 +65,15 @@ def changes(data, sw, prev):
     return out
 
 
-def build(data, sw, score=None, prev=None):
+def risky(flows, day, ahead=5):
+    """Stocks to keep out of the ideas: under exchange surveillance or heavily pledged, or with results within a few days."""
+    if not flows:
+        return set()
+    end = (date.fromisoformat(day) + timedelta(days=ahead + 2)).isoformat()
+    return set((flows.get("flags") or {}).get("by", {})) | {e["s"] for e in flows.get("events") or [] if e["res"] and day <= e["d"] <= end}
+
+
+def build(data, sw, score=None, prev=None, flows=None):
     sh = sw["should"]
     fr = sh["frame"]
     fails = [c["text"] for c in sh["trend"] + sh["breadth"] if not c["ok"]]
@@ -72,7 +82,7 @@ def build(data, sw, score=None, prev=None):
         name, need = NEXT[fr]
         nxt = {"name": name, "more": need - sh["passed"], "fails": fails}
     return {"frame": fr, "tone": sh["tone"], "passed": sh["passed"], "total": sh["total"], "exposure": EXPOSURE[fr], "size": SIZE[fr],
-            "next": nxt, "changes": changes(data, sw, prev), "ideas": ideas(data, score)}
+            "next": nxt, "changes": changes(data, sw, prev), "ideas": ideas(data, score, avoid=risky(flows, data["meta"]["as_of_iso"]))}
 
 
 def record(hist, data, sw):
