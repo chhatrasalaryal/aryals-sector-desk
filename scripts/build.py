@@ -332,6 +332,11 @@ def drop_unfinished(raw):
     raw["indices"] = {k: v[v.index.normalize() < today] for k, v in raw["indices"].items()}
 
 
+def plain(x):
+    """Numpy numbers to ordinary ones; raises on NaN, so a bad value is caught here and not when saving."""
+    return json.loads(json.dumps(x, allow_nan=False, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
+
+
 def main():
     sample = "--sample" in sys.argv
     if sample:
@@ -346,6 +351,10 @@ def main():
         if have < max(800, 0.5 * len(raw["names"])):
             raise SystemExit(f"Only {have} stocks have prices; the download looks throttled. "
                              "Not publishing; the next scheduled try will run again.")
+    import groups
+    raw["sectors"] = groups.merge(raw["sectors"])
+    with open(os.path.join(ROOT, "docs", "ipos.json")) as fh:
+        raw["ipos"] = json.load(fh)
     data = analyze(raw)
     import momentum
     sw = momentum.analyze(raw, data)
@@ -356,6 +365,30 @@ def main():
     data["market"]["tone"] = sh["tone"]
     import breadth_read as BR
     data["bread"] = BR.add_breakouts(data.get("bread"), sh.get("vitals"))
+    # scorecard and brief are extras: a problem there must never stop the daily update
+    score = None
+    try:
+        import scorecard
+        t0 = datetime.now()
+        score = plain(scorecard.build(raw["prices"]))
+        print(f"scorecard: {sum(x['n'] for x in score['setups']) if score else 0} trades in {(datetime.now() - t0).seconds}s")
+    except Exception as e:
+        print("::warning::scorecard skipped:", repr(e))
+    data["score"] = score
+    try:
+        import brief
+        path = os.path.join(ROOT, "data", "history.json")
+        hist = []
+        if os.path.exists(path):
+            with open(path) as fh:
+                hist = json.load(fh)
+        prev = [x for x in hist if x["d"] < data["meta"]["as_of_iso"]] if not sample else []
+        data["brief"] = plain(brief.build(data, sw, score, prev[-1] if prev else None))
+        if not sample:
+            with open(path, "w") as fh:
+                json.dump(brief.record(hist, data, sw), fh, indent=0)
+    except Exception as e:
+        print("::warning::brief skipped:", repr(e))
     with open(os.path.join(ROOT, "docs", "swing.json"), "w") as fh:
         json.dump(sw, fh, separators=(",", ":"), allow_nan=False, default=lambda o: o.item() if hasattr(o, "item") else str(o))
     print(f"swing.json: {sw['n_leaders']} leaders, top groups {[t['sector'] for t in sw['top']]}, "

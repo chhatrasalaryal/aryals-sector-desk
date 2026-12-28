@@ -21,10 +21,13 @@
 <div id="ipoStrip"></div>
 <div id="sampleNote"></div>
 <nav class="jump">
-<a href="#read">The read</a><a href="#btable">Breadth table</a><a href="#sectors">Top sectors</a><a href="#rrg">Rotation</a><a href="#hl">Highs/lows</a>
-<a href="#daily">Daily setups</a><a href="#weekly">Weekly setups</a><a href="#allsec">All sectors</a>
+<a href="#brief">Brief</a><a href="#read">The read</a><a href="#btable">Breadth table</a><a href="#sectors">Top sectors</a><a href="#rrg">Rotation</a><a href="#hl">Highs/lows</a>
+<a href="#daily">Daily setups</a><a href="#weekly">Weekly setups</a><a href="#score">Setup scorecard</a><a href="#allsec">All sectors</a>
 <a href="#find">Find a stock</a><a href="#watch">Watchlist</a><a href="#size">Position size</a></nav>
 
+<section class="card brief" id="brief" hidden><h2>Morning brief <span class="mut" id="bfDay" style="font-weight:500;letter-spacing:0;text-transform:none"></span></h2>
+<div class="bfgrid"><div class="bfst" id="bfStance"></div><div><h3>What changed</h3><ul class="bfch" id="bfCh"></ul></div></div>
+<h3 id="bfIh">Top ideas</h3><div class="tw"><table id="tBF"></table></div></section>
 <div class="strip" id="strip"></div>
 
 <div class="grid" style="margin-top:14px">
@@ -71,15 +74,20 @@
 <section class="card" id="daily"><h2>Daily swing setups <span class="cnt" id="dCnt"></span><span class="sp"></span>
 <select id="dFilter" aria-label="Filter by setup"></select></h2>
 <p class="sub">Daily Flag, VCP, Flag / High Tight Flag and Strong Start, scanned with your playbook rules. Qty uses the position-size settings below. Rules, not advice: check the chart first.</p>
+<div id="dStance"></div>
 <div class="tw"><table id="tD"></table></div>
 <p class="note" style="margin:10px 0 4px">TradingView list (<span id="dTvN">0</span>):</p>
 <textarea class="tvl" id="dTv" readonly></textarea> <button class="btn" data-copy="dTv">Copy</button></section>
 
 <section class="card" id="weekly"><h2>Weekly setups <span class="cnt" id="wCnt"></span></h2>
 <p class="sub">Cup &amp; Handle and 3 Weeks Tight: slower, longer-timeframe bases.</p>
+<div id="wStance"></div>
 <div class="tw"><table id="tW"></table></div>
 <p class="note" style="margin:10px 0 4px">TradingView list (<span id="wTvN">0</span>):</p>
 <textarea class="tvl" id="wTv" readonly></textarea> <button class="btn" data-copy="wTv">Copy</button></section>
+
+<section class="card" id="score"><h2>Setup scorecard: do these setups make money? <span class="cnt" id="scN"></span></h2>
+<div id="scBody"></div></section>
 
 <section class="card" id="allsec"><h2>All sectors ranked <span class="cnt" id="sCnt"></span></h2>
 <div class="tw"><table id="tS"></table></div></section>
@@ -102,6 +110,7 @@
 <label>Entry (₹)<input id="pE" type="number" step="0.05" placeholder="e.g. 512"></label>
 <label>Stop (₹)<input id="pS" type="number" step="0.05" placeholder="e.g. 489"></label>
 <label style="flex-direction:row;align-items:center;gap:6px"><input id="pHalf" type="checkbox"> Half size (weak market / 4+ losses)</label>
+<label style="flex-direction:row;align-items:center;gap:6px"><input id="pFollow" type="checkbox" checked> Follow the market check</label>
 </div><div class="out" id="pOut"></div></section>
 </div>
 <footer id="foot">For your own analysis. Rules, not recommendations. Data: NSE stock list, niftyindices.com, Yahoo Finance (end of day).</footer>
@@ -250,35 +259,72 @@ function rrgChart(){var svg=$("rrgChart"),W=640,Hh=500;svg.innerHTML="";
  if(RRG.sel&&set.some(function(r){return r.name===RRG.sel}))rrgHighlight(RRG.sel);else RRG.sel=null}
 
 // ------------------------------------------------------------- sizing
-function sizing(entry,stop){var cap=+$("pCap").value||0,risk=(+$("pRisk").value||0)/100,mx=(+$("pMax").value||0)/100,half=$("pHalf").checked;
- var rAmt=cap*risk*(half?.5:1),per=entry-stop;if(!(per>0)||!(entry>0))return null;
- var q=Math.floor(rAmt/per),capQ=Math.floor(cap*mx/entry),lim="risk";if(capQ<q){q=capQ;lim="max position"}
+// the market check sets how much of the normal size to use: Go 100%, Play small 50%, Sit out 0
+var FR={Go:1,"Play small":.5,"Sit out":0};
+function stance(){return D&&D.market?(D.brief?D.brief.frame:String(D.market.status).split(":")[0]):null}
+function sizing(entry,stop,full){var fr=stance(),mf=(!full&&$("pFollow").checked&&fr in FR)?FR[fr]:1;
+ var cap=+$("pCap").value||0,risk=(+$("pRisk").value||0)/100,mx=(+$("pMax").value||0)/100,half=$("pHalf").checked;
+ var rAmt=cap*risk*Math.min(mf,half?.5:1),per=entry-stop;if(!(per>0)||!(entry>0))return null;
+ var q=Math.floor(rAmt/per),capQ=Math.floor(cap*mx/entry),lim="risk";if(capQ<q){q=capQ;lim="max position"}if(!mf)lim="market check"
  return{q:q,val:q*entry,risk:q*per,rAmt:rAmt,lim:lim}}
 function calc(){var e=+$("pE").value,s=+$("pS").value,r=sizing(e,s);
- store("asd_size",{c:$("pCap").value,r:$("pRisk").value,m:$("pMax").value,h:$("pHalf").checked});
- if(!r){$("pOut").innerHTML='<span class="mut">Enter an entry above the stop.</span>'}else{
+ store("asd_size",{c:$("pCap").value,r:$("pRisk").value,m:$("pMax").value,h:$("pHalf").checked,f:$("pFollow").checked});
+ if(!r){$("pOut").innerHTML='<span class="mut">Enter an entry above the stop.</span>'}else if(r.lim==="market check"){var u=sizing(e,s,true);
+ $("pOut").innerHTML="<b>No new trade today.</b> The market check says sit out. Normal size would be "+f(u.q,0)+" shares ≈ ₹"+f(u.val,0)+'. <span class="mut">Untick “Follow the market check” to size anyway.</span>'}else{
  $("pOut").innerHTML="Buy <b>"+f(r.q,0)+" shares</b> ≈ ₹"+f(r.val,0)+" · risk ₹"+f(r.risk,0)+" ("+f((e-s)/e*100,1)+"% stop) · budget ₹"+f(r.rAmt,0)+
  ' <span class="mut">· capped by '+r.lim+"</span>"}
  if(D)renderSetups()}
-(function(){var s=store("asd_size");if(s){$("pCap").value=s.c;$("pRisk").value=s.r;$("pMax").value=s.m;$("pHalf").checked=!!s.h}
- ["pCap","pRisk","pMax","pE","pS","pHalf"].forEach(function(id){$(id).addEventListener("input",calc)})})();
+(function(){var s=store("asd_size");if(s){$("pCap").value=s.c;$("pRisk").value=s.r;$("pMax").value=s.m;$("pHalf").checked=!!s.h;$("pFollow").checked=s.f!==false}
+ ["pCap","pRisk","pMax","pE","pS","pHalf","pFollow"].forEach(function(id){$(id).addEventListener("input",calc)})})();
 
 // ------------------------------------------------------------- render
 var tD,tW;
+var VC={Works:"gA",Losing:"bt-r",Unproven:"gC","Too few":"gC"};
+function scOf(n){return((D.score&&D.score.setups)||[]).filter(function(x){return x.setup===n})[0]}
+function sg(x,d){return(x>0?"+":x<0?"−":"")+f(Math.abs(x),d==null?2:d)}
+function scTag(n){var x=scOf(n);return x?' <span class="vd '+VC[x.verdict]+'" title="Setup scorecard">'+esc(x.verdict)+"</span>":""}
+function renderBrief(){var B=D.brief;if(!B)return;$("brief").hidden=false;$("bfDay").textContent="after the close of "+D.meta.as_of;
+ var tc={good:"t-good",warn:"t-warn",bad:"t-bad"}[B.tone];
+ $("bfStance").className="bfst "+tc;
+ $("bfStance").innerHTML='<b class="bfh">'+esc(B.frame)+"</b><dl><div><dt>Keep invested</dt><dd>"+esc(B.exposure)+"</dd></div><div><dt>New trades</dt><dd>"+esc(B.size)+"</dd></div><div><dt>Checks passing</dt><dd>"+B.passed+" of "+B.total+"</dd></div></dl>"+
+  (B.next?"<details><summary>"+B.next.more+" more "+(B.next.more===1?"check":"checks")+" to reach “"+esc(B.next.name)+"”</summary><p>These checks fail right now:</p><ul>"+B.next.fails.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</ul></details>":"");
+ $("bfCh").innerHTML=B.changes.map(function(c){return'<li><span class="bdot t-'+c.tone+'"></span><span><span class="vh">'+(c.tone==="good"?"Better: ":"Worse: ")+"</span>"+esc(c.text)+"</span></li>"}).join("")||'<li class="mut">Nothing important changed.</li>';
+ $("bfIh").textContent=B.frame==="Sit out"?"Top 5 to watch, not to buy yet":"Top ideas";
+ table($("tBF"),[{h:"",r:function(x){return starBtn(x.s)}},{h:"Stock",l:1,r:function(x){return tv(x.s)+'<div class="note">'+esc(x.name).slice(0,30)+"</div>"}},
+  {h:"Setup",l:1,r:function(x){return esc(x.setup)+scTag(x.setup)}},{h:"Why it’s here",l:1,r:function(x){return'<span style="white-space:normal">'+esc(x.why)+'</span><div class="note">'+esc(x.sector)+"</div>"}},
+  {h:"Close",r:function(x){return f(x.c)}},{h:"Buy above",r:function(x){return"<b>"+f(x.entry)+"</b>"}},{h:"Stop",r:function(x){return f(x.stop)+' <span class="mut">'+f(x.sl,1)+"%</span>"}}],B.ideas)}
+function renderStance(){var fr=stance(),on=$("pFollow").checked,h="";
+ if(on&&fr==="Sit out")h='<div class="banner t-bad stn"><b>Market check: sit out.</b> <span>Treat this as a watchlist. Quantities come back when the checks improve.</span></div>';
+ else if(on&&fr==="Play small")h='<div class="banner t-warn stn"><b>Market check: play small.</b> <span>Quantities below are already cut to half.</span></div>';
+ $("dStance").innerHTML=h;$("wStance").innerHTML=h}
+function renderScore(){var S=D.score,el=$("scBody");
+ if(!S||!S.setups||!S.setups.length){el.innerHTML='<p class="mut" style="margin:0">The first scorecard arrives with the next daily update, after 4 PM on a trading day.</p>';return}
+ $("scN").textContent=f(S.setups.reduce(function(a,x){return a+x.n},0),0)+" trades";
+ function yr(s){return new Date(s+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
+ function r1(x){return x&&x.n>=10?'<span class="'+(x.avg>0?"up":"dn")+'">'+sg(x.avg)+'R</span><div class="note">'+x.n+" trades</div>":'<span class="mut">–</span>'}
+ el.innerHTML='<p class="sub">Every signal from '+yr(S.from)+" to "+yr(S.to)+', traded with one fixed plan. 1R is the money risked on a trade, so +0.30R means you made 30 paise for each rupee risked.</p><div class="tw"><table id="tSC"></table></div>'+
+ '<details class="how"><summary>How this is worked out, and what it can’t tell you</summary><ul><li><b>Plan:</b> buy when price crosses the buy level (next session for Strong Start, within 5 sessions for other daily setups, 10 for weekly). Skip gaps of more than 3%. Sell a third at 3R, a third at 5R, and the rest below the 10 EMA. Out after 40 sessions. Costs of 0.3% are taken off.</li>'+
+ '<li><b>Works</b> means it made money and clearly beat holding the average stock on the same days. <b>Unproven</b> means the result could be luck.</li><li><b>Good market</b> means at least half of stocks were above their 20-day average on the signal day.</li>'+
+ '<li><b>Limits:</b> only companies still listed today are tested, so results look slightly better than reality. Strong Start’s 9:20 volume check can’t be tested on daily prices. One year is a short record.</li></ul></details>';
+ table($("tSC"),[{h:"Setup",l:1,v:function(x){return x.setup},r:function(x){return"<b>"+esc(x.setup)+"</b> "+scTag(x.setup)}},{h:"Trades",v:function(x){return x.n},r:function(x){return f(x.n,0)}},
+  {h:"Winners",v:function(x){return x.win},r:function(x){return x.win+"%"}},{h:"Average result",v:function(x){return x.avg},r:function(x){return'<b class="'+(x.avg>0?"up":"dn")+'">'+sg(x.avg)+'R</b><div class="note">± '+f(x.avg_m)+"</div>"}},
+  {h:"Beyond the market",v:function(x){return x.edge},r:function(x){return sg(x.edge)+'R<div class="note">± '+f(x.edge_m)+"</div>"}},
+  {h:"Good market"+(S.now==="good"?" (now)":""),v:function(x){return x.good.avg},r:function(x){return r1(x.good)}},{h:"Weak market"+(S.now==="weak"?" (now)":""),v:function(x){return x.weak.avg},r:function(x){return r1(x.weak)}},
+  {h:"Last 3 months",v:function(x){return x.recent.avg},r:function(x){return r1(x.recent)}},{h:"Days held",v:function(x){return x.hold},r:function(x){return x.hold}}],S.setups)}
 function setupCols(){return[
  {h:"",r:function(x){return starBtn(x.s)}},
  {h:"Stock",l:1,v:function(x){return x.s},r:function(x){return tv(x.s)+'<div class="note">'+esc(x.name).slice(0,28)+"</div>"}},
- {h:"Setup",l:1,v:function(x){return x.setup},r:function(x){return'<span class="g g'+x.grade+'">'+x.grade+"</span> "+esc(x.setup)+'<div class="note">'+esc(x.note)+"</div>"}},
+ {h:"Setup",l:1,v:function(x){return x.setup},r:function(x){return'<span class="g g'+x.grade+'">'+x.grade+"</span> "+esc(x.setup)+scTag(x.setup)+'<div class="note">'+esc(x.note)+"</div>"}},
  {h:"Sector",l:1,w:1,v:function(x){return x.srank},r:function(x){return esc(x.sector)+' <span class="mut">#'+x.srank+"</span>"}},
  {h:"Close",v:function(x){return x.c},r:function(x){return f(x.c)}},
  {h:"Buy above",v:function(x){return x.entry},r:function(x){return"<b>"+f(x.entry)+"</b>"}},
  {h:"Stop",v:function(x){return x.stop},r:function(x){return f(x.stop)+' <span class="mut">'+f(x.sl,1)+"%</span>"}},
  {h:"Targets",l:1,w:1,r:function(x){return x.targets.map(function(t){return'<span class="mut">'+t[0]+"</span> "+f(t[1],1)}).join("<br>")}},
- {h:"Qty",v:function(x){var r=sizing(x.entry,x.stop);return r?r.q:null},r:function(x){var r=sizing(x.entry,x.stop);return r?f(r.q,0)+'<div class="note">₹'+f(r.val,0)+"</div>":"–"}},
+ {h:"Qty",v:function(x){var r=sizing(x.entry,x.stop);return r?r.q:null},r:function(x){var r=sizing(x.entry,x.stop);if(!r)return"–";if(r.lim==="market check")return'<b>Watch</b><div class="note">normally '+f(sizing(x.entry,x.stop,true).q,0)+"</div>";return f(r.q,0)+'<div class="note">₹'+f(r.val,0)+"</div>"}},
  {h:"RS",v:function(x){return x.rs},r:function(x){return x.rs}},
  {h:"ADR",v:function(x){return x.adr},r:function(x){return f(x.adr,1)+"%"}}]}
 function tvList(arr){var u=[];arr.forEach(function(x){var s=x.s||x;if(u.indexOf(s)<0)u.push(s)});return{t:u.map(function(s){return"NSE:"+s}).join(","),n:u.length}}
-function renderSetups(){var sel=$("dFilter").value,d=D.daily.filter(function(x){return!sel||x.setup===sel});
+function renderSetups(){renderStance();var sel=$("dFilter").value,d=D.daily.filter(function(x){return!sel||x.setup===sel});
  if(!tD){tD=table($("tD"),setupCols(),d);tW=table($("tW"),setupCols(),D.weekly)}else{tD.set(d);tW.set(D.weekly)}
  $("dCnt").textContent=d.length;var a=tvList(d);$("dTv").value=a.t;$("dTvN").textContent=a.n+" stocks";
  $("wCnt").textContent=D.weekly.length;var b=tvList(D.weekly);$("wTv").value=b.t;$("wTvN").textContent=b.n+" stocks"}
@@ -304,7 +350,7 @@ function render(){var m=D.meta,mk=D.market;
  if(m.sample)$("sampleNote").innerHTML='<div class="sample"><b>Sample data.</b> These numbers are made up for testing. Real NSE data appears after the first daily run on GitHub.</div>';
  $("strip").innerHTML=D.indices.map(function(i){return'<div class="ix"><b>'+esc(i.name)+"</b><span>"+(i.last!=null?f(i.last,0):"")+"</span> "+pc(i.r1d)+
   '<div class="note">1W '+pc(i.r1w)+" · 1M "+pc(i.r1m)+"<br>"+f(Math.abs(i.pfh),1)+"% below 1Y high</div></div>"}).join("");
- $("readTxt").textContent=mk.read;
+ $("readTxt").textContent=mk.read;renderBrief();renderScore();
  $("tiles").innerHTML=[["Above 20-day",mk.p20+"%"],["Above 50-day",mk.p50+"%",mk.p50-mk.p50_prev],["Above 200-day",mk.p200+"%"],
   [esc(mk.mid_name),mk.mid_above20?"Above 20-day":"Below 20-day"]].map(function(t){return'<div class="tile"><b>'+t[1]+"</b><span>"+t[0]+
   (t[2]!=null?" · "+pc(t[2],1).replace("%"," pts"):"")+"</span></div>"}).join("");

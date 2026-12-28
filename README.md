@@ -8,6 +8,8 @@ fresh highs vs lows, and daily + weekly swing setups scanned with my playbook ru
 ## What it shows
 | Section | How it's worked out |
 |---|---|
+| Morning brief | Stance, how much to keep invested, what changed, top 5 ideas (max 2 per sector, no grade C, no losing setups). Rules in `scripts/brief.py`; one line per session is kept in `data/history.json` |
+| Setup scorecard | Replays every setup over the past year with one fixed plan (`scripts/scorecard.py`). "Works" = made money and clearly beat the average stock on the same days |
 | Market status | Healthy if Midcap 150 is above its 20-day average **and** ≥50% of stocks are above theirs; otherwise "half size" |
 | The read | % of tradable stocks above the 20/50/200-day averages, 1M highs vs lows |
 | How the read has changed | % above the 50-day average, last 3/6/12 months |
@@ -33,7 +35,7 @@ Setup rules live in `scripts/setups.py`; targets follow the T1–T4 ladder (Dail
 | Groups | Hot = 3+ leaders (or 2 that are a quarter of the group) · Early = 1–2 · Quiet = none. Top 5 ranked by leaders, share of leaders and 2-week participation |
 | Setup tags | tight = 3-day range ≤ ~1.3× ADR and within 3% of the 10 EMA · pullback = dipped to the 10/20 EMA and held · extended = 15%+ above the 20 EMA |
 | Sector plan | Ready = top-5 group with a leader that is tight or pulling back · Watch = top-5 group with no buyable leader, or a group climbing 2+ places · Avoid = dropped out of the top 5 or lost 2+ leaders in a week |
-| Recent IPOs | Listed in the last ~120 sessions. Strong = above listing-day close and within 15% of its high · Basing = within 10% of listing and 25% of high · Weak = the rest |
+| Recent IPOs | True IPOs only (from `docs/ipos.json`, or listed on NSE after it was last checked) from the last ~130 sessions. Strong = above listing-day close and within 15% of its high · Basing = within 10% of listing and 25% of high · Weak = the rest |
 
 ## IPO page (`ipo.html`)
 | Section | How it works |
@@ -54,7 +56,7 @@ NSE industry lists and Yahoo end-of-day prices, runs `scripts/build.py`, and com
 GitHub Pages serves `docs/`. Run it any time from **Actions → Daily update → Run workflow**.
 
 Sector names come from Yahoo's industry where known (cached in `data/industry_cache.json`, filled ~500 stocks
-per run), otherwise the NSE industry. Fix any stock's sector in `data/sector_overrides.json`, e.g.
+per run), otherwise the NSE industry. Tiny industries are merged into bigger groups in `scripts/groups.py`. Fix any stock's sector in `data/sector_overrides.json`, e.g.
 `{"RELIANCE": "Oil & Gas Refining"}`.
 
 ## Run locally

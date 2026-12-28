@@ -40,6 +40,7 @@ INDEX_TICKERS = {
     "Smallcap 250": ["NIFTYSMLCAP250.NS", "^CNXSC", "NIFTY_SMLCAP_100.NS"],
     "Nifty Bank": ["^NSEBANK"],
 }
+LISTED = {}
 MAX_NEW_INDUSTRY_LOOKUPS = int(os.environ.get("MAX_INDUSTRY_LOOKUPS", "1600"))
 
 
@@ -66,6 +67,10 @@ def nse_universe():
         df = pd.read_csv(io.StringIO(txt))
         df.columns = [c.strip().upper() for c in df.columns]
         df = df[df["SERIES"].astype(str).str.strip() == "EQ"]
+        when = next((c for c in df.columns if "DATE OF LISTING" in c), None)
+        if when:  # {symbol: listing date}, used to tell new IPOs from old companies
+            t = pd.to_datetime(df[when].astype(str).str.strip(), format="%d-%b-%Y", errors="coerce")
+            LISTED.update({s: d.strftime("%Y-%m-%d") for s, d in zip(df["SYMBOL"].str.strip(), t) if d == d})
         return dict(zip(df["SYMBOL"].str.strip(), df["NAME OF COMPANY"].str.strip()))
     return {}
 
@@ -256,4 +261,4 @@ def load_all():
     for s in symbols:
         sectors[s] = (overrides.get(s) or yind.get(s) or nse_ind.get(s) or "Other").strip()
     return {"names": universe, "sectors": sectors, "prices": prices,
-            "indices": download_indices(), "segments": segs}
+            "indices": download_indices(), "segments": segs, "listed": LISTED}

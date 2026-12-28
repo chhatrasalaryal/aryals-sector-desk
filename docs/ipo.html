@@ -167,7 +167,7 @@ function compare(){var t=A.now(),m=A.marks(),all=D.ipos.filter(function(i){var p
 function gain(i){var c=P[i.sym];return c==null?null:(c/i.hi-1)*100}
 function gtxt(g){return'<span class="'+(g>=0?"up":"dn")+'">'+(g>=0?"+":"−")+f(Math.abs(g),1)+"%</span>"}
 function listed(){var t=A.now(),all=D.ipos.filter(function(i){return i.type!=="I"&&A.phase(i,t)==="listed"}).sort(function(a,c){return a.list<c.list?1:a.list>c.list?-1:0}),l=all.filter(function(i){return!seg.l||i.type===seg.l});
- $("lCnt").textContent=l.length;var first=all.length?all[all.length-1].list:t.d;
+ $("lCnt").textContent=l.length;var first=l.length?l[l.length-1].list:t.d;
  $("lSub").textContent="Listed since "+A.day(first)+", newest first. Gain is the last close against the top of the IPO price band"+(SW?" (close of "+SW.meta.as_of+")":"")+". SME and very new listings may have no price in the feed yet.";
  table($("tL"),[{h:"Company",l:1,w:1,v:function(i){return i.name},r:function(i){return"<b>"+esc(i.name)+"</b>"+(seg.l?"":" "+ty(i))+(i.sym?'<div class="note">'+(i.type==="M"?'<a target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=NSE:'+encodeURIComponent(i.sym)+'">'+esc(i.sym)+"</a>":esc(i.sym))+"</div>":"")}},
   {h:"Listed",v:function(i){return i.list},r:function(i){return A.day(i.list)}},{h:"IPO price",v:function(i){return i.hi},r:function(i){return"₹"+f(i.hi)}},
@@ -193,7 +193,7 @@ function start(){var t=A.now(),old=A.days(D.checked,t.d);
  // keep an open tab right as days and deadlines pass
  var key=t.d+D.ipos.map(function(i){return A.phase(i,t)}).join();setInterval(function(){var n=A.now(),k=n.d+D.ipos.map(function(i){return A.phase(i,n)}).join();if(k!==key){key=k;draw()}},60000)}
 var sw=(window.ASD_load?ASD_load("swing.json"):fetch("swing.json").then(function(r){return r.json()})).catch(function(){return null});
-Promise.all([A.load(),sw]).then(function(r){D=r[0];SW=r[1];if(SW)(SW.ipos||[]).forEach(function(x){P[x.s]=x.c});start()}).catch(function(e){$("meta").textContent="Could not load the IPO list: "+e.message});
+Promise.all([A.load(),sw]).then(function(r){D=r[0];SW=r[1];if(SW){(SW.ipos||[]).forEach(function(x){P[x.s]=x.c});Object.keys(SW.px||{}).forEach(function(k){P[k]=SW.px[k]})}start()}).catch(function(e){$("meta").textContent="Could not load the IPO list: "+e.message});
 })();
 </script>
 </body>

@@ -415,20 +415,40 @@ def analyze(raw, main):
     first = C.notna().idxmax()
     pos = {d: i for i, d in enumerate(idx)}
     top_set = set(top_now)
-    ipos = []
+    # A true IPO is one in docs/ipos.json, or one listed on NSE after that list was last checked.
+    # Everything else that is new here is an older company that moved to NSE, so it is left out.
+    book = raw.get("ipos") or {"ipos": [], "checked": "9999"}
+    ipo_row = {x["sym"]: x for x in book["ipos"] if x.get("sym") and x["type"] != "I"}
+    listed = raw.get("listed") or {}
+    ipos, moved = [], 0
     for s in C.columns:
         if not C[s].iloc[-1] == C[s].iloc[-1]:
             continue
         f = pos[first[s]]
-        if f < 10 or n - f > 120:
+        row = ipo_row.get(s)
+        when = row["list"] if row else listed.get(s, "")
+        if not raw.get("sample") and not (row or when > book["checked"]):
+            moved += int(f >= 10 and n - f <= 120)
             continue
+        if when:
+            age = int((idx >= pd.Timestamp(when)).sum())
+        elif f >= 10:
+            age = n - f
+        else:
+            continue
+        if not 0 < age <= 130:
+            continue
+        have = n - f
         c = C[s].iloc[f:]
         if (C[s] * V[s]).iloc[f:].median() < MIN_TURNOVER:
             continue
         list_c, last = c.iloc[0], c.iloc[-1]
         hi = H[s].iloc[f:].max()
         off = (1 - last / hi) * 100
-        if n - f < 5:
+        short = have < age - 3      # Yahoo is still missing most of its history
+        if short:
+            st, note = "New", f"Only {have} day{'s' if have != 1 else ''} of price history in the feed, so its chart can't be judged yet."
+        elif age < 5:
             st, note = "New", "Listed in the last few sessions; too early to judge."
         elif last >= list_c and off <= 15:
             st, note = "Strong", "Above its listing-day close and near its high."
@@ -437,12 +457,14 @@ def analyze(raw, main):
         else:
             st, note = "Weak", "Below its listing-day close; leave it for now."
         ipos.append({"s": s, "name": names.get(s, s), "sector": sectors.get(s, "Other"), "status": st, "note": note,
-                     "listed": idx[f].strftime("%d %b"), "days": n - f, "vs_list": r((last / list_c - 1) * 100, 1),
-                     "off_hi": r(off, 1), "c": r(last), "star": sectors.get(s) in top_set})
+                     "listed": (pd.Timestamp(when) if when else idx[f]).strftime("%d %b"), "days": age,
+                     "vs_list": None if short else r((last / list_c - 1) * 100, 1),
+                     "ipo": row["hi"] if row else None, "vs_ipo": r((last / row["hi"] - 1) * 100, 1) if row else None,
+                     "off_hi": None if short else r(off, 1), "c": r(last), "star": sectors.get(s) in top_set})
     ipos.sort(key=lambda d: ({"Strong": 0, "Basing": 1, "New": 2, "Weak": 3}[d["status"]], d["days"]))
 
     # IPO stocks (listed in the last ~year) vs the main board
-    recent = [s for s in liquid if n - pos[first[s]] <= 250]
+    recent = [s for s in liquid if (s in ipo_row or raw.get("sample")) and n - pos[first[s]] <= 250]
     mainb = [s for s in liquid if s not in set(recent)]
     ivm = None
     if len(recent) >= 10:
@@ -472,7 +494,8 @@ def analyze(raw, main):
     return {"meta": main["meta"], "momentum": momentum, "should": should, "flow": flow, "top": top,
             "broad": broad, "others": others, "glance": glance,
             "plan": {"ready": ready, "watch": watch, "avoid": avoid, "frame": frame},
-            "ipos": ipos, "ivm": ivm, "n_leaders": len(lead_now),
+            "ipos": ipos, "moved": moved,
+            "px": {s: r(C[s].dropna().iloc[-1]) for s in ipo_row if s in C.columns and C[s].notna().any()}, "ivm": ivm, "n_leaders": len(lead_now),
             "rules": {"leader": "RS 80+, price above a rising 20 EMA that is above the 50 EMA, up 10%+ in 1 month "
                                 "or 25%+ in 3 months, and within 15% of its 52-week high",
                       "hot": "Hot = 3+ leaders (or 2 that are a quarter of the group) · Early = 1–2 · Quiet = none"}}
