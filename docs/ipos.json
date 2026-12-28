@@ -1,4 +1,4 @@
-{"checked":"2026-12-28",
+{"checked":"2026-12-29",
 "ipos":[
 {"name": "Utazzo Services", "type": "S", "open": "2026-12-28", "close": "2026-12-30", "allot": "2026-12-31", "list": "2027-01-04", "lo": 63, "hi": 63, "lot": 2000, "size": 17.49, "ex": "BSE SME", "sector": "Travel services", "id": "utazzo-services"},
 {"sym": "TRANSLINE", "name": "Transline Technologies", "type": "M", "open": "2026-12-28", "close": "2026-12-30", "allot": "2026-12-31", "list": "2027-01-04", "lo": 252, "hi": 265, "lot": 56, "size": 429.07, "ex": "NSE, BSE", "sector": "Software", "url": "https://zerodha.com/ipo/440628/transline-technologies/", "id": "transline-technologies", "sub": 1.3},
