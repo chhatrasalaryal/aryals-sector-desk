@@ -1,9 +1,13 @@
 /* Aryals Sector Desk: "Refresh data" button.
-   Starts the GitHub "Daily update" workflow, follows it live, then loads the fresh data.
+   Runs two GitHub workflows one after the other and follows them live, then loads the fresh data:
+   1. "Flows and IPOs" (delivery, FII/DII, deals, red flags, IPOs): every page, any time
+   2. "Daily update" (prices, setups, sectors): not on the Money & risk and IPO pages, and not while NSE is open
    Your GitHub token is kept only in this browser (localStorage); it is never in the site's code. */
 (function () {
   "use strict";
-  var OWNER = "chhatrasalaryal", REPO = "aryals-sector-desk", WF = "daily.yml";
+  var OWNER = "chhatrasalaryal", REPO = "aryals-sector-desk";
+  var FLOWS = { wf: "flows.yml", name: "money, risk and IPO data" }, PRICES = { wf: "daily.yml", name: "prices and setups", inputs: { force: "true" } };
+  var QUICK = /\/(money|ipo)\.html$/.test(location.pathname), queue = [], total = 0, WF = "", warn = "";
   var API = "https://api.github.com/repos/" + OWNER + "/" + REPO;
   var KEY = "asd_gh_token";
 
@@ -87,24 +91,30 @@
   function istNow() { return new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000); }
   function marketOpen() { var d = istNow(), m = d.getHours() * 60 + d.getMinutes(), w = d.getDay(); return w >= 1 && w <= 5 && m >= 540 && m < 960; }
 
-  var busy = false;
+  var busy = false, current = null;
+  function part() { return total > 1 ? "Part " + (total - queue.length) + " of " + total + ". " : ""; }
   function start() {
     if (busy) { panel.style.display = "block"; return; }
     if (!tok()) { setupForm(); return; }
-    if (marketOpen()) {
-      show(head("Market is open") + "<p>Yahoo's price history is incomplete while NSE is trading, so a refresh now would give wrong numbers. " +
-        "Press Refresh any time after <b>4:00 PM IST</b>.</p>" + footer());
-      return;
-    }
     busy = true;
     btn.disabled = true;
+    queue = QUICK || marketOpen() ? [FLOWS] : [FLOWS, PRICES];
+    total = queue.length;
+    warn = !QUICK && marketOpen() ? "Prices, setups and sectors were not refreshed: they are only complete after 4:00 PM IST." : "";
+    next();
+  }
+
+  function next() {
+    var job = queue.shift();
+    WF = job.wf;
+    current = job;
     var t0 = new Date(Date.now() - 5000).toISOString();
-    show(head("Starting the update", true) + "<p>Asking GitHub to run it…</p>");
+    show(head("Starting: " + job.name, true) + "<p>" + part() + "Asking GitHub to run it…</p>");
     // reuse a run that is already going, otherwise start one
     gh("/actions/workflows/" + WF + "/runs?per_page=5").then(function (r) {
       var live = (r.workflow_runs || []).filter(function (x) { return x.status !== "completed"; })[0];
       if (live) return live.id;
-      return gh("/actions/workflows/" + WF + "/dispatches", { method: "POST", body: { ref: "main", inputs: { force: "true" } } })
+      return gh("/actions/workflows/" + WF + "/dispatches", { method: "POST", body: job.inputs ? { ref: "main", inputs: job.inputs } : { ref: "main" } })
         .then(function () { return findRun(t0, 0); });
     }).then(follow).catch(fail);
   }
@@ -129,13 +139,13 @@
         if (run.status === "completed") return finish(run, job);
         var steps = job && job.steps ? job.steps.filter(function (s) { return !/^(Set up|Post|Complete)/.test(s.name); }) : [];
         var secs = Math.round((Date.now() - started) / 1000);
-        show(head(run.status === "queued" ? "Waiting for GitHub" : "Updating data", true) +
+        show(head(run.status === "queued" ? "Waiting for GitHub" : "Updating " + current.name, true) + (total > 1 ? "<div class=\"note\">" + part() + "</div>" : "") +
           '<div class="rf-steps">' + (steps.length ? steps.map(function (s) {
             var cls = s.status === "completed" ? "d" : s.status === "in_progress" ? "a" : "w";
             var ic = s.status === "completed" ? (s.conclusion === "skipped" ? "–" : "✓") : s.status === "in_progress" ? "●" : "○";
             return '<div class="' + cls + '"><span>' + ic + "</span><span>" + label(s.name) + "</span></div>";
           }).join("") : "<div class=\"w\">Queued…</div>") + "</div>" +
-          '<div class="note">' + Math.floor(secs / 60) + "m " + (secs % 60) + "s · usually 3–4 minutes. You can keep reading; this box updates itself.</div>");
+          '<div class="note">' + Math.floor(secs / 60) + "m " + (secs % 60) + "s · usually " + (WF === "daily.yml" ? "3–4 minutes" : "about 1 minute") + ". You can keep reading; this box updates itself.</div>");
         setTimeout(tick, 8000);
       }).catch(fail);
     };
@@ -145,11 +155,23 @@
   function label(n) {
     return ({ "Up to date already?": "Checking what's needed", "Run actions/checkout@v4": "Getting the code",
               "Run actions/setup-python@v5": "Preparing Python", "Run pip install -r requirements.txt": "Installing tools",
-              "Build data": "Downloading prices and building", "Commit": "Saving the new data" })[n] || n;
+              "Build data": "Downloading prices and building", "Run pip install -q requests": "Installing tools", "Download and build": "Downloading from NSE and building", "Commit": "Saving the new data" })[n] || n;
   }
 
   function finish(run, job) {
+    if (run.conclusion !== "success" && queue.length) {     // one part failing should not stop the other
+      warn = "The " + current.name + " did not update. That part still shows its last good copy.";
+      next();
+      return;
+    }
     if (run.conclusion === "success") {
+      if (queue.length) { next(); return; }
+      if (warn) {
+        busy = false; btn.disabled = false;
+        show(head("Update finished") + '<div class="rf-err">' + esc(warn) + '</div><div class="rf-row"><button class="btn" id="rfLoad">Show the new data</button></div>');
+        panel.querySelector("#rfLoad").onclick = function () { location.reload(); };
+        return;
+      }
       show(head("Loading the fresh data", true) + "<p>Update finished. Loading it now…</p>");
       setTimeout(function () { location.reload(); }, 1500);
       return;

@@ -5,7 +5,10 @@ on:
   schedule:
     - cron: "33 2 * * *"         # 08:03 IST every day
     - cron: "33 7 * * 1-5"       # 13:03 IST Mon-Fri, for IPO subscription
-    - cron: "3 14,16 * * 1-5"    # 19:33 and 21:33 IST Mon-Fri
+    - cron: "13,43 13-17 * * 1-5" # every 30 min, 18:43-23:13 IST Mon-Fri; GitHub often drops scheduled runs
+  workflow_run:                  # and after every price update, as a second way in
+    workflows: ["Daily update"]
+    types: [completed]
   workflow_dispatch:
   push:                          # run once whenever these scripts change
     branches: [main]
@@ -34,7 +37,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/flows.json docs/ipos.json
+          git add docs/flows.json docs/ipos.json docs/data.json
           git diff --cached --quiet || git commit -m "Flows and IPO update $(TZ=Asia/Kolkata date '+%d %b %Y, %H:%M IST')"
           git pull --rebase -q || true
           git push

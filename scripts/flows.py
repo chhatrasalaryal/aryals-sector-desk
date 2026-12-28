@@ -213,6 +213,20 @@ def flags(old, today):
     return None
 
 
+def refresh_brief(flows):
+    """Re-pick the Morning brief's ideas with tonight's red flags and results dates; prices stay as they are."""
+    import brief
+    docs = os.path.join(ROOT, "docs")
+    with open(os.path.join(docs, "data.json"), encoding="utf-8") as fh:
+        data = json.load(fh)
+    if not data.get("brief"):
+        return
+    data["brief"]["ideas"] = brief.ideas(data, data.get("score"), avoid=brief.risky(flows, data["meta"]["as_of_iso"]))
+    text = json.dumps(data, separators=(",", ":"), allow_nan=False)
+    with open(os.path.join(docs, "data.json"), "w", encoding="utf-8") as fh:
+        fh.write(text)
+
+
 def main():
     now = datetime.now(IST)
     today = now.date()
@@ -246,6 +260,10 @@ def main():
         out["updated"] = now.strftime("%d %b %Y, %I:%M %p IST")
         with open(OUT, "w", encoding="utf-8") as fh:
             json.dump(out, fh, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    try:
+        refresh_brief(out)
+    except Exception as e:
+        print(f"::warning::brief not refreshed: {e!r}")
     print(f"flows.json: {good} of {len(parts)} parts loaded")
     if not good:
         raise SystemExit("No source loaded.")

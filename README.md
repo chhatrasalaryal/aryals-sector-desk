@@ -60,7 +60,8 @@ IPO dates live in `docs/ipos.json`, one line per IPO (`type`: M mainboard, S SME
 | Red flags | ASM, GSM, ESM, insolvency, default and high pledge from NSE's surveillance file |
 
 Flagged stocks and those with results within a few days are kept out of the Morning brief.
-`scripts/flows.py` writes `docs/flows.json`; it runs from `.github/workflows/flows.yml` at 08:03 daily, and 13:03, 19:33 and 21:33 IST on weekdays.
+`scripts/flows.py` writes `docs/flows.json`; it runs from `.github/workflows/flows.yml` at 08:03 daily, at 13:03 and every 30 minutes from 18:43 to 23:13 IST on weekdays,
+after each price update, and from the Refresh button.
 
 ## How it updates
 `.github/workflows/daily.yml` runs at 17:11 IST every weekday: it downloads the NSE stock list,
