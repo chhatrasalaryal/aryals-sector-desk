@@ -108,3 +108,10 @@ header .btn,header .badge{flex-shrink:0;white-space:nowrap}
 
 .cpb{padding:1px 10px;font-size:12px;margin-left:4px;vertical-align:1px}
 .cpbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 6px}
+
+/* IPO tab count and notice line */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.navn{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--ink);color:var(--card);font-size:12px;text-align:center}
+.ipostrip{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:9px 14px;margin:0 0 12px;border:1px solid var(--edge);border-radius:12px;background:var(--b);text-decoration:none;box-shadow:var(--sh2)}
+.ipostrip.hot{background:var(--pk)}.ipostrip span{flex:1 1 200px;min-width:0}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}

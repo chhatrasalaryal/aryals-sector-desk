@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPOs · Aryals Sector Desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23fff0b5' stroke='%2318181b' stroke-width='2'/><path d='M7 22l6-7 5 4 7-9' stroke='%2318181b' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.nb{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.nb li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;border:1px solid var(--edge);border-radius:12px;padding:12px 14px;background:var(--card)}
+.nb .k-last{background:var(--pk)}.nb .k-open{background:var(--y)}.nb .k-allot,.nb .k-lists{background:var(--b)}.nb .k-mandate{background:var(--g)}
+.nb h3{margin:0;font:800 19px/1.25 var(--disp)}.nb p{margin:2px 0 0;font-size:14px}
+.nb .what{font:700 13.5px var(--sans)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.acts .btn,.btn.lg{min-height:40px;display:inline-flex;align-items:center;text-decoration:none;font-size:13.5px}
+.btn.pl{background:var(--card)}.nb .btn.pri{background:var(--ink);color:var(--card)}
+@media(max-width:720px){.nb li{grid-template-columns:1fr}.acts{justify-content:flex-start}}
+.ty{display:inline-block;font:700 11.5px var(--sans);border:1px solid var(--edge);border-radius:999px;padding:1px 8px;background:var(--card);vertical-align:2px;white-space:nowrap}
+.empty{border:1px dashed var(--edge);border-radius:12px;padding:14px}
+.nbfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.cal{border-collapse:separate;border-spacing:0 5px;min-width:640px}
+.cal th,.cal td{border:0;padding:0 2px;text-align:center;cursor:default}
+.cal thead th{padding:2px;color:var(--ink2);line-height:1.3}.cal thead th.tod{color:var(--ink);font-weight:800}
+.cal tbody th{position:sticky;left:0;background:var(--card);z-index:1;text-align:left;padding:4px 10px 4px 0;font:600 13.5px var(--sans);color:var(--ink);text-transform:none;letter-spacing:0;white-space:normal;min-width:130px;max-width:210px}
+.cal tbody tr:hover{background:none}
+.cal i{display:block;font:700 12px/28px var(--sans);height:30px;border:1px solid var(--edge);border-radius:7px;color:var(--ink)}
+.cal td.no i{border-color:var(--line);border-style:dashed}
+.cal .o i{background:var(--y)}.cal .a i{background:var(--b)}.cal .l i{background:var(--g)}
+.later{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.later a{display:block;border:1px solid var(--edge);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13.5px;text-decoration:none;background:var(--bg)}
+.rules{margin:0;padding-left:20px;max-width:75ch}.rules li{margin:7px 0}
+.gb{display:inline-block;width:92px;height:10px;position:relative;vertical-align:middle;margin-left:8px;border-left:0}
+.gb::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink2)}
+.gb i{position:absolute;top:0;height:10px;border-radius:2px}
+.ww{white-space:normal!important;min-width:150px}.tile b span{font-size:inherit;color:inherit}.tile b .up{color:var(--good)}.tile b .dn{color:var(--bad)}
+.mood{font:800 24px/1.25 var(--disp);margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+<header>
+  <div><h1>Aryals Sector Desk <small>IPOs</small></h1><div class="meta" id="meta">Loading…</div></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="mstat"></span>
+  <button class="btn" id="theme" aria-label="Switch light or dark" style="font-size:16px;padding:3px 12px">◐</button></div>
+</header>
+<nav class="topnav" aria-label="Pages"><a href="./">Sectors &amp; setups</a><a href="swing.html">Momentum</a><a href="ipo.html" aria-current="page">IPOs</a></nav>
+<div id="stale"></div>
+<nav class="jump" aria-label="On this page"><a href="#notice">Notices</a><a href="#dates">Dates</a><a href="#compare">Compare</a><a href="#mood">Is it a good time?</a><a href="#listed">Already listed</a><a href="#later">Dates awaited</a><a href="#rules">How to apply</a></nav>
+
+<main class="grid">
+<section class="card" id="notice"><h2>Notices <span class="cnt" id="nCnt"></span></h2>
+<ul class="nb" id="nList"></ul>
+<div class="nbfoot"><button class="btn lg" id="icsAll">Add all deadlines to my calendar</button><span class="note" id="nMsg" role="status" aria-live="polite"></span></div>
+<p class="note" id="skipLine" style="margin:10px 0 0"></p></section>
+
+<section class="card" id="dates"><h2>Dates, next two weeks</h2>
+<p class="sub">Apply while it says Open. Money stays blocked until allotment. Trading starts on the Lists day.</p>
+<div class="tw"><table class="cal" id="cal"></table></div></section>
+
+<section class="card" id="compare"><h2>Compare open and upcoming <span class="cnt" id="cCnt"></span><span class="sp"></span>
+<span class="seg" data-seg="c" role="group" aria-label="Which IPOs"><button data-v="" aria-pressed="true">All</button><button data-v="M" aria-pressed="false">Mainboard</button><button data-v="S" aria-pressed="false">SME</button></span></h2>
+<p class="sub">Minimum money is worked out at the top of the price band: 1 lot for mainboard, 2 lots for SME.</p>
+<div class="tw"><table id="tC"></table></div><div class="tiles" id="money"></div></section>
+
+<section class="card" id="mood"><h2>Is it a good time for IPOs?</h2>
+<p class="mood" id="moodH"></p><p id="moodT" style="margin:0;max-width:75ch"></p><div class="tiles" id="moodTiles"></div></section>
+
+<section class="card" id="listed"><h2>Already listed <span class="cnt" id="lCnt"></span><span class="sp"></span>
+<span class="seg" data-seg="l" role="group" aria-label="Which listed IPOs"><button data-v="M" aria-pressed="true">Mainboard</button><button data-v="S" aria-pressed="false">SME</button><button data-v="" aria-pressed="false">All</button></span></h2>
+<p class="sub" id="lSub"></p>
+<div class="tw"><table id="tL"></table></div>
+<p class="note" style="margin:10px 0 4px">TradingView list, IPOs above their issue price (<span id="lTvN"></span>):</p>
+<textarea class="tvl" id="lTv" readonly aria-label="TradingView list of IPOs above issue price"></textarea> <button class="btn" id="lCopy">Copy</button></section>
+
+<section class="card" id="later"><h2>Announced, dates awaited <span class="cnt" id="wCnt"></span></h2>
+<p class="sub">Expected IPOs with no opening date yet. Not all of them will come soon.</p>
+<ul class="later" id="wList"></ul></section>
+
+<section class="card" id="rules"><h2>How to apply</h2>
+<ul class="rules">
+<li><b>Mainboard:</b> 1 lot is about ₹15,000. Up to ₹2 lakh counts as retail.</li>
+<li><b>SME:</b> individuals must apply for 2 lots, which comes to more than ₹2 lakh. You can't cancel or reduce the bid later. SME shares also trade less, so selling can be hard.</li>
+<li><b>Last day:</b> aim to finish well before 4 PM, then approve the UPI request before 5 PM. Without that approval the application doesn't count. Your broker may stop earlier.</li>
+<li><b>One application per PAN.</b> Two on the same PAN and both can be rejected.</li>
+<li><b>Before you apply:</b> read why the company is raising money, whether existing owners are selling, and how its valuation compares with listed rivals.</li>
+</ul></section>
+</main>
+<footer>For your own tracking. Not advice to apply. Always confirm dates and prices in your broker app: companies can change them. IPO dates: Zerodha, OpenIPO, IPO Guru, India IPO. Prices: Yahoo Finance (end of day). Application rules: NSE. Your marks are saved only in this browser.</footer>
+</div>
+<script src="refresh.js"></script>
+<script src="ipo-core.js"></script>
+<script>
+(function(){
+"use strict";
+var A=window.ASD_IPO,esc=A.esc,$=function(id){return document.getElementById(id)},D,P={},SW=null,seg={c:"",l:"M"};
+var TY={M:"Mainboard",S:"SME",I:"InvIT"};
+function f(x,d){return Number(x).toLocaleString("en-IN",{minimumFractionDigits:d||0,maximumFractionDigits:d==null?2:d})}
+function ty(i){return'<span class="ty">'+TY[i.type]+"</span>"}
+function band(i){return i.lo===i.hi?"₹"+f(i.hi):"₹"+f(i.lo)+"–"+f(i.hi)}
+function link(i){return i.url?'<a href="'+esc(i.url)+'" target="_blank" rel="noopener">'+esc(i.name)+"</a>":esc(i.name)}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+(function(){var r=document.documentElement,t=store("asd_theme");if(t)r.setAttribute("data-theme",t);
+ $("theme").onclick=function(){var a=r.getAttribute("data-theme"),n=(a==="dark"||(!a&&matchMedia("(prefers-color-scheme: dark)").matches))?"light":"dark";r.setAttribute("data-theme",n);store("asd_theme",n)}})();
+
+// sortable table; headings are real buttons so the keyboard works too
+function table(el,cols,rows,empty){var k=null,dir=-1;function draw(){var r=rows.slice();if(k!=null)r.sort(function(a,b){var x=cols[k].v(a),y=cols[k].v(b);if(x==null)return y==null?0:1;if(y==null)return-1;return(x>y?1:x<y?-1:0)*dir});
+ el.innerHTML="<thead><tr>"+cols.map(function(c,i){return'<th scope="col" class="'+(c.l?"l":"")+'"'+(i===k?' aria-sort="'+(dir>0?"ascending":"descending")+'"':"")+">"+(c.v?'<button data-i="'+i+'" style="all:unset;cursor:pointer">'+c.h+(i===k?(dir>0?" ▲":" ▼"):"")+"</button>":c.h)+"</th>"}).join("")+"</tr></thead><tbody>"+
+ (r.length?r.map(function(x){return"<tr>"+cols.map(function(c){return'<td class="'+(c.l?"l":"")+(c.w?" ww":"")+'">'+c.r(x)+"</td>"}).join("")+"</tr>"}).join(""):'<tr><td class="l mut" colspan="'+cols.length+'">'+empty+"</td></tr>")+"</tbody>"}
+ el.onclick=function(e){var b=e.target.closest("button[data-i]");if(!b)return;var i=+b.getAttribute("data-i");if(k===i)dir=-dir;else{k=i;dir=cols[i].l?1:-1}draw();el.querySelector('button[data-i="'+i+'"]').focus()};draw()}
+
+// ---------------------------------------------------------------- calendar reminders
+function stamp(d,h,m){return new Date(Date.parse(d)+((h*60+m)-330)*60000).toISOString().replace(/[-:]|\.\d+/g,"")}
+function gcal(i,p){var o=p==="soon",dt=o?i.open:i.close,c=A.minMoney(i);
+ return"https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent((o?"IPO opens: ":"Last day to apply: ")+i.name)+"&dates="+stamp(dt,10,0)+"/"+stamp(dt,o?11:16,0)+
+ "&details="+encodeURIComponent((c?"Minimum "+A.rs(c)+". ":"")+"Bidding shuts 4 PM on "+A.day(i.close)+"; approve the UPI request before 5 PM.")}
+function ics(list){function e(s){return s.replace(/([,;\\])/g,"\\$1")}var o=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Aryals Sector Desk//IPO//EN"];
+ function ev(i,k,dt,h1,h2,t,x){o.push("BEGIN:VEVENT","UID:"+i.id+"-"+k+"@aryals-sector-desk","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),"DTSTART:"+stamp(dt,h1,0),"DTEND:"+stamp(dt,h2,0),"SUMMARY:"+e(t),"DESCRIPTION:"+e(x),
+  "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+e(t),"TRIGGER:PT0M","END:VALARM","END:VEVENT")}
+ list.forEach(function(i){if(A.phase(i,A.now())==="soon")ev(i,"open",i.open,10,11,"IPO opens: "+i.name,"Price "+band(i));
+  ev(i,"close",i.close,10,16,"Last day to apply: "+i.name,"Bidding shuts at 4 PM. Approve the UPI request before 5 PM.")});
+ o.push("END:VCALENDAR");return o.join("\r\n")}
+$("icsAll").onclick=function(){var t=A.now(),m=A.marks(),l=D.ipos.filter(function(i){var p=A.phase(i,t);return i.type!=="I"&&(p==="open"||p==="soon")&&!m[i.id]});
+ if(!l.length){$("nMsg").textContent="No deadlines to add right now.";return}
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics(l)],{type:"text/calendar"}));a.download="ipo-deadlines.ics";document.body.appendChild(a);a.click();a.remove();
+ $("nMsg").textContent="Downloaded "+l.length+(l.length===1?" deadline":" deadlines")+". Open the file to add them."};
+
+// ---------------------------------------------------------------- notices
+function b(id,v,t,c){return'<button class="btn '+(c||"pl")+'" data-id="'+esc(id)+'" data-m="'+v+'">'+t+"</button>"}
+function notices(){var t=A.now(),l=A.notices(D.ipos,t),m=A.marks();A.badge(l);$("nCnt").textContent=l.length;
+ $("nList").innerHTML=l.map(function(n){var i=n.ipo,act="";
+  if(n.kind==="last"||n.kind==="open")act=b(i.id,"applied","I’ve applied","pri")+b(i.id,"skip","Not for me")+'<a class="btn pl" target="_blank" rel="noopener" href="'+esc(gcal(i,"open"))+'">Remind me<span class="vh"> about '+esc(i.name)+" in Google Calendar</span></a>";
+  else if(n.kind==="soon")act='<a class="btn pri" target="_blank" rel="noopener" href="'+esc(gcal(i,"soon"))+'">Remind me<span class="vh"> about '+esc(i.name)+" in Google Calendar</span></a>"+b(i.id,"skip","Not for me");
+  else if(n.kind==="allot"&&n.rank===1)act=b(i.id,"got","Got shares","pri")+b(i.id,"skip","Not allotted");
+  else act=b(i.id,"","Undo");
+  return'<li class="k-'+n.kind+'"><div><span class="what">'+esc(n.title)+"</span><h3>"+link(i)+" "+ty(i)+"</h3><p>"+esc(n.text)+'</p></div><div class="acts" role="group" aria-label="'+esc(i.name)+'">'+act+"</div></li>"}).join("")||
+  '<li class="empty" style="display:block">Nothing needs you right now. New IPOs show up here from 10 days before they open.</li>';
+ var sk=D.ipos.filter(function(i){return m[i.id]==="skip"&&A.phase(i,t)!=="listed"});
+ $("skipLine").innerHTML=sk.length?"Hidden: "+sk.map(function(i){return esc(i.name)+' <button class="btn pl" style="padding:1px 9px" data-id="'+esc(i.id)+'" data-m="">Bring back<span class="vh"> '+esc(i.name)+"</span></button>"}).join(" "):""}
+document.addEventListener("click",function(e){var x=e.target.closest("[data-m]");if(x){var id=x.getAttribute("data-id"),v=x.getAttribute("data-m"),i=D.ipos.filter(function(q){return q.id===id})[0];A.setMark(id,v);draw();
+  $("nMsg").textContent=i.name+": "+({applied:"marked as applied.",skip:"hidden.",got:"marked as allotted.","":"back in your notices."})[v];var nx=document.querySelector('[data-id="'+id+'"]')||$("icsAll");nx.focus();return}
+ var s=e.target.closest(".seg button");if(s){var g=s.parentNode;seg[g.getAttribute("data-seg")]=s.getAttribute("data-v");g.querySelectorAll("button").forEach(function(q){q.setAttribute("aria-pressed",q===s)});draw()}});
+
+// ---------------------------------------------------------------- dates grid
+function cal(){var t=A.now(),d=new Date(t.d+"T00:00:00Z"),ds=[];while(ds.length<10){var w=d.getUTCDay();if(w&&w!==6)ds.push(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()+1)}
+ var end=ds[9],l=D.ipos.filter(function(i){return i.list>=ds[0]&&i.open<=end}).sort(function(a,c){return a.open<c.open?1:a.open>c.open?-1:a.type===c.type?a.name.localeCompare(c.name):a.type<c.type?-1:1});
+ // stop after the last day that has something on it
+ var mx=l.reduce(function(m,i){return i.list>m?i.list:m},ds[4]);ds=ds.filter(function(x){return x<=mx||x<=ds[4]});
+ $("cal").innerHTML='<thead><tr><th scope="col" class="l">IPO</th>'+ds.map(function(x){var n=x===t.d;return'<th scope="col" class="'+(n?"tod":"")+'">'+(n?"Today":A.day(x).split(/,? /)[0])+"<br>"+A.day(x).replace(/^\w+,? /,"")+"</th>"}).join("")+"</tr></thead><tbody>"+
+ l.map(function(i){return'<tr><th scope="row">'+esc(i.name)+" "+ty(i)+"</th>"+ds.map(function(x){var c="",s="";if(x>=i.open&&x<=i.close){c="o";s=x===i.close?"Last day":"Open"}else if(x===i.allot){c="a";s="Allotment"}else if(x===i.list){c="l";s="Lists"}
+  return'<td class="'+c+'">'+(s?"<i>"+s+"</i>":"")+"</td>"}).join("")+"</tr>"}).join("")+(l.length?"":'<tr><td class="l mut" colspan="'+(ds.length+1)+'">No IPO dates in the next two weeks yet.</td></tr>')+"</tbody>"}
+
+// ---------------------------------------------------------------- compare + money
+function compare(){var t=A.now(),m=A.marks(),all=D.ipos.filter(function(i){var p=A.phase(i,t);return p==="open"||p==="soon"}),l=all.filter(function(i){return!seg.c||i.type===seg.c}).sort(function(a,c){return a.close<c.close?-1:a.close>c.close?1:a.type<c.type?-1:a.type>c.type?1:a.name.localeCompare(c.name)});$("cCnt").textContent=l.length;
+ table($("tC"),[{h:"IPO",l:1,w:1,v:function(i){return i.name},r:function(i){return"<b>"+link(i)+"</b> "+ty(i)+(i.sector?'<div class="note">'+esc(i.sector)+(i.ex?" · "+esc(i.ex):"")+"</div>":"")}},
+  {h:"Your mark",l:1,v:function(i){return m[i.id]||""},r:function(i){return({applied:"Applied",skip:"Not for me",got:"Allotted"})[m[i.id]]||'<span class="mut">Undecided</span>'}},
+  {h:"Apply by",v:function(i){return i.close},r:function(i){return A.day(i.close)}},{h:"Price",v:function(i){return i.hi},r:band},
+  {h:"Lot",v:function(i){return i.lot},r:function(i){return i.lot?f(i.lot):"–"}},{h:"Minimum money",v:A.minMoney,r:function(i){var c=A.minMoney(i);return c?"<b>"+A.rs(c)+"</b>":"–"}},
+  {h:"Issue size",v:function(i){return i.size},r:function(i){return i.size?"₹"+f(i.size,0)+" Cr":"–"}},{h:"Lists",v:function(i){return i.list},r:function(i){return A.day(i.list)}}],l,"No open or upcoming IPO here right now.");
+ function sum(a){return a.reduce(function(s,i){return s+(A.minMoney(i)||0)},0)}
+ var mb=all.filter(function(i){return i.type==="M"&&A.phase(i,t)==="open"}),ap=D.ipos.filter(function(i){var p=A.phase(i,t);return m[i.id]==="applied"&&i.lot&&(p==="open"||(p==="wait"&&(!i.allot||t.d<=i.allot)))});
+ $("money").innerHTML=[[A.rs(sum(mb)),"to apply once in every open mainboard IPO ("+mb.length+")"],[A.rs(sum(ap)),"blocked by IPOs you marked as applied, at the minimum bid ("+ap.length+")"]].map(function(x){return'<div class="tile"><b>'+x[0]+"</b><span>"+x[1]+"</span></div>"}).join("")}
+
+// ---------------------------------------------------------------- listed + mood
+function gain(i){var c=P[i.sym];return c==null?null:(c/i.hi-1)*100}
+function gtxt(g){return'<span class="'+(g>=0?"up":"dn")+'">'+(g>=0?"+":"−")+f(Math.abs(g),1)+"%</span>"}
+function listed(){var t=A.now(),all=D.ipos.filter(function(i){return i.type!=="I"&&A.phase(i,t)==="listed"}).sort(function(a,c){return a.list<c.list?1:a.list>c.list?-1:0}),l=all.filter(function(i){return!seg.l||i.type===seg.l});
+ $("lCnt").textContent=l.length;var first=all.length?all[all.length-1].list:t.d;
+ $("lSub").textContent="Listed since "+A.day(first)+", newest first. Gain is the last close against the top of the IPO price band"+(SW?" (close of "+SW.meta.as_of+")":"")+". SME and very new listings may have no price in the feed yet.";
+ table($("tL"),[{h:"Company",l:1,w:1,v:function(i){return i.name},r:function(i){return"<b>"+esc(i.name)+"</b>"+(seg.l?"":" "+ty(i))+(i.sym?'<div class="note">'+(i.type==="M"?'<a target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=NSE:'+encodeURIComponent(i.sym)+'">'+esc(i.sym)+"</a>":esc(i.sym))+"</div>":"")}},
+  {h:"Listed",v:function(i){return i.list},r:function(i){return A.day(i.list)}},{h:"IPO price",v:function(i){return i.hi},r:function(i){return"₹"+f(i.hi)}},
+  {h:"Last close",v:function(i){return P[i.sym]},r:function(i){return P[i.sym]==null?"–":"₹"+f(P[i.sym],2)}},
+  {h:"Since IPO",v:gain,r:function(i){var g=gain(i);if(g==null)return"–";var w=Math.max(2,Math.min(50,Math.abs(g)));return gtxt(g)+'<span class="gb" aria-hidden="true"><i style="background:var('+(g>=0?"--s1":"--s2")+");width:"+w+"%;"+(g>=0?"left:50%":"right:50%")+'"></i></span>'}}],l,"Nothing listed here yet.");
+ var up=l.filter(function(i){return i.sym&&gain(i)>0});$("lTv").value=up.map(function(i){return"NSE:"+i.sym}).join(",");$("lTvN").textContent=up.length;
+ // mood: the latest 20 mainboard listings that have a price
+ var q=all.filter(function(i){return i.type==="M"&&gain(i)!=null}).slice(0,20);if(q.length<5){$("moodH").textContent="Not enough listed IPOs with prices to judge yet.";$("moodT").textContent="";$("moodTiles").innerHTML="";return}
+ var g=q.map(gain).sort(function(a,c){return a-c}),n=g.length,med=n%2?g[(n-1)/2]:(g[n/2-1]+g[n/2])/2,w=g.filter(function(x){return x>0}).length,s=w/n;
+ $("moodH").textContent=w+" of the last "+n+" mainboard IPOs are above their IPO price";
+ $("moodT").textContent=(s>=.7?"Buyers have been rewarding new listings. That helps, but the weak ones still lose money, so keep choosing.":s>=.5?"Results are mixed, so be choosy: which IPO you pick matters more than applying to all of them.":"Most recent IPOs are losing money. Skip unless you really like the company.")+
+  (SW&&SW.should?" Your market check says “"+SW.should.frame+"” ("+SW.should.passed+" of "+SW.should.total+" checks pass).":"");
+ $("moodTiles").innerHTML=[[gtxt(med),"middle result of the "+n],[gtxt(g[n-1]),"best"],[gtxt(g[0]),"worst"]].map(function(x){return'<div class="tile"><b>'+x[0]+"</b><span>"+x[1]+"</span></div>"}).join("")}
+$("lCopy").onclick=function(){var x=$("lTv"),o=this;x.select();(navigator.clipboard?navigator.clipboard.writeText(x.value):Promise.reject()).catch(function(){document.execCommand("copy")});o.textContent="Copied";setTimeout(function(){o.textContent="Copy"},1200)};
+
+function draw(){notices();cal();compare();listed()}
+function start(){var t=A.now(),old=A.days(D.checked,t.d);
+ $("meta").innerHTML="IPO list checked <b>"+A.day(D.checked)+"</b>"+(SW?" · prices as of "+esc(SW.meta.as_of):"");
+ if(SW&&SW.should)$("mstat").innerHTML='<a class="badge '+(SW.should.tone==="good"?"ok":SW.should.tone==="bad"?"bad":"no")+'" href="swing.html#should" style="text-decoration:none">Market: '+esc(SW.should.frame)+"</a>";
+ if(old>3)$("stale").innerHTML='<div class="sample"><b>This IPO list is '+old+" days old.</b> IPOs announced since "+A.day(D.checked)+" are missing. Check your broker app too.</div>";
+ $("wCnt").textContent=D.later.length;$("wList").innerHTML=D.later.map(function(x){return'<li><a target="_blank" rel="noopener" href="'+esc(x.url)+'">'+esc(x.name)+"</a></li>"}).join("");
+ draw();
+ // keep an open tab right as days and deadlines pass
+ var key=t.d+D.ipos.map(function(i){return A.phase(i,t)}).join();setInterval(function(){var n=A.now(),k=n.d+D.ipos.map(function(i){return A.phase(i,n)}).join();if(k!==key){key=k;draw()}},60000)}
+var sw=(window.ASD_load?ASD_load("swing.json"):fetch("swing.json").then(function(r){return r.json()})).catch(function(){return null});
+Promise.all([A.load(),sw]).then(function(r){D=r[0];SW=r[1];if(SW)(SW.ipos||[]).forEach(function(x){P[x.s]=x.c});start()}).catch(function(e){$("meta").textContent="Could not load the IPO list: "+e.message});
+})();
+</script>
+</body>
+</html>

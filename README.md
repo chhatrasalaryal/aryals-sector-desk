@@ -35,6 +35,19 @@ Setup rules live in `scripts/setups.py`; targets follow the T1–T4 ladder (Dail
 | Sector plan | Ready = top-5 group with a leader that is tight or pulling back · Watch = top-5 group with no buyable leader, or a group climbing 2+ places · Avoid = dropped out of the top 5 or lost 2+ leaders in a week |
 | Recent IPOs | Listed in the last ~120 sessions. Strong = above listing-day close and within 15% of its high · Basing = within 10% of listing and 25% of high · Weak = the rest |
 
+## IPO page (`ipo.html`)
+| Section | How it works |
+|---|---|
+| Notices | Open IPOs, last-day warnings, UPI approval, allotment and listing reminders. "I've applied" / "Not for me" marks are saved in your browser. A one-line notice and a count also show on the other pages |
+| Dates | Open, last day, allotment and listing on one grid |
+| Compare | Minimum money = top of the price band x lot size (1 lot mainboard, 2 lots SME) |
+| Is it a good time? | How many of the last 20 mainboard IPOs with a price are above their IPO price |
+| Already listed | Last close (from `swing.json`) against the IPO price |
+
+IPO dates live in `docs/ipos.json`, one line per IPO (`type`: M mainboard, S SME, I InvIT; `lo`/`hi` price band; `size` in Rs crore).
+Statuses follow from the dates, so they change by themselves. **New IPOs are not fetched automatically yet**: add a line and
+update `checked`. The page warns when the list is more than 3 days old. Shared logic: `docs/ipo-core.js`.
+
 ## How it updates
 `.github/workflows/daily.yml` runs at 17:11 IST every weekday: it downloads the NSE stock list,
 NSE industry lists and Yahoo end-of-day prices, runs `scripts/build.py`, and commits `docs/data.json`.
