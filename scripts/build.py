@@ -380,8 +380,11 @@ def main():
         path = os.path.join(ROOT, "data", "history.json")
         hist = []
         if os.path.exists(path):
-            with open(path) as fh:
-                hist = json.load(fh)
+            try:
+                with open(path) as fh:
+                    hist = json.load(fh)
+            except ValueError:
+                print("::warning::history.json was damaged; starting it again")
         prev = [x for x in hist if x["d"] < data["meta"]["as_of_iso"]] if not sample else []
         flows, fpath = None, os.path.join(ROOT, "docs", "flows.json")
         if os.path.exists(fpath) and not sample:
@@ -389,8 +392,9 @@ def main():
                 flows = json.load(fh)
         data["brief"] = plain(brief.build(data, sw, score, prev[-1] if prev else None, flows))
         if not sample:
+            text = json.dumps(plain(brief.record(hist, data, sw)), indent=0)    # finish first, then write
             with open(path, "w") as fh:
-                json.dump(brief.record(hist, data, sw), fh, indent=0)
+                fh.write(text)
     except Exception as e:
         print("::warning::brief skipped:", repr(e))
     with open(os.path.join(ROOT, "docs", "swing.json"), "w") as fh:

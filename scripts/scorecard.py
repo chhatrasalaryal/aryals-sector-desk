@@ -4,7 +4,8 @@ trade each signal with one fixed plan, and count what happened. Results are in R
 Trade plan used for every setup:
   * buy when price crosses the setup's buy level: next session only for Strong Start, 5 sessions for the
     other daily setups, 10 for weekly. Skip it if it opens more than 3% above the level, or breaks the stop first
-  * stop at the setup's stop; if stop and buy level trade on the same day, count it as stopped (worst case)
+  * stop at the setup's stop; if stop and buy level trade on the same day, count it as stopped (worst case); the
+    best case, where only certain stops count, is worked out too
   * sell 1/3 at 3R (stop then moves to cost), 1/3 at 5R, the rest on a close below the 10 EMA
   * out after 40 sessions whatever happens; 0.3% of the position taken off for costs
 Known limits: only stocks still listed today are tested, sector and grade are not, and Strong Start's
@@ -25,11 +26,13 @@ MAX_HOLD = 40
 WAIT = {"Strong Start": 1, "Cup & Handle": 10, "3 Weeks Tight": 10}
 
 
-def simulate(o, h, l, c, e10, i, entry, stop, wait):
+def simulate(o, h, l, c, e10, i, entry, stop, wait, strict=True):
     """One trade from a signal on bar i. Returns None (never filled) or
     (R, exit bar, stopped, still open, fill bar, risk as a share of the price)."""
     n = len(c)
     j = None
+    # Daily prices do not show whether the buy-day low came before or after the buy. strict=True assumes after (stopped).
+    # strict=False assumes before, unless it is certain: bought at the open, or closed below the stop.
     for t in range(i + 1, min(i + wait, n - 1) + 1):
         if h[t] >= entry:
             if o[t] > entry * 1.03:
@@ -49,7 +52,7 @@ def simulate(o, h, l, c, e10, i, entry, stop, wait):
     b3 = b5 = False
     cost = COST * fill / risk
     for t in range(j, n):
-        if l[t] <= cur:
+        if l[t] <= cur and (t > j or strict or o[j] >= entry or c[j] <= cur):
             px = min(o[t], cur) if t > j else cur
             return got + left * (px - fill) / risk - cost, t, not b3, False, j, risk / fill
         if not b3 and h[t] >= t3:
@@ -107,7 +110,8 @@ def one_stock(job):
             if res:
                 R, end, stopped, still, j, rk = res
                 busy[x["setup"]] = end
-                out.append((x["setup"], first + i, R, end - j, stopped, still, first + j, first + end, rk))
+                kind = simulate(o, h, l, c, e10, i, x["entry"], x["stop"], WAIT.get(x["setup"], 5), strict=False)[0]
+                out.append((x["setup"], first + i, R, end - j, stopped, still, first + j, first + end, rk, kind))
     return out
 
 
@@ -124,16 +128,17 @@ def stats(t, weeks):
     gain, loss = R[R > 0].sum(), -R[R < 0].sum()
     return {"n": n, "win": round((R > 0).mean() * 100), "avg": round(R.mean(), 2), "avg_m": round(margin(R), 2),
             "edge": round(E.mean(), 2), "edge_m": round(margin(E), 2), "pf": round(gain / loss, 2) if loss > 0 else None,
+            "best": round(t.R2.mean(), 2), "best_m": round(margin(t.R2.to_numpy()), 2),
             "stopped": round(t.stopped.mean() * 100), "hold": int(t.hold.median())}
 
 
 def verdict(x):
-    """Works = made money AND clearly beat simply holding the average stock on the same days."""
+    """Losing = clearly lost even in the best case. Works = made money AND clearly beat simply holding the average stock on the same days."""
     if x["n"] < 30:
         return "Too few"
     if x["avg"] > 0 and x["edge"] - x["edge_m"] > 0:
         return "Works"
-    if x["avg"] + x["avg_m"] < 0:
+    if x["best"] + x["best_m"] < 0:      # loses even when every doubtful buy day goes its way
         return "Losing"
     return "Unproven"
 
@@ -173,7 +178,7 @@ def build(prices):
         rows = [t for r in pool.imap_unordered(one_stock, jobs, chunksize=8) for t in r]
     if not rows:
         return None
-    t = pd.DataFrame(rows, columns=["setup", "i", "R", "hold", "stopped", "open", "j", "end", "rk"])
+    t = pd.DataFrame(rows, columns=["setup", "i", "R", "hold", "stopped", "open", "j", "end", "rk", "R2"])
     # what the average stock did over the same days, in the same R units: the edge is what is left
     mk = (1 + M.pct_change(fill_method=None).clip(-0.2, 0.2).mean(axis=1).fillna(0)).cumprod().to_numpy()
     t["edge"] = t.R - (mk[t.end] / mk[t.j - 1] - 1) / t.rk
