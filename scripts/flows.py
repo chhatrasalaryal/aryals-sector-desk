@@ -45,6 +45,8 @@ def bhav(d):
         return None
     r = rows(t)
     k = {c.strip(): i for i, c in enumerate(r[0])}
+    if ipos.iso(r[1][k["DATE1"]]) != d.isoformat():     # on holidays NSE serves the previous session's file again
+        return None
     out = {}
     for q in r[1:]:
         if len(q) < len(k) or q[k["SERIES"]].strip() not in ("EQ", "BE"):
