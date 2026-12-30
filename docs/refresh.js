@@ -145,7 +145,7 @@
             var ic = s.status === "completed" ? (s.conclusion === "skipped" ? "–" : "✓") : s.status === "in_progress" ? "●" : "○";
             return '<div class="' + cls + '"><span>' + ic + "</span><span>" + label(s.name) + "</span></div>";
           }).join("") : "<div class=\"w\">Queued…</div>") + "</div>" +
-          '<div class="note">' + Math.floor(secs / 60) + "m " + (secs % 60) + "s · usually " + (WF === "daily.yml" ? "3–4 minutes" : "about 1 minute") + ". You can keep reading; this box updates itself.</div>");
+          '<div class="note">' + Math.floor(secs / 60) + "m " + (secs % 60) + "s · usually " + (WF === "daily.yml" ? "5–8 minutes" : "about 1 minute") + ". You can keep reading; this box updates itself.</div>");
         setTimeout(tick, 8000);
       }).catch(fail);
     };
@@ -155,7 +155,7 @@
   function label(n) {
     return ({ "Up to date already?": "Checking what's needed", "Run actions/checkout@v4": "Getting the code",
               "Run actions/setup-python@v5": "Preparing Python", "Run pip install -r requirements.txt": "Installing tools",
-              "Build data": "Downloading prices and building", "Run pip install -q requests": "Installing tools", "Download and build": "Downloading from NSE and building", "Commit": "Saving the new data" })[n] || n;
+              "Build data": "Downloading prices and building", "Publish charts": "Saving the charts", "Run pip install -q requests": "Installing tools", "Download and build": "Downloading from NSE and building", "Commit": "Saving the new data" })[n] || n;
   }
 
   function finish(run, job) {

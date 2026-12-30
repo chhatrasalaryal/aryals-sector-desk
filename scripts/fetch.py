@@ -39,6 +39,7 @@ INDEX_TICKERS = {
     "Midcap 150": ["NIFTYMIDCAP150.NS", "^NSEMDCP150", "NIFTY_MIDCAP_100.NS"],
     "Smallcap 250": ["NIFTYSMLCAP250.NS", "^CNXSC", "NIFTY_SMLCAP_100.NS"],
     "Nifty Bank": ["^NSEBANK"],
+    "India VIX": ["^INDIAVIX"],
 }
 LISTED = {}
 MAX_NEW_INDUSTRY_LOOKUPS = int(os.environ.get("MAX_INDUSTRY_LOOKUPS", "1600"))
@@ -260,5 +261,7 @@ def load_all():
     sectors = {}
     for s in symbols:
         sectors[s] = (overrides.get(s) or yind.get(s) or nse_ind.get(s) or "Other").strip()
-    return {"names": universe, "sectors": sectors, "prices": prices,
-            "indices": download_indices(), "segments": segs, "listed": LISTED}
+    indices = download_indices()
+    vix = indices.pop("India VIX", None)     # a fear gauge, not an index to rank
+    return {"names": universe, "sectors": sectors, "prices": prices, "indices": indices, "vix": vix,
+            "segments": segs, "listed": LISTED}

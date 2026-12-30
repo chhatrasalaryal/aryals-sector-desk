@@ -13,6 +13,10 @@ on:
         description: "Rebuild even if the data is already up to date"
         type: boolean
         default: true
+      fund:
+        description: "How many stocks to refresh company numbers (P/E, ROE) for"
+        type: string
+        default: "150"
 
 permissions:
   contents: write
@@ -41,13 +45,32 @@ jobs:
         run: pip install -r requirements.txt
       - name: Build data
         if: steps.check.outputs.run == 'true'
+        env:
+          CHART_DIR: ${{ runner.temp }}/stock-data
+          FUND_PER_RUN: ${{ inputs.fund || '150' }}
+          FUND_SECONDS: ${{ inputs.fund && inputs.fund != '150' && '2000' || '240' }}
         run: python scripts/build.py
+      - name: Publish charts
+        # A year of daily candles per stock. Kept as one replaced commit on its own branch,
+        # so the main repo does not grow by several MB every day.
+        if: steps.check.outputs.run == 'true'
+        continue-on-error: true
+        env:
+          TOKEN: ${{ github.token }}
+          CHART_DIR: ${{ runner.temp }}/stock-data
+        run: |
+          test -f "$CHART_DIR/_idx.json" || { echo "No charts were built; keeping the last ones."; exit 0; }
+          cd "$CHART_DIR"
+          git init -q -b stock-data
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Chart data $(TZ=Asia/Kolkata date '+%d %b %Y, %H:%M IST')"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" stock-data
       - name: Commit
         if: steps.check.outputs.run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data.json docs/swing.json data/
+          git add docs/ data/
           git diff --cached --quiet || git commit -m "Data update $(TZ=Asia/Kolkata date '+%d %b %Y, %H:%M IST')"
           git pull --rebase -q || true
           git push

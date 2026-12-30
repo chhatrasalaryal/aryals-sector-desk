@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IST = timezone(timedelta(hours=5, minutes=30))
 MIN_TURNOVER = 1e7      # Rs 1 Cr median daily traded value to count as tradable
 MIN_SECTOR = 6          # stocks needed to rank a sector
+RANK_DAYS = 60          # sessions of sector rank history
 
 
 def pct_rank(s):
@@ -43,6 +44,18 @@ def ret(series, n):
     if len(s) <= n:
         return np.nan
     return (s.iloc[-1] / s.iloc[-1 - n] - 1) * 100
+
+
+def vix_read(s, last):
+    """India VIX: today, change, and how it compares with its own last year."""
+    if s is None:
+        return None
+    s = s[s.index <= last].dropna()
+    if len(s) < 60:
+        return None
+    y = s.iloc[-252:]
+    return {"d": s.index[-1].strftime("%Y-%m-%d"), "last": r(s.iloc[-1]), "chg": r((s.iloc[-1] / s.iloc[-2] - 1) * 100, 1),
+            "r1w": r((s.iloc[-1] / s.iloc[-6] - 1) * 100, 1), "pct": r((y < s.iloc[-1]).mean() * 100, 0)}
 
 
 def analyze(raw):
@@ -144,9 +157,15 @@ def analyze(raw):
     sec_idx = {k: ew_index(rets, v) for k, v in groups.items()}
     m50 = Cl.rolling(50, min_periods=50).mean()
 
+    def rs_at(off):
+        """RS rating as it stood `off` sessions ago."""
+        q_ = [(Cl.shift(off + 63 * i).iloc[-1] / Cl.shift(off + 63 * (i + 1)).iloc[-1] - 1).fillna(0) for i in range(4)]
+        return pct_rank(0.4 * q_[0] + 0.2 * (q_[1] + q_[2] + q_[3])) * 98 + 1
+
     def sector_table(off):
         """Sector stats as of `off` sessions ago (0 = today)."""
         rows = {}
+        rs_ = st["rs"] if off == 0 else rs_at(off).round()
         for k, mem in groups.items():
             si = sec_idx[k].iloc[:len(sec_idx[k]) - off]
             cl = Cl[mem].iloc[:len(Cl) - off]
@@ -155,7 +174,7 @@ def analyze(raw):
             p50 = (cl.iloc[-1][ok] > m.iloc[-1][ok]).mean() * 100 if ok.any() else np.nan
             near = (st.loc[mem, "pfh"] > -25).mean() * 100 if off == 0 else np.nan
             rows[k] = {"r1d": ret(si, 1), "r1w": ret(si, 5), "r1m": ret(si, 21), "r3m": ret(si, 63),
-                       "p50": p50, "near": near, "rs": st.loc[mem, "rs"].median()}
+                       "p50": p50, "near": near, "rs": rs_[mem].median()}
         df = pd.DataFrame(rows).T.astype(float)
         score = (0.30 * pct_rank(df["r3m"]) + 0.25 * pct_rank(df["r1m"]) + 0.10 * pct_rank(df["r1w"])
                  + 0.20 * pct_rank(df["p50"]) + 0.15 * pct_rank(df["rs"]))
@@ -178,6 +197,12 @@ def analyze(raw):
                             "r1d": r(x.r1d), "r1w": r(x.r1w), "r1m": r(x.r1m), "r3m": r(x.r3m),
                             "p50": r(x.p50, 0), "near": r(x.near, 0), "rs": r(x.rs, 0),
                             "leaders": leaders(groups[k])})
+
+    # rank of every sector on each of the last 60 sessions, oldest first
+    offs = [o_ for o_ in range(RANK_DAYS - 1, -1, -1) if len(Cl) - o_ > 70]
+    past = {o_: (sec_now if o_ == 0 else sec_prev if o_ == 5 else sector_table(o_))["rank"] for o_ in offs}
+    rank_hist = {"d": [idx[-1 - o_].strftime("%Y-%m-%d") for o_ in offs],
+                 "r": {k: [int(past[o_][k]) for o_ in offs] for k in sec_now.index}}
 
     # ---------------------------------------------------------------------- RRG
     rrg = []
@@ -271,7 +296,7 @@ def analyze(raw):
                      "as_of_iso": last.strftime("%Y-%m-%d"), "final": True},
             "market": market, "indices": indices, "breadth": breadth_hist, "btable": breadth_table, "bread": bread,
             "hl": {"today": hl_today, "hist": hl_hist}, "updown": updown,
-            "sectors": sectors_out, "top7": top7, "rrg": rrg,
+            "sectors": sectors_out, "top7": top7, "rrg": rrg, "rank_hist": rank_hist, "vix": vix_read(raw.get("vix"), last),
             "daily": daily_out, "weekly": weekly_out, "stocks": stocks}
 
 
@@ -315,7 +340,8 @@ def sample_data(n_stocks=320, days=520, seed=7):
     ew = prices["Close"].pct_change().mean(axis=1).fillna(0)
     indices = {"Nifty 50": 24000 * (1 + ew * 0.7).cumprod(), "Midcap 150": 21000 * (1 + ew).cumprod(),
                "Smallcap 250": 17000 * (1 + ew * 1.2).cumprod()}
-    return {"names": names, "sectors": sectors, "prices": prices, "indices": indices, "sample": True}
+    return {"names": names, "sectors": sectors, "prices": prices, "indices": indices, "sample": True,
+            "vix": pd.Series(14 + np.cumsum(rng.normal(0, 0.25, days)), index=idx).clip(9, 40)}
 
 
 CLOSE_DONE = (15, 45)   # IST: after this, today's candle counts as final
@@ -330,6 +356,8 @@ def drop_unfinished(raw):
     for k, df in raw["prices"].items():
         raw["prices"][k] = df[df.index.normalize() < today]
     raw["indices"] = {k: v[v.index.normalize() < today] for k, v in raw["indices"].items()}
+    if raw.get("vix") is not None:
+        raw["vix"] = raw["vix"][raw["vix"].index.normalize() < today]
 
 
 def plain(x):
@@ -401,6 +429,26 @@ def main():
         json.dump(sw, fh, separators=(",", ":"), allow_nan=False, default=lambda o: o.item() if hasattr(o, "item") else str(o))
     print(f"swing.json: {sw['n_leaders']} leaders, top groups {[t['sector'] for t in sw['top']]}, "
           f"{len(sw['ipos'])} IPOs, verdict {sw['should']['frame']}")
+    # stock check, movers and footprints: also extras
+    try:
+        import checkup
+        t0 = datetime.now()
+        stocks, frames = checkup.build(raw, data)
+        text = json.dumps(plain(stocks), separators=(",", ":"))
+        with open(os.path.join(ROOT, "docs", "stocks.json"), "w") as fh:
+            fh.write(text)
+        members = {}
+        for x in data["stocks"]:
+            members.setdefault(x[2], []).append(x[0])
+        ranked = {x["name"] for x in data["sectors"]}
+        checkup.write_charts(os.environ.get("CHART_DIR") or os.path.join(ROOT, "build", "stock-data"), frames,
+                             {k: v for k, v in members.items() if k in ranked})
+        print(f"stock check: {len(stocks['rows'])} stocks in {(datetime.now() - t0).seconds}s")
+        if not sample:
+            import fundamentals
+            fundamentals.update(sorted(stocks["rows"]), [x["s"] for x in data["daily"] + data["weekly"]])
+    except Exception as e:
+        print("::warning::stock check skipped:", repr(e))
     out = os.path.join(ROOT, "docs", "data.json")
     with open(out, "w") as fh:
         json.dump(data, fh, separators=(",", ":"), allow_nan=False)
