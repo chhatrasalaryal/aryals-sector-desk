@@ -49,5 +49,22 @@
 "Specialty Industrial Machinery",
 "Aerospace & Defense"
 ]
+},
+{
+"d": "2026-12-30",
+"frame": "Sit out",
+"passed": 0,
+"mm": -0.38,
+"p20": 19.7,
+"p50": 29.8,
+"top7": [
+"Drug Manufacturers - Specialty & Generic",
+"Drug Manufacturers - General",
+"Auto Parts",
+"Diagnostics & Medical Devices",
+"Textile Manufacturing",
+"Aerospace & Defense",
+"Asset Management"
+]
 }
 ]
