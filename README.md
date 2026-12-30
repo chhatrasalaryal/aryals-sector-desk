@@ -37,6 +37,19 @@ Setup rules live in `scripts/setups.py`; targets follow the T1–T4 ladder (Dail
 | Sector plan | Ready = top-5 group with a leader that is tight or pulling back · Watch = top-5 group with no buyable leader, or a group climbing 2+ places · Avoid = dropped out of the top 5 or lost 2+ leaders in a week |
 | Recent IPOs | True IPOs only (from `docs/ipos.json`, or listed on NSE after it was last checked) from the last ~130 sessions. Strong = above listing-day close and within 15% of its high · Basing = within 10% of listing and 25% of high · Weak = the rest |
 
+## Stock check (`stock.html`) and Sector check (`sector.html`)
+Brought over from the Money-Movement (Streamlit) app. Open any stock with the small "check" link beside its symbol, and any sector by clicking its name.
+
+| Section | How it works |
+|---|---|
+| For and against | Written in the page from RS, averages, heavy-volume days, sector rank, surveillance flags and results dates |
+| Chart | A year of daily candles from the `stock-data` branch, which each update replaces with one new commit so the repo stays small |
+| Who's in control | 0-100 guess from price and volume, formula in `scripts/checkup.py`. 65+ being bought, 35 or less being sold |
+| The company | P/E, ROE, growth, debt from Yahoo, kept in `docs/fund.json`. Each update refreshes the 150 oldest; run the workflow with a bigger number to refresh all |
+| Sector rank history | The sector score worked out again for each of the last 60 sessions |
+
+The main page also has Rank history, Today's movers, India VIX and warnings on setups; Money & risk has "Who's in control".
+
 ## IPO page (`ipo.html`)
 | Section | How it works |
 |---|---|

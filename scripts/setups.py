@@ -261,69 +261,7 @@ def three_weeks_tight(wh, wl, wc, ind):
             "note": "3 weekly closes within 1.5%", "plus": int(ind["rs"] >= 85)}
 
 
-# ------------------------------------------- pullback and breakout setups
-def rsi14(c):
-    """RSI(14) of the last bar (Wilder), from the last 120 bars."""
-    d = np.diff(c[-120:])
-    up, dn = np.maximum(d, 0), np.maximum(-d, 0)
-    a, b = np.mean(up[:14]), np.mean(dn[:14])
-    for x, y in zip(up[14:], dn[14:]):
-        a, b = (a * 13 + x) / 14, (b * 13 + y) / 14
-    return 100.0 if b == 0 else 100 - 100 / (1 + a / b)
-
-
-def _pullback(o, h, l, c, v, ind, days):
-    """Dip to a rising 20- or 50-day average in an uptrend, on quiet volume, closing back above it."""
-    n = len(c)
-    if n < 220 or ind["rs"] < 70 or c[-1] * np.mean(v[-20:]) < 1e8:
-        return None
-    ma = np.mean(c[-days:])
-    low3 = np.min(l[-3:])
-    if not c[-1] > ma or low3 > ma * 1.02:
-        return None
-    m50, m200 = np.mean(c[-50:]), np.mean(c[-200:])
-    if not c[-1] > m50 > m200 or ma <= np.mean(c[-days - 5:-5]) or c[-1] < 0.75 * ind["hi52"]:
-        return None
-    if v[-1] >= np.mean(v[-21:-1]) or not 40 <= rsi14(c) <= 65:
-        return None
-    entry = float(h[-1])
-    stop = float(min(low3, ma) - 0.25 * ind["atr"] / 100 * c[-1])
-    if entry <= stop or (entry - stop) / entry > 0.08:
-        return None
-    return {"setup": f"Pullback to {days}-day", "entry": entry, "stop": stop, "start": entry, "ladder": "std",
-            "note": f"dipped to a rising {days}-day average on quiet volume, {(1 - c[-1] / ind['hi52']) * 100:.0f}% off high",
-            "plus": int(ind["rs"] >= 85) + int(np.mean(v[-3:]) < 0.7 * np.mean(v[-50:]))}
-
-
-def pullback20(o, h, l, c, v, ind):
-    return _pullback(o, h, l, c, v, ind, 20)
-
-
-def pullback50(o, h, l, c, v, ind):
-    return _pullback(o, h, l, c, v, ind, 50)
-
-
-def breakout50(o, h, l, c, v, ind):
-    """Close above the highest price of the last 50 sessions on 1.5x volume, near the 52-week high."""
-    n = len(c)
-    if n < 220 or c[-1] <= np.max(h[-51:-1]) or c[-1] * np.mean(v[-20:]) < 1e8:
-        return None
-    if v[-1] < 1.5 * np.mean(v[-21:-1]) or c[-1] < 0.9 * ind["hi52"] or ind["rs"] < 70:
-        return None
-    if not c[-1] > np.mean(c[-50:]) > np.mean(c[-200:]) or h[-1] == l[-1]:
-        return None
-    if (c[-1] - l[-1]) / (h[-1] - l[-1]) < 2 / 3:
-        return None
-    entry = float(h[-1])
-    stop = float(c[-1] * (1 - 1.5 * ind["atr"] / 100))
-    if (entry - stop) / entry > 0.10:
-        return None
-    return {"setup": "50-day breakout", "entry": entry, "stop": stop, "start": entry, "ladder": "std",
-            "note": f"closed above its 50-day high on {v[-1] / np.mean(v[-21:-1]):.1f}x volume",
-            "plus": int(ind["rs"] >= 85) + int(v[-1] >= 2.5 * np.mean(v[-21:-1]))}
-
-
-DAILY = [daily_flag, vcp, flag, strong_start, pullback20, pullback50, breakout50]
+DAILY = [daily_flag, vcp, flag, strong_start]
 WEEKLY = [cup_handle]
 
 

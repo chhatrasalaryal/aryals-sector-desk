@@ -51,7 +51,7 @@ function cases(b,x){var g=[],r=[],k=[],S=sec(b.sector),q=rrg(b.sector),fl=flags(
  if(b.pfh>=-5)g.push("Within "+f(-b.pfh,1)+"% of its 52-week high, so few holders are waiting to sell at cost.");else if(b.pfh<=-30)r.push(f(-b.pfh,0)+"% below its 52-week high, so many holders may sell into a rise.");
  if(x.rsh)g.push("At a 60-day high against the Nifty 500.");
  if(x.acc-x.dist>=2)g.push(x.acc+" heavy-volume up days against "+x.dist+" down days in 25 sessions.");else if(x.dist-x.acc>=2)r.push(x.dist+" heavy-volume down days against "+x.acc+" up days in 25 sessions.");
- if(S&&q){if(S.rank<=10||q==="Leading"||q==="Improving")g.push("Sector is No. "+S.rank+" of "+D.sectors.length+" and "+q.toLowerCase()+".");else r.push("Sector is No. "+S.rank+" of "+D.sectors.length+" and "+q.toLowerCase()+".")}
+ if(S&&q){if(S.rank<=D.sectors.length/3)g.push("Sector is No. "+S.rank+" of "+D.sectors.length+" and "+q.toLowerCase()+".");else if(S.rank>D.sectors.length*2/3)r.push("Sector is No. "+S.rank+" of "+D.sectors.length+" and "+q.toLowerCase()+".")}
  if(x.m20&&x.atr&&(b.c-x.m20)/(x.atr/100*b.c)>3)r.push("Stretched: more than 3 average days’ range above its 20-day average.");
  if(x.rsi>75)r.push("RSI is "+x.rsi+", so it is hot in the short term.");
  if(x.atr>6)r.push("Swings about "+f(x.atr,1)+"% a day, so a normal stop may be hit by noise.");
