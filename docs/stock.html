@@ -36,7 +36,7 @@
 <script>
 (function(){
 "use strict";
-var K=Desk,$=K.$,esc=K.esc,f=K.f,pc=K.pc,D,ST,FU,FL,by={},Q=null,N=126,cur=null,IDX=null;
+var K=Desk,$=K.$,esc=K.esc,f=K.f,pc=K.pc,D,ST,FU,FL,by={},Q=null,N=innerWidth<700?63:126,cur=null,IDX=null;
 function sec(n){return(D.sectors||[]).filter(function(x){return x.name===n})[0]}
 function rrg(n){var x=(D.rrg||[]).filter(function(x){return x.name===n})[0];return x?K.quad(x.pts[x.pts.length-1]):null}
 function setups(s){return D.daily.concat(D.weekly).filter(function(x){return x.s===s})}
@@ -97,6 +97,7 @@ function go(){var v=$("q").value;if(!v.trim())return;var s=find(v);$("q").value=
 $("q").addEventListener("keydown",function(e){if(e.key==="Enter")go()});$("q").addEventListener("change",function(){if(by[this.value.toUpperCase()])go()});
 window.addEventListener("popstate",function(){var s=K.param("s");if(s)show(s)});
 document.querySelectorAll("#rng button").forEach(function(b){b.onclick=function(){N=+b.dataset.n;document.querySelectorAll("#rng button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});draw()}});
+document.querySelectorAll("#rng button").forEach(function(x){x.setAttribute("aria-pressed",+x.dataset.n===N)});
 Promise.all(["data.json","stocks.json","fund.json","flows.json"].map(K.load)).then(function(a){D=a[0];ST=K.rows(a[1]);FU=a[2];FL=a[3];if(!D)throw new Error("data.json");
  D.stocks.forEach(function(r){by[r[0]]=K.base(r)});$("meta").innerHTML="Data as of <b>"+esc(D.meta.as_of)+"</b> · "+f(D.stocks.length,0)+" stocks";
  $("syms").innerHTML=D.stocks.map(function(r){return'<option value="'+esc(r[0])+'">'+esc(r[1])+"</option>"}).join("");recent();
