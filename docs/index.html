@@ -380,7 +380,7 @@ function renderWL(){var rows=WL.map(function(s){return STK[s]}).filter(Boolean);
  if(!tWL)tWL=table($("tWL"),cols,rows);else tWL.set(rows);$("wlTv").value=tvList(WL).t}
 
 function vixTile(){var v=D.vix;if(!v)return"";var t=v.pct>=80?"high fear":v.pct>=50?"above normal":v.pct>=20?"calm":"very calm";
- return'<div class="ix" title="India VIX: how much movement option traders expect. Rising usually means rising fear."><b>India VIX</b><span>'+f(v.last,1)+'</span> <span class="'+(v.chg>0?"dn":"up")+'" style="font:inherit">'+(v.chg>0?"+":"")+f(v.chg,1)+'%</span><div class="note">1W '+(v.r1w>0?"+":"")+f(v.r1w,1)+"% · "+t+"<br>higher than "+f(v.pct,0)+"% of the past year</div></div>"}
+ return'<div class="ix" title="India VIX: how much movement option traders expect. Rising usually means rising fear."><b>India VIX</b><span>'+f(v.last,1)+'</span> <span class="'+(v.chg>0?"dn":"up")+'" style="font:inherit">'+(v.chg>0?"+":"")+f(v.chg,1)+'%</span><div class="note">1W '+(v.r1w>0?"+":"")+f(v.r1w,1)+"% · "+t+"<br>above "+f(v.pct,0)+"% of past year</div></div>"}
 function renderRanks(){var H=D.rank_hist;if(!H||H.d.length<22){$("ranks").hidden=true;return}
  var n=H.d.length,a=D.sectors.map(function(s){var r=H.r[s.name];return{name:s.name,rank:s.rank,was:r[n-21],mv:r[n-21]-s.rank,r1m:s.r1m}}),up=a.slice().sort(function(x,y){return y.mv-x.mv}).slice(0,5),dn=a.slice().sort(function(x,y){return x.mv-y.mv}).slice(0,5);
  function draw(k){var L=k==="up"?up:k==="dn"?dn:a.slice(0,5);Desk.lines($("rkChart"),H.d,L.map(function(x){return{n:x.name,v:H.r[x.name]}}),{rank:1,h:300,pad:200})}

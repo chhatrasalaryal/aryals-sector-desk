@@ -145,7 +145,7 @@
             var ic = s.status === "completed" ? (s.conclusion === "skipped" ? "–" : "✓") : s.status === "in_progress" ? "●" : "○";
             return '<div class="' + cls + '"><span>' + ic + "</span><span>" + label(s.name) + "</span></div>";
           }).join("") : "<div class=\"w\">Queued…</div>") + "</div>" +
-          '<div class="note">' + Math.floor(secs / 60) + "m " + (secs % 60) + "s · usually " + (WF === "daily.yml" ? "5–8 minutes" : "about 1 minute") + ". You can keep reading; this box updates itself.</div>");
+          '<div class="note">' + Math.floor(secs / 60) + "m " + (secs % 60) + "s · usually " + (WF === "daily.yml" ? "3–6 minutes" : "about 1 minute") + ". You can keep reading; this box updates itself.</div>");
         setTimeout(tick, 8000);
       }).catch(fail);
     };

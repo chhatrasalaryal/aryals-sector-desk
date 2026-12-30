@@ -54,7 +54,7 @@ X.LC = ["var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)", "var(--l5)", "var(--
 
 /* Lines that share a date axis. series: [{n, v:[…]}]. opt: {rank, h, unit} */
 X.lines = function (svg, dates, series, opt) {
-  opt = opt || {}; svg.innerHTML = ""; var W = wide(svg), small = W < 700, H = small ? 260 : opt.h || 300, l = small ? 30 : 40, r = small ? 118 : opt.pad || 170, t = 12, b = 24, iw = W - l - r, ih = H - t - b, n = dates.length;
+  opt = opt || {}; svg.innerHTML = ""; var W = wide(svg), small = W < 700, H = small ? 260 : opt.h || 300, l = small ? 30 : 40, r = small ? 134 : opt.pad || 170, t = 12, b = 24, iw = W - l - r, ih = H - t - b, n = dates.length;
   svg.setAttribute("viewBox", "0 0 " + W + " " + H); if (!series.length) return;
   var all = []; series.forEach(function (s) { s.v.forEach(function (x) { if (x != null) all.push(x); }); });
   var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
