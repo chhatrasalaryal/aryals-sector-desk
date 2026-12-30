@@ -54,7 +54,7 @@
   <div style="display:flex;gap:8px;align-items:center"><span id="mstat"></span>
   <button class="btn" id="theme" aria-label="Switch light or dark" style="font-size:16px;padding:3px 12px">◐</button></div>
 </header>
-<nav class="topnav"><a href="./">Sectors &amp; setups</a><a href="swing.html" aria-current="page">Momentum</a><a href="money.html">Money &amp; risk</a><a href="ipo.html">IPOs</a></nav>
+<nav class="topnav" aria-label="Pages"><a href="./">Sectors &amp; setups</a><a href="swing.html" aria-current="page">Momentum</a><a href="money.html">Money &amp; risk</a><a href="sector.html">Sector check</a><a href="stock.html">Stock check</a><a href="ipo.html">IPOs</a></nav>
 <div id="ipoStrip"></div>
 <div id="sampleNote"></div>
 <nav class="jump"><a href="#mm">Market momentum</a><a href="#should">Should you trade?</a><a href="#flow">Money flow</a>
@@ -143,7 +143,7 @@ var D,$=function(id){return document.getElementById(id)},tip=$("tip");
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function f(x,d){if(x==null||isNaN(x))return"–";return Number(x).toLocaleString("en-IN",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d})}
 function pc(x,d){if(x==null)return'<span class="mut">–</span>';return'<span class="'+(x>0?"up":x<0?"dn":"mut")+'">'+(x>0?"+":"")+f(x,d==null?1:d)+"%</span>"}
-function tv(s){return'<a href="https://www.tradingview.com/chart/?symbol=NSE:'+encodeURIComponent(s)+'" target="_blank" rel="noopener">'+esc(s)+"</a>"}
+function tv(s){return'<a href="https://www.tradingview.com/chart/?symbol=NSE:'+encodeURIComponent(s)+'" target="_blank" rel="noopener">'+esc(s)+'</a><a class="sk" href="stock.html?s='+encodeURIComponent(s)+'" title="Full check of '+esc(s)+'">check</a>'}
 function showTip(e,h){tip.innerHTML=h;tip.style.display="block";var x=e.clientX+14,y=e.clientY+14;if(x+tip.offsetWidth>innerWidth-8)x=e.clientX-tip.offsetWidth-14;
  if(y+tip.offsetHeight>innerHeight-8)y=e.clientY-tip.offsetHeight-14;tip.style.left=x+"px";tip.style.top=y+"px"}
 function hideTip(){tip.style.display="none"}
@@ -254,7 +254,7 @@ function render(){var m=D.momentum,s=D.should,fl=D.flow;
  // groups
  $("gSub").textContent="Groups holding the most momentum leaders. Leader = "+D.rules.leader+".";var allL=[];
  $("gTop").innerHTML=D.top.map(function(t){t.stocks.forEach(function(x){allL.push(x.s)});
-  return'<div class="gc"><h3><span class="rk">#'+t.rank+"</span>"+esc(t.sector)+' <span class="chip c-'+t.verdict.toLowerCase()+'">'+t.verdict+"</span>"+(t.new?'<span class="chip c-new">new</span>':'<span class="chip">'+t.weeks+(t.weeks>=4?"+":"")+" wk"+(t.weeks>1?"s":"")+" in top 5</span>")+"</h3>"+
+  return'<div class="gc"><h3><span class="rk">#'+t.rank+"</span>"+'<a href="sector.html?n='+encodeURIComponent(t.sector)+'">'+esc(t.sector)+'</a> <span class="chip c-'+t.verdict.toLowerCase()+'">'+t.verdict+"</span>"+(t.new?'<span class="chip c-new">new</span>':'<span class="chip">'+t.weeks+(t.weeks>=4?"+":"")+" wk"+(t.weeks>1?"s":"")+" in top 5</span>")+"</h3>"+
   '<div class="note">Rest of group: '+esc(t.support)+(t.was?" · last week #"+t.was:"")+"</div>"+
   '<p class="reason">'+esc(t.reason)+"</p>"+t.stocks.map(function(x){return'<div class="sl"><span>'+star(x.s)+tv(x.s)+" "+tag(x.tag)+pb(x.pb)+"</span><span>RS "+x.rs+" · "+pc(x.r1m)+"</span></div>"}).join("")+"</div>"}).join("")||'<p class="mut">No hot groups today.</p>';
  var g=tvList(allL);$("gTv").value=g.t;$("gTvN").textContent=g.n;

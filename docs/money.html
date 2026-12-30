@@ -23,9 +23,9 @@ dl.gl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1
   <div><h1>Aryals Sector Desk <small>Money &amp; risk</small></h1><div class="meta" id="meta">Loading…</div></div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="theme" aria-label="Switch light or dark" style="font-size:16px;padding:3px 12px">◐</button></div>
 </header>
-<nav class="topnav" aria-label="Pages"><a href="./">Sectors &amp; setups</a><a href="swing.html">Momentum</a><a href="money.html" aria-current="page">Money &amp; risk</a><a href="ipo.html">IPOs</a></nav>
+<nav class="topnav" aria-label="Pages"><a href="./">Sectors &amp; setups</a><a href="swing.html">Momentum</a><a href="money.html" aria-current="page">Money &amp; risk</a><a href="sector.html">Sector check</a><a href="stock.html">Stock check</a><a href="ipo.html">IPOs</a></nav>
 <div id="ipoStrip"></div>
-<nav class="jump" aria-label="On this page"><a href="#big">Big money</a><a href="#deliv">Delivery buying</a><a href="#deals">Bulk and block deals</a><a href="#res">Results calendar</a><a href="#flags">Red flags</a><a href="#words">What the words mean</a></nav>
+<nav class="jump" aria-label="On this page"><a href="#big">Big money</a><a href="#deliv">Delivery buying</a><a href="#foot">Who’s in control</a><a href="#deals">Bulk and block deals</a><a href="#res">Results calendar</a><a href="#flags">Red flags</a><a href="#words">What the words mean</a></nav>
 <main class="grid">
 <section class="card" id="big"><h2>Is big money with you?</h2><p class="lead" id="bH"></p><p id="bT"></p><div class="tiles" id="bTiles"></div>
 <div class="two"><div><h3>Foreign funds’ index futures: share that is long</h3><p class="sub" style="margin:0 0 6px">Above 50% leans towards a rise, below 50% towards a fall</p><svg class="chart" id="cF" viewBox="0 0 560 220" role="img" aria-label="Share of foreign funds' index futures that is long, by day"></svg></div>
@@ -34,6 +34,12 @@ dl.gl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1
 <section class="card" id="deliv"><h2>Real buying: delivery <span class="cnt" id="dN"></span><span class="sp"></span><span class="seg" data-k="del" role="group" aria-label="Which side"><button data-v="buy" aria-pressed="true">Rising</button><button data-v="sell" aria-pressed="false">Falling</button></span></h2>
 <p class="sub" id="dS"></p><div class="tw"><table id="tDl"></table></div>
 <p class="note" style="margin:10px 0 4px">TradingView list:</p><textarea class="tvl" id="dTv" readonly aria-label="TradingView list"></textarea> <button class="btn" id="dCp">Copy</button></section>
+
+<section class="card" id="foot"><h2>Who’s in control: buyers or sellers? <span class="cnt" id="pN"></span><span class="sp"></span><span class="seg" data-k="foot" role="group" aria-label="Which side"><button data-v="buy" aria-pressed="true">Being bought</button><button data-v="sell" aria-pressed="false">Being sold</button></span></h2>
+<p class="sub">A 0–100 guess from five weeks of price and volume. 65 or more looks like steady buying, 35 or less like steady selling. It can’t see who is trading, so use it with the delivery and deals tables.</p>
+<div class="tw"><table id="tP"></table></div>
+<p class="note" style="margin:10px 0 4px">TradingView list:</p><textarea class="tvl" id="pTv" readonly aria-label="TradingView list"></textarea> <button class="btn" id="pCp">Copy</button>
+<h3 style="font:700 14px var(--sans);margin:18px 0 6px">By sector</h3><div class="tw"><table id="tPs"></table></div></section>
 
 <section class="card" id="deals"><h2>Bulk and block deals <span class="cnt" id="kN"></span><span class="sp"></span><span class="seg" data-k="deal" role="group" aria-label="Whose deals"><button data-v="Fund or institution" aria-pressed="true">Funds</button><button data-v="" aria-pressed="false">Everyone</button></span></h2>
 <p class="sub">Net buying or selling of ₹1 crore or more, last 10 sessions. In-and-out trades on the same day, and transfers inside one fund house, are left out. Individuals are not named.</p><div class="tw"><table id="tK"></table></div></section>
@@ -57,16 +63,17 @@ dl.gl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1
 </div>
 <div class="tip" id="tip"></div>
 <script src="refresh.js"></script><script src="ipo-core.js"></script>
+<script>window.DESK_LITE=1</script><script src="desk.js"></script>
 <script>
 (function(){
 "use strict";
-var $=function(i){return document.getElementById(i)},M,D,S,seg={del:"buy",deal:"Fund or institution",res:"mine"},radar={};
+var $=function(i){return document.getElementById(i)},M,D,S,seg={del:"buy",foot:"buy",deal:"Fund or institution",res:"mine"},radar={};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function f(x,d){return Number(x).toLocaleString("en-IN",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
 function sg(x,d){return'<span class="'+(x>0?"up":x<0?"dn":"")+'">'+(x>0?"+":x<0?"−":"")+f(Math.abs(x),d)+"</span>"}
 function day(s,w){var o={day:"numeric",month:"short",timeZone:"UTC"};if(w)o.weekday="short";return new Date(s+"T00:00:00Z").toLocaleDateString("en-IN",o)}
 function tv(s){return'<a target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=NSE:'+encodeURIComponent(s)+'">'+esc(s)+"</a>"}
-function stk(x){return"<b>"+tv(x.s)+'</b><div class="note">'+esc(x.name||"").slice(0,34)+"</div>"}
+function stk(x){return"<b>"+tv(x.s)+'</b><a class="sk" href="stock.html?s='+encodeURIComponent(x.s)+'" title="Full check of '+esc(x.s)+'">check</a><div class="note">'+esc(x.name||"").slice(0,34)+"</div>"}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 (function(){var r=document.documentElement,t=store("asd_theme");if(t)r.setAttribute("data-theme",t);$("theme").onclick=function(){var a=r.getAttribute("data-theme"),n=(a==="dark"||(!a&&matchMedia("(prefers-color-scheme: dark)").matches))?"light":"dark";r.setAttribute("data-theme",n);store("asd_theme",n)}})();
 function table(el,cols,rows,empty){var k=null,dir=-1;function draw(){var r=rows.slice();if(k!=null)r.sort(function(a,b){var x=cols[k].v(a),y=cols[k].v(b);return(x>y?1:x<y?-1:0)*dir});
@@ -115,16 +122,24 @@ function flag(){var F=M.flags;if(!F){$("fS").textContent="Surveillance lists hav
 $("fq").oninput=function(){var s=this.value.trim().toUpperCase(),o=$("fA");if(!s||!M||!M.flags){o.textContent="";return}var g=M.flags.by[s],e=(M.events||[]).filter(function(x){return x.s===s&&x.res})[0],known=NM[s]||g;
  o.textContent=!known?"No tradable stock with that symbol.":s+": "+(g?"flagged for "+g.join(", ")+".":"no red flags on NSE’s lists.")+(e?" Results on "+day(e.d,1)+".":"")};
 $("dCp").onclick=function(){var x=$("dTv"),o=this;x.select();(navigator.clipboard?navigator.clipboard.writeText(x.value):Promise.reject()).catch(function(){document.execCommand("copy")});o.textContent="Copied";setTimeout(function(){o.textContent="Copy"},1200)};
-var draw={del:deliv,deal:deal,res:res},NM={};
+function foot(){var up=seg.foot==="buy",X=XT||{};if(!D||!Object.keys(X).length){$("foot").hidden=true;return}
+ var a=D.stocks.map(function(q){return{s:q[0],name:q[1],sec:q[2],c:q[3],r1m:q[6],rs:q[8],x:X[q[0]]||{}}}).filter(function(q){return q.x.fp!=null}),r=a.filter(function(q){return up?q.x.fp>=65:q.x.fp<=35}).sort(function(p,q){return up?q.x.fp-p.x.fp||q.rs-p.rs:p.x.fp-q.x.fp||p.rs-q.rs});$("pN").textContent=r.length;var top=r.slice(0,60);
+ table($("tP"),[{h:"Stock",l:1,v:function(x){return x.s},r:stk},{h:"On my radar",l:1,r:function(x){return chips(radar[x.s])||'<span class="mut">–</span>'}},{h:"Score",v:function(x){return x.x.fp},r:function(x){return"<b>"+f(x.x.fp)+"</b>"}},{h:"Heavy-volume days, 25 sessions",v:function(x){return x.x.acc-x.x.dist},r:function(x){return'<span class="up">'+x.x.acc+' up</span> / <span class="dn">'+x.x.dist+" down</span>"}},
+  {h:"Money flow",v:function(x){return x.x.cmf},r:function(x){return sg(x.x.cmf,2)}},{h:"Up ÷ down volume",v:function(x){return x.x.ud},r:function(x){return x.x.ud==null?"–":f(x.x.ud,2)}},{h:"Delivery vs usual",v:function(x){var d=M.delivery&&M.delivery.by[x.s];return d?d[2]:-1},r:function(x){var d=M.delivery&&M.delivery.by[x.s];return d?f(d[2],1)+"×":"–"}},{h:"1M",v:function(x){return x.r1m},r:function(x){return sg(x.r1m,1)+"%"}},{h:"RS",v:function(x){return x.rs},r:function(x){return x.rs}}],top,"None today.");
+ $("pTv").value=top.map(function(x){return"NSE:"+x.s}).join(",");
+ var by={};a.forEach(function(q){(by[q.sec]=by[q.sec]||[]).push(q)});var S=D.sectors.map(function(s){var m=by[s.name]||[],n=m.length||1;return{name:s.name,rank:s.rank,n:m.length,b:m.filter(function(q){return q.x.fp>=65}).length/n*100,s:m.filter(function(q){return q.x.fp<=35}).length/n*100}}).sort(function(p,q){return(q.b-q.s)-(p.b-p.s)});
+ table($("tPs"),[{h:"Sector",l:1,v:function(x){return x.name},r:function(x){return'<a href="sector.html?n='+encodeURIComponent(x.name)+'">'+esc(x.name)+"</a>"}},{h:"Stocks",v:function(x){return x.n},r:function(x){return x.n}},{h:"Being bought",v:function(x){return x.b},r:function(x){return'<span class="up">'+f(x.b)+"%</span>"}},{h:"Being sold",v:function(x){return x.s},r:function(x){return'<span class="dn">'+f(x.s)+"%</span>"}},{h:"Balance",v:function(x){return x.b-x.s},r:function(x){return"<b>"+sg(x.b-x.s)+"</b>"}},{h:"Sector rank",v:function(x){return x.rank},r:function(x){return"#"+x.rank}}],S,"No sectors.")}
+$("pCp").onclick=function(){var x=$("pTv"),o=this;x.select();(navigator.clipboard?navigator.clipboard.writeText(x.value):Promise.reject()).catch(function(){document.execCommand("copy")});o.textContent="Copied";setTimeout(function(){o.textContent="Copy"},1200)};
+var XT,draw={foot:foot,del:deliv,deal:deal,res:res},NM={};
 document.addEventListener("click",function(e){var b=e.target.closest(".seg button");if(!b||!M)return;var g=b.parentNode,k=g.getAttribute("data-k");seg[k]=b.getAttribute("data-v");g.querySelectorAll("button").forEach(function(q){q.setAttribute("aria-pressed",q===b)});draw[k]()});
 function J(n){return(window.ASD_load?ASD_load(n):fetch(n).then(function(r){return r.json()})).catch(function(){return null})}
-Promise.all([J("flows.json"),J("data.json"),J("swing.json")]).then(function(a){M=a[0];D=a[1];S=a[2];
+Promise.all([J("flows.json"),J("data.json"),J("swing.json"),J("stocks.json")]).then(function(a){M=a[0];D=a[1];S=a[2];XT=window.Desk?Desk.rows(a[3]):null;
  if(!M){$("meta").textContent="The first money and risk update hasn’t run yet. It runs on weekday evenings.";return}
  $("meta").innerHTML="Updated "+esc(M.updated)+(M.delivery?" · delivery for <b>"+day(M.delivery.d,1)+"</b>":"");
  if(D){D.stocks.forEach(function(x){NM[x[0]]=x[1]});D.daily.concat(D.weekly).forEach(function(x){add(x.s,"Setup")})}
  if(S){(S.top||[]).forEach(function(g){g.stocks.forEach(function(x){add(x.s,"Leader")})});(S.others||[]).forEach(function(x){add(x.s,"Leader")})}
  (store("asd_watch")||[]).forEach(function(s){add(s,"Starred")});
- big();deliv();deal();res();flag()}).catch(function(e){$("meta").textContent="Could not show this page: "+e.message});
+ big();deliv();foot();deal();res();flag()}).catch(function(e){$("meta").textContent="Could not show this page: "+e.message});
 })();
 </script>
 </body>

@@ -22,7 +22,7 @@ CR = 1e7
 BARS = 260
 CAPS = {"Large cap": "Large", "Mid cap": "Mid", "Small cap": "Small", "Micro cap": "Micro"}
 COLS = ["cap", "tv", "vr", "acc", "dist", "cmf", "ud", "fp", "rsi", "macd", "adx", "pdi", "mdi", "atr",
-        "m20", "m50", "m200", "up50", "hi52", "lo52", "beta", "mdd", "rs60", "rsh", "hhhl", "hv"]
+        "m20", "m50", "m200", "up50", "hi52", "lo52", "beta", "mdd", "rs60", "rsh", "hhhl", "hv", "tvd"]
 
 
 def wilder(x, n):
@@ -118,7 +118,7 @@ def build(raw, main):
                    num(atr[s].iloc[-1] / c.iloc[-1] * 100, 1), num(m[20]), num(m[50]), num(m[200]),
                    int(len(c) > 60 and m[50] > ma[50][s].iloc[-11]), num(hi52[s]), num(lo52[s]), num(beta[s]), num(mdd[s], 1),
                    num(rs60[s], 1), int(bool(rsh[s]) and len(c) > 60),
-                   int(swings_up(H[s].dropna().to_numpy(), L[s].dropna().to_numpy())), num(hv[s], 0)]
+                   int(swings_up(H[s].dropna().to_numpy(), L[s].dropna().to_numpy())), num(hv[s], 0), num((C[s] * V[s]).iloc[-1] / CR, 1)]
     out = {"d": main["meta"]["as_of_iso"], "cols": COLS, "rows": rows}
     return out, {"O": O, "H": H, "L": L, "C": C, "V": V, "m50": ma[50], "m200": ma[200], "bench": b, "ret": ret}
 

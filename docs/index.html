@@ -17,11 +17,11 @@
   <div style="display:flex;gap:8px;align-items:center"><span id="mstat"></span>
   <button class="btn" id="theme" aria-label="Switch light or dark" style="font-size:16px;padding:3px 12px">◐</button></div>
 </header>
-<nav class="topnav"><a href="./" aria-current="page">Sectors &amp; setups</a><a href="swing.html">Momentum</a><a href="money.html">Money &amp; risk</a><a href="ipo.html">IPOs</a></nav>
+<nav class="topnav" aria-label="Pages"><a href="./" aria-current="page">Sectors &amp; setups</a><a href="swing.html">Momentum</a><a href="money.html">Money &amp; risk</a><a href="sector.html">Sector check</a><a href="stock.html">Stock check</a><a href="ipo.html">IPOs</a></nav>
 <div id="ipoStrip"></div>
 <div id="sampleNote"></div>
 <nav class="jump">
-<a href="#brief">Brief</a><a href="#read">The read</a><a href="#btable">Breadth table</a><a href="#sectors">Top sectors</a><a href="#rrg">Rotation</a><a href="#hl">Highs/lows</a>
+<a href="#brief">Brief</a><a href="#read">The read</a><a href="#btable">Breadth table</a><a href="#sectors">Top sectors</a><a href="#rrg">Rotation</a><a href="#ranks">Rank history</a><a href="#hl">Highs/lows</a><a href="#movers">Movers</a>
 <a href="#daily">Daily setups</a><a href="#weekly">Weekly setups</a><a href="#score">Setup scorecard</a><a href="#allsec">All sectors</a>
 <a href="#find">Find a stock</a><a href="#watch">Watchlist</a><a href="#size">Position size</a></nav>
 
@@ -65,16 +65,31 @@
 <div class="rrgwrap"><svg class="chart" id="rrgChart" viewBox="0 0 640 500" role="img" aria-label="Relative rotation graph"></svg>
 <div id="rrgList"></div></div></section>
 
+<section class="card" id="ranks"><h2>Sector rank, last 60 sessions<span class="sp"></span>
+<span class="seg" id="rkSel" role="group" aria-label="Which sectors"><button data-v="top" aria-pressed="true">Top 5 now</button><button data-v="up">Climbing fastest</button><button data-v="dn">Falling fastest</button></span></h2>
+<p class="sub">No. 1 is the strongest. Climbing and falling compare today with 20 sessions ago. Click a sector’s name for its full check.</p>
+<svg class="chart" id="rkChart" role="img" aria-label="Sector rank by day"></svg>
+<div class="two2" style="margin-top:12px"><div><h3>Biggest climbers, 20 sessions</h3><table id="tUp"></table></div><div><h3>Biggest fallers, 20 sessions</h3><table id="tDn"></table></div></div></section>
+
 <section class="card" id="hl"><h2>Fresh highs against fresh lows</h2>
 <div class="tiles" id="hlTiles" style="margin:0 0 10px"></div>
 <p class="sub">New 1-month highs (up) and lows (down), last 60 sessions</p>
 <svg class="chart" id="hlChart" viewBox="0 0 1000 200" role="img" aria-label="Daily new highs and lows"></svg>
 <div class="legend"><span><i style="background:var(--s1)"></i>1M highs</span><span><i style="background:var(--s2)"></i>1M lows</span></div></section>
 
+<section class="card" id="movers"><h2>Today’s movers<span class="sp"></span>
+<span class="seg" id="mvSel" role="group" aria-label="Which movers"><button data-v="up" aria-pressed="true">Gainers</button><button data-v="dn">Losers</button><button data-v="vol">Unusual volume</button><button data-v="val">Most traded</button></span>
+<select id="mvCap" aria-label="Company size"><option value="">All sizes</option><option>Large</option><option>Mid</option><option>Small</option><option>Micro</option></select></h2>
+<p class="sub" id="mvSub"></p><div class="tw"><table id="tM"></table></div>
+<p class="note" style="margin:10px 0 4px">TradingView list:</p><textarea class="tvl" id="mvTv" readonly aria-label="TradingView list"></textarea> <button class="btn" data-copy="mvTv">Copy</button></section>
+
 <section class="card" id="daily"><h2>Daily swing setups <span class="cnt" id="dCnt"></span><span class="sp"></span>
 <select id="dFilter" aria-label="Filter by setup"></select></h2>
 <p class="sub">Daily Flag, VCP, Flag / High Tight Flag and Strong Start, scanned with your playbook rules. Qty uses the position-size settings below. Rules, not advice: check the chart first.</p>
 <div id="dStance"></div>
+<div class="filt"><select id="dCap" aria-label="Company size"><option value="">All sizes</option><option>Large</option><option>Mid</option><option>Small</option><option>Micro</option></select>
+<label>Price up to ₹ <input id="dMax" type="number" min="0" step="50" placeholder="any"></label>
+<label><input id="dWarn" type="checkbox"> Hide stocks with a warning</label></div>
 <div class="tw"><table id="tD"></table></div>
 <p class="note" style="margin:10px 0 4px">TradingView list (<span id="dTvN">0</span>):</p>
 <textarea class="tvl" id="dTv" readonly></textarea> <button class="btn" data-copy="dTv">Copy</button></section>
@@ -118,6 +133,7 @@
 <div class="tip" id="tip"></div>
 <script src="refresh.js"></script>
 <script src="ipo-core.js"></script>
+<script>window.DESK_LITE=1</script><script src="desk.js"></script>
 <script>
 (function(){
 "use strict";
@@ -127,6 +143,8 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function f(x,d){if(x==null||isNaN(x))return"–";return Number(x).toLocaleString("en-IN",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d})}
 function pc(x,d){if(x==null)return'<span class="mut">–</span>';return'<span class="'+(x>0?"up":x<0?"dn":"mut")+'">'+(x>0?"+":"")+f(x,d==null?1:d)+"%</span>"}
 function tv(s){return'<a href="https://www.tradingview.com/chart/?symbol=NSE:'+encodeURIComponent(s)+'" target="_blank" rel="noopener">'+esc(s)+"</a>"}
+function chk(s){return'<a class="sk" href="stock.html?s='+encodeURIComponent(s)+'" title="Full check of '+esc(s)+'">check</a>'}
+function secA(n){return'<a href="sector.html?n='+encodeURIComponent(n)+'">'+esc(n)+"</a>"}
 function showTip(e,html){tip.innerHTML=html;tip.style.display="block";var x=e.clientX+14,y=e.clientY+14;
  if(x+tip.offsetWidth>innerWidth-8)x=e.clientX-tip.offsetWidth-14;if(y+tip.offsetHeight>innerHeight-8)y=e.clientY-tip.offsetHeight-14;
  tip.style.left=x+"px";tip.style.top=y+"px"}
@@ -298,7 +316,7 @@ function renderBrief(){var B=D.brief;if(!B)return;$("brief").hidden=false;$("bfD
   (B.next?"<details><summary>"+B.next.more+" more "+(B.next.more===1?"check":"checks")+" to reach “"+esc(B.next.name)+"”</summary><p>These checks fail right now:</p><ul>"+B.next.fails.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</ul></details>":"");
  $("bfCh").innerHTML=B.changes.map(function(c){return'<li><span class="bdot t-'+c.tone+'"></span><span><span class="vh">'+(c.tone==="good"?"Better: ":"Worse: ")+"</span>"+esc(c.text)+"</span></li>"}).join("")+cashLine()||'<li class="mut">Nothing important changed.</li>';
  $("bfIh").textContent=B.frame==="Sit out"?"Top 5 to watch, not to buy yet":"Top ideas";
- table($("tBF"),[{h:"",r:function(x){return starBtn(x.s)}},{h:"Stock",l:1,r:function(x){return tv(x.s)+'<div class="note">'+esc(x.name).slice(0,30)+"</div>"+riskTag(x.s)}},
+ table($("tBF"),[{h:"",r:function(x){return starBtn(x.s)}},{h:"Stock",l:1,r:function(x){return tv(x.s)+chk(x.s)+'<div class="note">'+esc(x.name).slice(0,30)+"</div>"+riskTag(x.s)}},
   {h:"Setup",l:1,r:function(x){return esc(x.setup)+scTag(x.setup)}},{h:"Why it’s here",l:1,r:function(x){return'<span style="white-space:normal">'+esc(x.why)+'</span><div class="note">'+esc(x.sector)+"</div>"}},
   {h:"Close",r:function(x){return f(x.c)}},{h:"Buy above",r:function(x){return"<b>"+f(x.entry)+"</b>"}},{h:"Stop",r:function(x){return f(x.stop)+' <span class="mut">'+f(x.sl,1)+"%</span>"}}],B.ideas)}
 function cashLine(){var h=FL&&FL.cash;if(!h||!h.length)return"";var x=h[h.length-1];function w(n,v){return n+(v>=0?" bought":" sold")+" ₹"+f(Math.abs(v),0)+" Cr"}
@@ -321,11 +339,18 @@ function renderScore(){var S=D.score,el=$("scBody");
   {h:"Beyond the market",v:function(x){return x.edge},r:function(x){return sg(x.edge)+'R<div class="note">± '+f(x.edge_m)+"</div>"}},
   {h:"Good market"+(S.now==="good"?" (now)":""),v:function(x){return x.good.avg},r:function(x){return r1(x.good)}},{h:"Weak market"+(S.now==="weak"?" (now)":""),v:function(x){return x.weak.avg},r:function(x){return r1(x.weak)}},
   {h:"Last 3 months",v:function(x){return x.recent.avg},r:function(x){return r1(x.recent)}},{h:"Days held",v:function(x){return x.hold},r:function(x){return x.hold}}],S.setups)}
+// plain reasons to be careful with a setup, from stocks.json and flows.json
+var XT={};
+function warns(x){var q=XT[x.s]||{},w=[];if(q.tv!=null&&q.tv<10)w.push(["Thin trading","Only ₹"+f(q.tv,1)+" Cr trades a day"]);if(x.sl>8)w.push(["Wide stop","The stop is "+f(x.sl,1)+"% away"]);
+ if(q.m20&&q.atr&&(x.c-q.m20)/(q.atr/100*x.c)>3)w.push(["Stretched","More than 3 average days’ range above its 20-day average"]);if(q.atr>8)w.push(["Very jumpy","Swings about "+f(q.atr,1)+"% a day"]);
+ if(x.srank>D.sectors.length*2/3)w.push(["Weak sector","Sector is No. "+x.srank+" of "+D.sectors.length]);return w}
+function risky(x){return warns(x).length||(FL&&((FL.flags&&FL.flags.by[x.s])||(FL.events||[]).some(function(e){return e.s===x.s&&e.res&&daysTo(e.d)>=0&&daysTo(e.d)<=7})))}
+function warnTag(x){var w=warns(x);return w.length?'<div class="rkl">'+w.map(function(q){return'<span class="vd rk-w" title="'+esc(q[1])+'">'+q[0]+"</span>"}).join(" ")+"</div>":""}
 function setupCols(){return[
  {h:"",r:function(x){return starBtn(x.s)}},
- {h:"Stock",l:1,v:function(x){return x.s},r:function(x){return tv(x.s)+'<div class="note">'+esc(x.name).slice(0,28)+"</div>"+riskTag(x.s)}},
+ {h:"Stock",l:1,v:function(x){return x.s},r:function(x){return tv(x.s)+chk(x.s)+'<div class="note">'+esc(x.name).slice(0,28)+"</div>"+riskTag(x.s)+warnTag(x)}},
  {h:"Setup",l:1,v:function(x){return x.setup},r:function(x){return'<span class="g g'+x.grade+'">'+x.grade+"</span> "+esc(x.setup)+scTag(x.setup)+'<div class="note">'+esc(x.note)+"</div>"}},
- {h:"Sector",l:1,w:1,v:function(x){return x.srank},r:function(x){return esc(x.sector)+' <span class="mut">#'+x.srank+"</span>"}},
+ {h:"Sector",l:1,w:1,v:function(x){return x.srank},r:function(x){return secA(x.sector)+' <span class="mut">#'+x.srank+"</span>"}},
  {h:"Close",v:function(x){return x.c},r:function(x){return f(x.c)}},
  {h:"Buy above",v:function(x){return x.entry},r:function(x){return"<b>"+f(x.entry)+"</b>"}},
  {h:"Stop",v:function(x){return x.stop},r:function(x){return f(x.stop)+' <span class="mut">'+f(x.sl,1)+"%</span>"}},
@@ -334,7 +359,7 @@ function setupCols(){return[
  {h:"RS",v:function(x){return x.rs},r:function(x){return x.rs}},
  {h:"ADR",v:function(x){return x.adr},r:function(x){return f(x.adr,1)+"%"}}]}
 function tvList(arr){var u=[];arr.forEach(function(x){var s=x.s||x;if(u.indexOf(s)<0)u.push(s)});return{t:u.map(function(s){return"NSE:"+s}).join(","),n:u.length}}
-function renderSetups(){renderStance();var sel=$("dFilter").value,d=D.daily.filter(function(x){return!sel||x.setup===sel});
+function renderSetups(){renderStance();var sel=$("dFilter").value,cap=$("dCap").value,mx=+$("dMax").value,hide=$("dWarn").checked,d=D.daily.filter(function(x){return(!sel||x.setup===sel)&&(!cap||(XT[x.s]||{}).cap===cap)&&(!mx||x.c<=mx)&&!(hide&&risky(x))});
  if(!tD){tD=table($("tD"),setupCols(),d);tW=table($("tW"),setupCols(),D.weekly)}else{tD.set(d);tW.set(D.weekly)}
  $("dCnt").textContent=d.length;var a=tvList(d);$("dTv").value=a.t;$("dTvN").textContent=a.n+" stocks";
  $("wCnt").textContent=D.weekly.length;var b=tvList(D.weekly);$("wTv").value=b.t;$("wTvN").textContent=b.n+" stocks"}
@@ -342,8 +367,8 @@ function renderSetups(){renderStance();var sel=$("dFilter").value,d=D.daily.filt
 var STK={};
 function stockRow(a){return{s:a[0],name:a[1],sector:a[2],c:a[3],r1d:a[4],r1w:a[5],r1m:a[6],r3m:a[7],rs:a[8],pfh:a[9],adr:a[10],tags:a[11]}}
 var stockCols=[{h:"",r:function(x){return starBtn(x.s)}},
- {h:"Stock",l:1,v:function(x){return x.s},r:function(x){return tv(x.s)+'<div class="note">'+esc(x.name).slice(0,30)+"</div>"}},
- {h:"Sector",l:1,v:function(x){return x.sector},r:function(x){return esc(x.sector)}},
+ {h:"Stock",l:1,v:function(x){return x.s},r:function(x){return tv(x.s)+chk(x.s)+'<div class="note">'+esc(x.name).slice(0,30)+"</div>"}},
+ {h:"Sector",l:1,v:function(x){return x.sector},r:function(x){return secA(x.sector)}},
  {h:"Close",v:function(x){return x.c},r:function(x){return f(x.c)}},
  {h:"1D",v:function(x){return x.r1d},r:function(x){return pc(x.r1d)}},{h:"1W",v:function(x){return x.r1w},r:function(x){return pc(x.r1w)}},
  {h:"1M",v:function(x){return x.r1m},r:function(x){return pc(x.r1m)}},{h:"3M",v:function(x){return x.r3m},r:function(x){return pc(x.r3m)}},
@@ -354,12 +379,27 @@ function renderWL(){var rows=WL.map(function(s){return STK[s]}).filter(Boolean);
  var cols=[stockCols[0],stockCols[1],stockCols[3],stockCols[4],stockCols[6],stockCols[8]];
  if(!tWL)tWL=table($("tWL"),cols,rows);else tWL.set(rows);$("wlTv").value=tvList(WL).t}
 
+function vixTile(){var v=D.vix;if(!v)return"";var t=v.pct>=80?"high fear":v.pct>=50?"above normal":v.pct>=20?"calm":"very calm";
+ return'<div class="ix" title="India VIX: how much movement option traders expect. Rising usually means rising fear."><b>India VIX</b><span>'+f(v.last,1)+'</span> <span class="'+(v.chg>0?"dn":"up")+'" style="font:inherit">'+(v.chg>0?"+":"")+f(v.chg,1)+'%</span><div class="note">1W '+(v.r1w>0?"+":"")+f(v.r1w,1)+"% · "+t+"<br>higher than "+f(v.pct,0)+"% of the past year</div></div>"}
+function renderRanks(){var H=D.rank_hist;if(!H||H.d.length<22){$("ranks").hidden=true;return}
+ var n=H.d.length,a=D.sectors.map(function(s){var r=H.r[s.name];return{name:s.name,rank:s.rank,was:r[n-21],mv:r[n-21]-s.rank,r1m:s.r1m}}),up=a.slice().sort(function(x,y){return y.mv-x.mv}).slice(0,5),dn=a.slice().sort(function(x,y){return x.mv-y.mv}).slice(0,5);
+ function draw(k){var L=k==="up"?up:k==="dn"?dn:a.slice(0,5);Desk.lines($("rkChart"),H.d,L.map(function(x){return{n:x.name,v:H.r[x.name]}}),{rank:1,h:300,pad:200})}
+ function t(el,L){table($(el),[{h:"Sector",l:1,w:1,r:function(x){return secA(x.name)}},{h:"Rank",r:function(x){return"#"+x.was+" → <b>#"+x.rank+"</b>"}},{h:"Move",r:function(x){return'<span class="'+(x.mv>0?"up":"dn")+'">'+(x.mv>0?"▲":"▼")+Math.abs(x.mv)+"</span>"}},{h:"1M",r:function(x){return pc(x.r1m)}}],L)}
+ t("tUp",up);t("tDn",dn);draw("top");document.querySelectorAll("#rkSel button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#rkSel button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});draw(b.dataset.v)}})}
+var MV="up",tMv;
+function renderMovers(){if(!Object.keys(XT).length){$("movers").hidden=true;return}
+ var cap=$("mvCap").value,a=D.stocks.map(stockRow).filter(function(x){x.x=XT[x.s]||{};return!cap||x.x.cap===cap});
+ var how={up:["Biggest rises on the day.",function(x){return x.r1d}],dn:["Biggest falls on the day.",function(x){return-x.r1d}],vol:["At least twice the usual volume, highest first. Check why: results, a deal, or news.",function(x){return x.x.vr}],val:["Most money changing hands on the day.",function(x){return x.x.tvd}]}[MV];
+ if(MV==="vol")a=a.filter(function(x){return x.x.vr>=2});a=a.filter(function(x){return how[1](x)!=null}).sort(function(x,y){return how[1](y)-how[1](x)}).slice(0,20);$("mvSub").textContent=how[0]+" Tradable stocks only, top 20.";
+ var cols=[stockCols[0],stockCols[1],stockCols[2],stockCols[3],stockCols[4],{h:"Volume",v:function(x){return x.x.vr},r:function(x){return x.x.vr==null?"–":f(x.x.vr,1)+"×"}},{h:"Traded today",v:function(x){return x.x.tvd},r:function(x){return x.x.tvd==null?"–":"₹"+f(x.x.tvd,0)+" Cr"}},
+  {h:"Who’s in control",l:1,v:function(x){return x.x.fp},r:function(x){var w=Desk.who(x.x.fp);return w?'<span class="vd '+w.c+'">'+w.t+"</span>":"–"}},stockCols[6],stockCols[8],stockCols[10]];
+ if(!tMv)tMv=table($("tM"),cols,a);else tMv.set(a);$("mvTv").value=tvList(a).t}
 function render(){var m=D.meta,mk=D.market;
  $("meta").innerHTML="Data as of <b>"+esc(m.as_of)+"</b> · updated "+esc(m.updated)+" · "+f(m.scanned,0)+" stocks scanned, "+f(m.tradable,0)+" tradable";
  $("mstat").innerHTML='<a class="badge '+(mk.tone==="good"||(!mk.tone&&mk.healthy)?"ok":mk.tone==="bad"?"bad":"no")+'" href="swing.html#should" style="text-decoration:none">'+(mk.healthy?"● ":"▲ ")+esc(mk.status)+"</a>";
  if(m.sample)$("sampleNote").innerHTML='<div class="sample"><b>Sample data.</b> These numbers are made up for testing. Real NSE data appears after the first daily run on GitHub.</div>';
  $("strip").innerHTML=D.indices.map(function(i){return'<div class="ix"><b>'+esc(i.name)+"</b><span>"+(i.last!=null?f(i.last,0):"")+"</span> "+pc(i.r1d)+
-  '<div class="note">1W '+pc(i.r1w)+" · 1M "+pc(i.r1m)+"<br>"+f(Math.abs(i.pfh),1)+"% below 1Y high</div></div>"}).join("");
+  '<div class="note">1W '+pc(i.r1w)+" · 1M "+pc(i.r1m)+"<br>"+f(Math.abs(i.pfh),1)+"% below 1Y high</div></div>"}).join("")+vixTile();
  $("readTxt").textContent=mk.read;renderBrief();renderScore();
  $("tiles").innerHTML=[["Above 20-day",mk.p20+"%"],["Above 50-day",mk.p50+"%",mk.p50-mk.p50_prev],["Above 200-day",mk.p200+"%"],
   [esc(mk.mid_name),mk.mid_above20?"Above 20-day":"Below 20-day"]].map(function(t){return'<div class="tile"><b>'+t[1]+"</b><span>"+t[0]+
@@ -388,7 +428,7 @@ function render(){var m=D.meta,mk=D.market;
  var t7=D.sectors.slice(0,7),mxS=100;
  var secCols=[{h:"#",v:function(x){return -x.rank},r:function(x){var ch=x.rank_prev?x.rank_prev-x.rank:0;
    return x.rank+(ch?' <span class="'+(ch>0?"up":"dn")+'">'+(ch>0?"▲":"▼")+Math.abs(ch)+"</span>":"")}},
-  {h:"Sector",l:1,v:function(x){return x.name},r:function(x){return"<b>"+esc(x.name)+'</b> <span class="mut">'+x.n+"</span>"}},
+  {h:"Sector",l:1,v:function(x){return x.name},r:function(x){return"<b>"+secA(x.name)+'</b> <span class="mut">'+x.n+"</span>"}},
   {h:"Score",l:1,v:function(x){return x.score},r:function(x){return'<span class="bar" style="width:'+(x.score/mxS*80)+'px"></span>'+x.score}},
   {h:"1D",v:function(x){return x.r1d},r:function(x){return pc(x.r1d)}},{h:"1W",v:function(x){return x.r1w},r:function(x){return pc(x.r1w)}},
   {h:"1M",v:function(x){return x.r1m},r:function(x){return pc(x.r1m)}},{h:"3M",v:function(x){return x.r3m},r:function(x){return pc(x.r3m)}},
@@ -405,15 +445,16 @@ function render(){var m=D.meta,mk=D.market;
   $("cpLeaders").textContent="All Top 7 leaders ("+lead.length+")";$("cpAll").textContent="Every stock in the Top 7 sectors ("+all.length+")";
   $("t7Tv").value=lead.map(function(s){return"NSE:"+s}).join(",");
   $("cpLeaders").onclick=function(){put(lead,"leaders")};$("cpAll").onclick=function(){put(all,"stocks")}})();table($("tS"),secCols.slice(0,9),D.sectors,{sort:2});$("sCnt").textContent=D.sectors.length;
- $("leaders").innerHTML=t7.map(function(x){return'<div class="lc"><h3><span>'+esc(x.name)+'</span><span class="mut">#'+x.rank+"</span></h3>"+
-  x.leaders.map(function(l){return"<div><span>"+starBtn(l.s)+tv(l.s)+'</span><span>RS '+l.rs+" · 1M "+pc(l.r1m)+"</span></div>"}).join("")+"</div>"}).join("");
- rrgChart();
+ $("leaders").innerHTML=t7.map(function(x){return'<div class="lc"><h3><span>'+secA(x.name)+'</span><span class="mut">#'+x.rank+"</span></h3>"+
+  x.leaders.map(function(l){return"<div><span>"+starBtn(l.s)+tv(l.s)+chk(l.s)+'</span><span>RS '+l.rs+" · 1M "+pc(l.r1m)+"</span></div>"}).join("")+"</div>"}).join("");
+ rrgChart();renderRanks();renderMovers();$("mvCap").onchange=renderMovers;
+ document.querySelectorAll("#mvSel button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#mvSel button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});MV=b.dataset.v;tMv=null;renderMovers()}});
  var hl=D.hl.today;$("hlTiles").innerHTML=[["1 month","m1"],["6 months","m6"],["52 weeks","y1"]].map(function(k){var v=hl[k[1]];
   return'<div class="tile"><b><span class="up">'+v[0]+'</span> / <span class="dn">'+v[1]+"</span></b><span>"+k[0]+" highs / lows</span></div>"}).join("");
  mirrorBars($("hlChart"),1000,200,D.hl.hist,"h","l",["1M highs","1M lows"]);
  var types=[];D.daily.forEach(function(x){if(types.indexOf(x.setup)<0)types.push(x.setup)});
  $("dFilter").innerHTML='<option value="">All setups</option>'+types.map(function(t){return"<option>"+esc(t)+"</option>"}).join("");
- $("dFilter").onchange=renderSetups;renderSetups();
+ ["dFilter","dCap","dWarn"].forEach(function(i){$(i).onchange=renderSetups});$("dMax").oninput=renderSetups;renderSetups();
  D.stocks.forEach(function(a){var r=stockRow(a);STK[r.s]=r});
  var all=Object.keys(STK).map(function(k){return STK[k]});
  tF=table($("tF"),stockCols,all.slice().sort(function(a,b){return b.rs-a.rs}).slice(0,50),{});
@@ -426,7 +467,7 @@ function render(){var m=D.meta,mk=D.market;
   document.querySelectorAll("#"+c[0]+" button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});RRG[c[1]]=c[1]==="tail"?+b.dataset.v:b.dataset.v;rrgChart()}})});
 }
 function getJ(n){return window.ASD_load?ASD_load(n):fetch(n).then(function(r){return r.json()})}
-Promise.all([getJ("data.json"),getJ("flows.json").catch(function(){return null})]).then(function(a){D=a[0];FL=a[1];render()})
+Promise.all([getJ("data.json"),getJ("flows.json").catch(function(){return null}),getJ("stocks.json").catch(function(){return null})]).then(function(a){D=a[0];FL=a[1];XT=Desk.rows(a[2]);render()})
  .catch(function(e){$("meta").textContent="Could not load data.json: "+e.message});
 })();
 </script>

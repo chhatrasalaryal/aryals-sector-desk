@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock check · Aryals Sector Desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23fff0b5' stroke='%2318181b' stroke-width='2'/><path d='M7 22l6-7 5 4 7-9' stroke='%2318181b' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap" id="top">
+<header>
+  <div><h1>Aryals Sector Desk <small>Stock check</small></h1><div class="meta" id="meta">Loading…</div></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="theme" aria-label="Switch light or dark" style="font-size:16px;padding:3px 12px">◐</button></div>
+</header>
+<nav class="topnav" aria-label="Pages"><a href="./">Sectors &amp; setups</a><a href="swing.html">Momentum</a><a href="money.html">Money &amp; risk</a><a href="sector.html">Sector check</a><a href="stock.html" aria-current="page">Stock check</a><a href="ipo.html">IPOs</a></nav>
+<div id="ipoStrip"></div>
+<section class="card" style="margin-bottom:14px"><div class="skrow"><label style="flex:1 1 260px"><span class="vh">Search a stock</span><input id="q" list="syms" placeholder="Type a symbol or company, then Enter" autocomplete="off" style="width:100%"></label><datalist id="syms"></datalist><span id="recent" class="note"></span></div></section>
+<main id="main" hidden>
+<section class="card" id="sum"><div class="skhead" id="skHead"></div><div class="tiles" id="skTiles"></div></section>
+<section class="card"><h2>For and against</h2><div class="fag" id="fag"></div><p class="note" style="margin:12px 0 0">Written automatically from the numbers on this page.</p></section>
+<section class="card" id="plan" hidden><h2>Setup found today</h2><div id="planB"></div></section>
+<section class="card"><h2>Chart<span class="sp"></span><span class="seg" id="rng" role="group" aria-label="Chart length"><button data-n="63" aria-pressed="false">3M</button><button data-n="126" aria-pressed="true">6M</button><button data-n="260" aria-pressed="false">1Y</button></span></h2>
+<svg class="chart" id="cC" viewBox="0 0 1000 440" role="img" aria-label="Daily price candles with volume"></svg><p id="cMsg" class="mut" style="margin:0"></p>
+<div class="legend"><span><i style="background:var(--l1)"></i>20-day average</span><span><i style="background:var(--l3)"></i>50-day</span><span><i style="background:var(--l4)"></i>200-day</span></div></section>
+<section class="card" id="rel"><h2>Against its sector and the Nifty 500</h2><p class="sub">All three start at 100 on the left.</p><svg class="chart" id="cR" role="img" aria-label="Stock, sector and Nifty 500 compared"></svg></section>
+<div class="grid"><section class="card c6"><h2>Trend and strength</h2><table class="kv" id="tT"></table></section><section class="card c6"><h2>Volume and buyers</h2><table class="kv" id="tV"></table></section>
+<section class="card c6"><h2>The company</h2><table class="kv" id="tC"></table><p class="note" id="cN" style="margin:8px 0 0"></p></section><section class="card c6"><h2>Dates, deals and red flags</h2><div id="ev"></div></section></div>
+</main><div id="none"></div>
+<footer>For your own analysis. Rules, not recommendations. Data: Yahoo Finance (end of day prices, company numbers), NSE (delivery, deals, results dates, surveillance lists).</footer>
+</div>
+<div class="tip" id="tip"></div>
+<script src="refresh.js"></script><script src="ipo-core.js"></script><script src="desk.js"></script>
+<script>
+(function(){
+"use strict";
+var K=Desk,$=K.$,esc=K.esc,f=K.f,pc=K.pc,D,ST,FU,FL,by={},Q=null,N=126,cur=null,IDX=null;
+function sec(n){return(D.sectors||[]).filter(function(x){return x.name===n})[0]}
+function rrg(n){var x=(D.rrg||[]).filter(function(x){return x.name===n})[0];return x?K.quad(x.pts[x.pts.length-1]):null}
+function setups(s){return D.daily.concat(D.weekly).filter(function(x){return x.s===s})}
+function today(){return new Date(Date.now()+198e5).toISOString().slice(0,10)}
+function results(s){return((FL&&FL.events)||[]).filter(function(x){return x.s===s&&x.d>=today()})}
+function flags(s){return(FL&&FL.flags&&FL.flags.by[s])||[]}
+function cases(b,x){var g=[],r=[],k=[],S=sec(b.sector),q=rrg(b.sector),fl=flags(b.s),e=results(b.s).filter(function(z){return z.res})[0];
+ if(fl.length)r.push("NSE has it on a watch list: <b>"+fl.map(esc).join(", ")+"</b>. It can be hard to exit.");
+ if(b.rs>=80)g.push("Stronger than "+b.rs+"% of stocks over the past year (RS "+b.rs+").");else if(b.rs<50)r.push("Weaker than most stocks over the past year (RS "+b.rs+").");
+ if(x.rs60!=null){if(x.rs60>=5)g.push("Beat the Nifty 500 by "+f(x.rs60,0)+"% over 60 sessions.");else if(x.rs60<=-5)r.push("Lagged the Nifty 500 by "+f(-x.rs60,0)+"% over 60 sessions.")}
+ if(x.m50&&x.m200){if(b.c>x.m50&&x.m50>x.m200&&x.up50)g.push("Uptrend: price is above a rising 50-day average, which is above the 200-day.");else if(b.c<x.m50&&b.c<x.m200)r.push("Below both its 50-day and 200-day averages.");else if(b.c<x.m50)r.push("Has slipped below its 50-day average.")}
+ if(b.pfh>=-5)g.push("Within "+f(-b.pfh,1)+"% of its 52-week high, so few holders are waiting to sell at cost.");else if(b.pfh<=-30)r.push(f(-b.pfh,0)+"% below its 52-week high, so many holders may sell into a rise.");
+ if(x.rsh)g.push("At a 60-day high against the Nifty 500.");
+ if(x.acc-x.dist>=2)g.push(x.acc+" heavy-volume up days against "+x.dist+" down days in 25 sessions.");else if(x.dist-x.acc>=2)r.push(x.dist+" heavy-volume down days against "+x.acc+" up days in 25 sessions.");
+ if(S&&q){if(S.rank<=10||q==="Leading"||q==="Improving")g.push("Sector is No. "+S.rank+" of "+D.sectors.length+" and "+q.toLowerCase()+".");else r.push("Sector is No. "+S.rank+" of "+D.sectors.length+" and "+q.toLowerCase()+".")}
+ if(x.m20&&x.atr&&(b.c-x.m20)/(x.atr/100*b.c)>3)r.push("Stretched: more than 3 average days’ range above its 20-day average.");
+ if(x.rsi>75)r.push("RSI is "+x.rsi+", so it is hot in the short term.");
+ if(x.atr>6)r.push("Swings about "+f(x.atr,1)+"% a day, so a normal stop may be hit by noise.");
+ if(x.tv!=null&&x.tv<10)r.push("Only ₹"+f(x.tv,1)+" Cr trades a day, so large orders will move the price.");
+ if(e){var n=Math.round((Date.parse(e.d)-Date.parse(today()))/864e5);if(n<=10)r.push("Results on "+K.day(e.d)+": the price can gap past your stop.")}
+ var p=setups(b.s)[0];if(p)k.push("A close below ₹"+f(p.stop)+", the stop for its "+esc(p.setup)+" setup.");
+ if(x.m50)k.push(b.c>=x.m50?"A clear close below the 50-day average, ₹"+f(x.m50)+".":"A close back above the 50-day average, ₹"+f(x.m50)+", would improve it.");
+ if(S)k.push(S.rank<=15?"Its sector falling out of the top 15.":"Its sector climbing into the top 15 would help.");
+ k.push(x.dist>=4?"More heavy-volume down days. It already has "+x.dist+".":"Three or more heavy-volume down days in a few weeks.");
+ return{g:g,r:r,k:k}}
+function kv(id,rows){$(id).innerHTML="<tbody>"+rows.filter(Boolean).map(function(r){return'<tr><td class="l">'+r[0]+(r[2]?'<div class="note">'+r[2]+"</div>":"")+"</td><td><b>"+r[1]+"</b></td></tr>"}).join("")+"</tbody>"}
+function yes(b){return b?'<span class="up">Yes</span>':'<span class="dn">No</span>'}
+function show(s){var b=by[s];if(!b){$("main").hidden=true;$("none").innerHTML='<section class="card"><b>'+esc(s)+" isn’t covered.</b> This page has the "+f(D.stocks.length,0)+" NSE stocks priced at ₹10 or more that trade at least ₹1 crore a day.</section>";return}
+ cur=s;$("none").innerHTML="";$("main").hidden=false;document.title=s+" · Stock check";var x=ST[s]||{},S=sec(b.sector),q=rrg(b.sector),w=K.who(x.fp);
+ $("skHead").innerHTML="<div><h2 class='skn'>"+K.star(s)+esc(s)+'</h2><div class="mut">'+esc(b.name)+"</div><div style='margin-top:4px'>"+K.sector(b.sector)+(S?' <span class="mut">sector No. '+S.rank+(q?", "+q.toLowerCase():"")+"</span>":"")+(x.cap?' · <span class="mut">'+x.cap+" cap</span>":"")+"</div></div>"+
+  '<div class="skp"><b>₹'+f(b.c)+"</b> "+pc(b.r1d)+'<div><a class="btn" href="'+K.tvUrl(s)+'" target="_blank" rel="noopener">Open in TradingView</a></div></div>';
+ $("skTiles").innerHTML=[[b.rs,"RS rating (1–99)"],[pc(b.r1w),"1 week"],[pc(b.r1m),"1 month"],[pc(b.r3m),"3 months"],[pc(b.pfh),"from 52-week high"],[w?w.t:"–","price and volume say"]].map(function(t){return'<div class="tile"><b>'+t[0]+"</b><span>"+t[1]+"</span></div>"}).join("");
+ var c=cases(b,x);function ul(t,a,cl,e){return'<div class="fb '+cl+'"><h3>'+t+"</h3><ul>"+(a.length?a:[e]).map(function(z){return"<li>"+z+"</li>"}).join("")+"</ul></div>"}
+ $("fag").innerHTML=ul("For",c.g,"t-good","Nothing strong in its favour right now.")+ul("Against",c.r,"t-bad","No major warning signs in the numbers.")+ul("What would change the picture",c.k,"","");
+ var P=setups(s);$("plan").hidden=!P.length;$("planB").innerHTML=P.map(function(p){return'<div class="skset"><span class="g g'+p.grade+'">'+p.grade+"</span> <b>"+esc(p.setup)+'</b> <span class="mut">'+esc(p.note)+"</span><div>Buy above <b>₹"+f(p.entry)+"</b> · stop <b>₹"+f(p.stop)+"</b> ("+f(p.sl,1)+"%) · "+p.targets.map(function(t){return t[0]+" ₹"+f(t[1],1)}).join(" · ")+"</div></div>"}).join("")+
+  (D.brief&&D.brief.frame==="Sit out"?'<p class="note" style="margin:6px 0 0">The market check says sit out, so treat this as one to watch.</p>':"")+'<p class="note" style="margin:6px 0 0">Work out the quantity in <a href="./#size">Position size</a>.</p>';
+ kv("tT",[["Above 20 / 50 / 200-day average",[x.m20,x.m50,x.m200].map(function(m){return m==null?"–":yes(b.c>m)}).join(" / ")],["Higher highs and higher lows",yes(x.hhhl)],["Beat the Nifty 500, 60 sessions",pc(x.rs60)],["RSI",f(x.rsi,0),"above 70 is hot, below 30 is washed out"],
+  ["MACD",x.macd==null?"–":x.macd>0?'<span class="up">Rising momentum</span>':'<span class="dn">Fading momentum</span>'],["Trend strength (ADX)",x.adx==null?"–":f(x.adx,0)+(x.adx<20?" no clear trend":x.pdi>x.mdi?" up":" down"),"20 or more means a real trend"],["Usual daily swing (ATR)",f(x.atr,1)+"%"],["Moves with the market (beta)",f(x.beta),"1 = same as the Nifty 500"],["Worst fall in 6 months",pc(x.mdd)]]);
+ var dl=FL&&FL.delivery&&FL.delivery.by[s];
+ kv("tV",[["Price and volume say",w?'<span class="vd '+w.c+'">'+w.t+"</span> "+f(x.fp,0):"–","0–100 guess from price and volume, not actual fund data"],["Today’s volume",x.vr==null?"–":f(x.vr,1)+"× usual"],["Heavy-volume days, 25 sessions",'<span class="up">'+x.acc+' up</span> / <span class="dn">'+x.dist+" down</span>"],
+  ["Volume on up days ÷ down days",f(x.ud),"above 1.2 is good"],["Money flow (Chaikin)",x.cmf==null?"–":(x.cmf>0?"+":"")+f(x.cmf),"above 0 = closing near the day’s high"],dl?["Delivery on "+K.day(FL.delivery.d),dl[0]+"%","usual "+dl[1]+"% · value kept "+f(dl[2],1)+"× usual"]:null,["Traded per day",x.tv==null?"–":"₹"+f(x.tv,0)+" Cr","20-session average"]]);
+ var u=FU&&FU.by[s];if(u){var o={};FU.cols.forEach(function(c,i){o[c]=u[i]});var n=function(v,d,z){return v==null?"–":f(v,d)+(z||"")};
+  kv("tC",[["Market value",o.mcap==null?"–":"₹"+f(o.mcap,0)+" Cr"],["P/E",n(o.pe,1),o.pe==null?"no P/E usually means a loss":""],["Price to book",n(o.pb,1)],["Return on equity",n(o.roe,1,"%")],["Sales growth, latest quarter",pc(o.rev),"against the same quarter last year"],["Profit growth, latest quarter",pc(o.eps)],["Operating margin",n(o.opm,1,"%")],["Debt to equity",n(o.de,2)],["Held by insiders",n(o.promo,1,"%"),"mostly promoters"]]);$("cN").textContent="From Yahoo Finance on "+K.day(o.d,1)+". Check the results filing before relying on these."}
+ else{$("tC").innerHTML="";$("cN").textContent="No company numbers from Yahoo for this stock yet."}
+ var ev=[],fl=flags(s);if(FL){ev.push(fl.length?'<p><span class="vd bt-r">'+fl.map(esc).join('</span> <span class="vd bt-r">')+"</span> NSE watch list</p>":"<p>No red flags on NSE’s lists.</p>");
+  results(s).forEach(function(z){ev.push("<p><b>"+K.day(z.d)+"</b> "+esc(z.what)+"</p>")});if(!results(s).length)ev.push('<p class="mut">No board meeting date announced.</p>');
+  (FL.deals||[]).filter(function(z){return z.s===s}).slice(0,6).forEach(function(z){ev.push("<p><b>"+K.day(z.d)+"</b> "+esc(z.who)+' <span class="'+(z.side==="Buy"?"up":"dn")+'">'+(z.side==="Buy"?"bought":"sold")+"</span> ₹"+f(z.val,1)+" Cr</p>")})}else ev.push('<p class="mut">This part hasn’t loaded.</p>');$("ev").innerHTML=ev.join("");
+ Q=null;$("cC").innerHTML="";$("cR").innerHTML="";$("cMsg").textContent="Loading the chart…";
+ K.chart("c/"+encodeURIComponent(s)+".json").then(function(j){if(cur!==s)return;Q=j;$("cMsg").textContent="";draw()}).catch(function(){if(cur===s)$("cMsg").textContent="The chart didn’t load. Try again in a minute, or use the TradingView button."});
+ var rec=(K.store("asd_recent")||[]).filter(function(z){return z!==s});rec.unshift(s);K.store("asd_recent",rec.slice(0,6));recent()}
+function draw(){if(!Q)return;var P=setups(cur)[0];K.candles($("cC"),Q,N,P?[{n:"Buy above",v:P.entry,c:"var(--blue)"},{n:"Stop",v:P.stop,c:"var(--bad)"}]:[]);
+ (IDX?Promise.resolve(IDX):K.chart("_idx.json")).then(function(I){IDX=I;if(!Q)return;var at={};I.d.forEach(function(d,i){at[d]=i});var a=Math.max(0,Q.d.length-N),d=[],p=[],m=[],z=[],sv=I.sec[by[cur].sector];
+  for(var i=a;i<Q.d.length;i++){var j=at[Q.d[i]];if(j==null||I.bench[j]==null)continue;d.push(Q.d[i]);p.push(Q.c[i]);m.push(I.bench[j]);z.push(sv?sv[j]:null)}
+  if(!d.length)return;function b(v){return v.map(function(x){return x/v[0]*100})}var L=[{n:cur,v:b(p)}];if(sv)L.push({n:by[cur].sector,v:b(z)});L.push({n:"Nifty 500",v:b(m),c:"var(--ink2)"});K.lines($("cR"),d,L,{h:260,pad:210})}).catch(function(){$("rel").hidden=true})}
+function recent(){var r=(K.store("asd_recent")||[]).filter(function(s){return by[s]});$("recent").innerHTML=r.length?"Recent: "+r.map(K.stock).join(", "):""}
+function find(t){t=t.trim();var u=t.toUpperCase().split(" · ")[0];if(by[u])return u;var l=t.toLowerCase(),m=D.stocks.filter(function(a){return a[0].toLowerCase().indexOf(l)===0||a[1].toLowerCase().indexOf(l)>=0});return m.length?m[0][0]:u}
+function go(){var v=$("q").value;if(!v.trim())return;var s=find(v);$("q").value="";history.pushState(null,"","?s="+encodeURIComponent(s));show(s)}
+$("q").addEventListener("keydown",function(e){if(e.key==="Enter")go()});$("q").addEventListener("change",function(){if(by[this.value.toUpperCase()])go()});
+window.addEventListener("popstate",function(){var s=K.param("s");if(s)show(s)});
+document.querySelectorAll("#rng button").forEach(function(b){b.onclick=function(){N=+b.dataset.n;document.querySelectorAll("#rng button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});draw()}});
+Promise.all(["data.json","stocks.json","fund.json","flows.json"].map(K.load)).then(function(a){D=a[0];ST=K.rows(a[1]);FU=a[2];FL=a[3];if(!D)throw new Error("data.json");
+ D.stocks.forEach(function(r){by[r[0]]=K.base(r)});$("meta").innerHTML="Data as of <b>"+esc(D.meta.as_of)+"</b> · "+f(D.stocks.length,0)+" stocks";
+ $("syms").innerHTML=D.stocks.map(function(r){return'<option value="'+esc(r[0])+'">'+esc(r[1])+"</option>"}).join("");recent();
+ show((K.param("s")||(K.store("asd_recent")||[])[0]||(D.brief&&D.brief.ideas[0]&&D.brief.ideas[0].s)||D.stocks[0][0]).toUpperCase())}).catch(function(e){$("meta").textContent="Could not load this page: "+e.message});
+})();
+</script>
+</body>
+</html>
