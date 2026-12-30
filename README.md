@@ -50,6 +50,19 @@ Brought over from the Money-Movement (Streamlit) app. Open any stock with the sm
 
 The main page also has Rank history, Today's movers, India VIX and warnings on setups; Money & risk has "Who's in control".
 
+## Live page (`live.html`)
+Today's prices during market hours, from Upstox, for the person whose Upstox account it is. The other pages stay end of day.
+
+| Part | How it works |
+|---|---|
+| Prices | The browser asks `api.upstox.com` directly, every 15-60 seconds, up to 500 stocks per request. It needs a free, read-only Upstox **Analytics Token**, kept only in that browser (`localStorage`). **Never put a token or Upstox prices in this repo**: Upstox allows its data for private use only |
+| Reference numbers | `scripts/live_base.py` writes `_live.json` to the `stock-data` branch with each daily update (sums of past closes, highs, sector index levels), from Yahoo. Upstox's stock codes are cached in `data/upstox_keys.json` |
+| Sums | `docs/live-core.js`: breadth, new highs and lows, sector score (same recipe as `build.py`; RS stays at the last close), setups against their buy level and stop |
+| Splits and bonuses | If Upstox's previous close differs from ours by over 2%, that stock's old prices are scaled to match |
+| Volume pace | Volume so far / (20-day average x a rough share of the day done) |
+
+Check the sums against a real session: `git clone -b stock-data --depth 1 <this repo> /tmp/sd && python tests/live_check.py /tmp/sd`
+
 ## IPO page (`ipo.html`)
 | Section | How it works |
 |---|---|

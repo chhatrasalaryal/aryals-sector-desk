@@ -443,6 +443,12 @@ def main():
         ranked = {x["name"] for x in data["sectors"]}
         checkup.write_charts(os.environ.get("CHART_DIR") or os.path.join(ROOT, "build", "stock-data"), frames,
                              {k: v for k, v in members.items() if k in ranked})
+        if not sample:
+            try:
+                import live_base
+                live_base.write(raw, data, os.environ.get("CHART_DIR") or os.path.join(ROOT, "build", "stock-data"))
+            except Exception as e:
+                print("::warning::live base skipped:", repr(e))
         print(f"stock check: {len(stocks['rows'])} stocks in {(datetime.now() - t0).seconds}s")
         if not sample:
             import fundamentals

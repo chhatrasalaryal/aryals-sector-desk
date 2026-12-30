@@ -7,6 +7,9 @@ on:
   schedule:
     - cron: "7,37 11-17 * * 1-5"   # every 30 min, 16:37-23:07 IST, Mon-Fri
     - cron: "7,37 1-2 * * 2-6"     # 06:37-08:07 IST next morning, before the open
+  push:                          # run once whenever the Live page's reference script changes
+    branches: [main]
+    paths: ["scripts/live_base.py"]
   workflow_dispatch:
     inputs:
       force:
@@ -34,7 +37,7 @@ jobs:
       - name: Up to date already?
         id: check
         env:
-          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
+          FORCE: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.force) }}
         run: python3 scripts/need_update.py
       - uses: actions/setup-python@v5
         if: steps.check.outputs.run == 'true'

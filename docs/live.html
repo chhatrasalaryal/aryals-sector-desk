@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live · Aryals Sector Desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23fff0b5' stroke='%2318181b' stroke-width='2'/><path d='M7 22l6-7 5 4 7-9' stroke='%2318181b' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<meta name="referrer" content="no-referrer">
+<style>
+.lvbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px}.lvbar .sp{flex:1}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ink2);margin-right:7px}.dot.on{background:var(--good);animation:lv 2s infinite}.dot.bad{background:var(--bad)}
+@keyframes lv{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.dot.on{animation:none}}
+.lvset ol{margin:6px 0 10px;padding-left:20px}.lvset li{margin:4px 0}.lvset input{width:100%;max-width:460px}
+.tile .was{display:block;font-size:12px;color:var(--ink2)}
+main[hidden],.lvbar[hidden]{display:none}#tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}@media(min-width:900px){#tiles{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+<header>
+  <div><h1>Aryals Sector Desk <small>Live</small></h1><div class="meta" id="meta">Today’s prices against the last close</div></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="theme" aria-label="Switch light or dark" style="font-size:16px;padding:3px 12px">◐</button></div>
+</header>
+<nav class="topnav" aria-label="Pages"><a href="./">Sectors &amp; setups</a><a href="live.html" aria-current="page">Live</a><a href="swing.html">Momentum</a><a href="money.html">Money &amp; risk</a><a href="sector.html">Sector check</a><a href="stock.html">Stock check</a><a href="ipo.html">IPOs</a></nav>
+<div id="ipoStrip"></div>
+<section class="card lvset" id="setup" hidden style="margin-bottom:14px"><h2>Connect your Upstox</h2>
+<div id="setMsg"></div>
+<p style="margin:0 0 6px">One-time setup, good for a year. It uses Upstox’s free Analytics Token, which can read prices but can’t place orders.</p>
+<ol><li>Open <a href="https://account.upstox.com/developer/apps" target="_blank" rel="noopener noreferrer">Upstox Developer Apps</a> and sign in.</li><li>Open the <b>Analytics</b> tab, choose <b>Generate Token</b> and copy it.</li><li>Paste it here.</li></ol>
+<form id="tokForm"><input type="password" id="tok" autocomplete="off" spellcheck="false" placeholder="Analytics Token" aria-label="Upstox Analytics Token">
+<div style="margin-top:8px"><button class="btn" type="submit">Connect</button></div></form>
+<p class="note" style="margin:10px 0 0">The token stays in this browser and is sent only to Upstox. It is never saved in the website or on GitHub. Use your own device, and don’t show these prices to others: Upstox allows them for your private use only.</p></section>
+<section class="card lvbar" id="bar" hidden><span><span class="dot" id="dot"></span><b id="state" role="status">Connecting…</b> <span class="mut" id="when"></span></span><span class="sp"></span>
+<label class="note">Update every <select id="every"><option value="15">15 sec</option><option value="30">30 sec</option><option value="60">1 min</option></select></label>
+<button class="btn" id="pause">Pause</button><button class="btn" id="off" style="background:var(--card)">Disconnect</button></section>
+<div id="note"></div>
+<main id="main" hidden>
+<div class="strip" id="strip"></div>
+<div class="grid" style="margin-top:14px">
+<section class="card"><h2>Breadth right now</h2><p class="sub" id="brSub"></p><div class="tiles" id="tiles"></div></section>
+<section class="card"><h2>Your setups <span class="cnt" id="suN"></span><span class="sp"></span><span class="seg" id="suSel" role="group" aria-label="Which setups"><button data-v="act" aria-pressed="true">Moving</button><button data-v="all">All</button></span></h2>
+<p class="sub">Setups from the last close against today’s price. <b>Ran away</b> = more than 3% above the buy level. A break during the day can still fail by the close.</p><div id="stn"></div><div class="tw"><table id="tSU"></table></div></section>
+<section class="card"><h2>Sectors right now</h2><p class="sub">The same 0–100 score, worked out again with today’s prices. Arrows compare with the rank at the last close. Relative strength stays at the last close.</p><div class="tw" style="max-height:520px"><table id="tSE"></table></div></section>
+<section class="card"><h2>Movers<span class="sp"></span><span class="seg" id="mvSel" role="group" aria-label="Which movers"><button data-v="up" aria-pressed="true">Gainers</button><button data-v="dn">Losers</button><button data-v="vol">Unusual volume</button><button data-v="val">Most traded</button></span>
+<select id="mvCap" aria-label="Company size"><option value="">All sizes</option><option>Large</option><option>Mid</option><option>Small</option><option>Micro</option></select></h2>
+<p class="sub">Tradable stocks only, top 20. Volume pace compares volume so far with a normal day by this time; it is a rough guide, most of all before 10 AM.</p><div class="tw"><table id="tMV"></table></div></section>
+<section class="card"><h2>Watchlist</h2><p class="sub">Tap ☆ next to any stock. Shared with the other pages in this browser.</p><div class="tw"><table id="tWL"></table></div></section>
+</div></main>
+<footer>For your own analysis. Rules, not recommendations. Live prices: Upstox, through your own account. Averages, highs and scores before today: Yahoo Finance (end of day).</footer>
+</div>
+<div class="tip" id="tip"></div>
+<script src="refresh.js"></script><script src="ipo-core.js"></script><script src="desk.js"></script><script src="live-core.js"></script><script src="live.js"></script>
+</body>
+</html>
