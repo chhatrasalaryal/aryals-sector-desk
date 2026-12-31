@@ -3,7 +3,7 @@
 (function () {
 "use strict";
 var K = Desk, $ = K.$, esc = K.esc, f = K.f, pc = K.pc, L = ASD_LIVE, KEY = "asd_upstox_token", API = "https://api.upstox.com/v3/market-quote/";
-var D, ST = {}, base, codes = [], quotes = {}, prev = {}, prevDay = "", dead = {}, out = null, timer = null, run = 0, busy = false, paused = false, fails = 0, lastOk = 0, mv = "up", su = "act", T = {};
+var D, ST = {}, base, codes = [], quotes = {}, prev = {}, prevDay = "", dead = {}, out = null, timer = null, run = 0, busy = false, paused = false, fails = 0, lastOk = 0, mv = K.store("asd_live_mv") || "up", su = "act", T = {};
 function tok() { try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } }
 function setTok(v) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); return true; } catch (e) { return false; } }
 function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -78,12 +78,16 @@ function show() {
   $("tiles").innerHTML = tile(two(b.up, b.dn), "Up / down") + tile(two(b.u45, b.d45), "Up / down 4.5%+", '<span class="was">last close ' + f(y.u45, 0) + " / " + f(y.d45, 0) + "</span>") + tile(two(b.u20, b.d20), "Up / down 20%+ in 5 days", '<span class="was">last close ' + f(y.u20, 0) + " / " + f(y.d20, 0) + "</span>") +
     [["p20", "Above 20-day"], ["p50", "Above 50-day"], ["p200", "Above 200-day"]].map(function (k) { return tile(f(b[k[0]], 1) + "%", k[1], was(b[k[0]], m[k[0]], 1, "%")); }).join("") +
     [["m1", "1-month highs / lows"], ["m6", "6-month highs / lows"], ["y1", "52-week highs / lows"]].map(function (k, i) { return tile(two(out.hl[i][0], out.hl[i][1]), k[1], '<span class="was">last close ' + h[k[0]][0] + " / " + h[k[0]][1] + "</span>"); }).join("");
-  setups(); movers(); watch();
+  bigMoves(); setups(); movers(); watch();
   put("tSE", [{ h: "#", v: function (x) { return -x.rank; }, r: function (x) { var c = x.was - x.rank; return x.rank + (c ? ' <span class="' + (c > 0 ? "up" : "dn") + '">' + (c > 0 ? "▲" : "▼") + Math.abs(c) + "</span>" : ""); } }, { h: "Sector", l: 1, v: function (x) { return x.name; }, r: function (x) { return "<b>" + K.sector(x.name) + '</b> <span class="mut">' + x.n + "</span>"; } },
     { h: "Score", v: function (x) { return x.score; }, r: function (x) { return x.score + ' <span class="mut">was ' + x.wasScore + "</span>"; } }, { h: "Today", v: function (x) { return x.r1d; }, r: function (x) { return pc(x.r1d, 2); } }, { h: "Stocks up", v: function (x) { return x.live ? x.up / x.live : null; }, r: function (x) { return x.up + " of " + x.live; } },
     { h: "1W", v: function (x) { return x.r1w; }, r: function (x) { return pc(x.r1w); } }, { h: "1M", v: function (x) { return x.r1m; }, r: function (x) { return pc(x.r1m); } }, { h: "3M", v: function (x) { return x.r3m; }, r: function (x) { return pc(x.r3m); } }, { h: "% > 50D", v: function (x) { return x.p50; }, r: function (x) { return f(x.p50, 0) + "%"; } }], out.sectors, 0);
   bars();
 }
+// big falls and rises stay on screen whichever Movers tab is open
+function big(d) { return trad(function (x) { return x.r * d >= .1; }).sort(function (a, b) { return (out.stocks[b].r - out.stocks[a].r) * d; }); }
+function bigMoves() { var el = $("big"); if (!el) return;
+  el.innerHTML = [[-1, "Down 10% or more"], [1, "Up 10% or more"]].map(function (k) { var a = big(k[0]); return '<div class="bigr"><b>' + k[1] + " (" + a.length + ")</b>" + (a.slice(0, 20).map(function (s) { return '<span class="bm">' + K.stock(s) + " " + pc(out.stocks[s].r * 100, 1) + "</span>"; }).join("") || '<span class="mut">None right now</span>') + (a.length > 20 ? '<span class="mut">and ' + (a.length - 20) + " more</span>" : "") + "</div>"; }).join(""); }
 function setups() { if (!out || !out.fresh) return; var a = out.setups, act = a.filter(function (x) { return x.st !== "Waiting" && x.st !== "Stop level hit"; }), n = a.filter(function (x) { return x.st === "Broke out"; }).length, fr = D.brief && D.brief.frame;
   $("suN").textContent = n + " broke out";
   $("stn").innerHTML = fr === "Sit out" || fr === "Play small" ? '<div class="banner stn ' + (fr === "Sit out" ? "t-bad" : "t-warn") + '"><b>Market check at the last close: ' + fr.toLowerCase() + ".</b> <span>" + (fr === "Sit out" ? "Treat these as a watchlist." : "Use half your normal size.") + "</span></div>" : "";
@@ -108,6 +112,7 @@ var BR = [["52-week highs", function () { return trad(function (x) { return x.hi
   ["1-month lows", function () { return trad(function (x) { return x.lo[0]; }).reverse(); }], ["6-month lows", function () { return trad(function (x) { return x.lo[1]; }).reverse(); }], ["52-week lows", function () { return trad(function (x) { return x.lo[2]; }).reverse(); }]];
 function secOpts() { return ["Top 3 sectors", "Top 5 sectors"].concat(out.sectors.map(function (x) { return x.name; }).sort()); }
 var BARS = [
+  { at: "big", opts: function () { return ["Down 10% or more", "Up 10% or more"]; }, label: "Stocks:", list: function (o) { return big(o.charAt(0) === "D" ? -1 : 1); }, name: function (o) { return o.replace("%", " percent"); } },
   { at: "tiles", opts: function () { return BR.map(function (x) { return x[0]; }); }, label: "Stocks:", list: function (o) { return BR.filter(function (x) { return x[0] === o; })[0][1](); }, name: function (o) { return o; } },
   { at: "tSU", list: function () { return shown("tSU"); }, name: function () { return su === "all" ? "All setups" : "Setups moving"; } },
   { at: "tSE", opts: secOpts, label: "Stocks in", list: function (o) { var m = /^Top (\d) sectors$/.exec(o); return trad(function () { return true; }, m ? out.sectors.slice(0, +m[1]).map(function (x) { return x.name; }) : [o]); }, name: function (o) { return o; } },
@@ -121,6 +126,7 @@ function copy(t) {
 function bars() {
   if (!out || !out.fresh) return;
   BARS.forEach(function (b) {
+    if (!$(b.at)) return;
     if (!b.el) {
       b.el = document.createElement("div"); b.el.className = "cpbar";
       b.el.innerHTML = (b.opts ? '<label class="note">' + b.label + " <select>" + b.opts().map(function (o) { return "<option>" + esc(o) + "</option>"; }).join("") + "</select></label>" : "") +
@@ -139,7 +145,7 @@ function bars() {
 }
 
 function seg(id, fn) { document.querySelectorAll("#" + id + " button").forEach(function (b) { b.onclick = function () { document.querySelectorAll("#" + id + " button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); fn(b.dataset.v); }; }); }
-seg("suSel", function (v) { su = v; setups(); bars(); }); seg("mvSel", function (v) { mv = v; T.tMV = null; movers(); bars(); }); $("mvCap").onchange = function () { movers(); bars(); };
+seg("suSel", function (v) { su = v; setups(); bars(); }); document.querySelectorAll("#mvSel button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.v === mv); }); seg("mvSel", function (v) { mv = v; K.store("asd_live_mv", v); T.tMV = null; movers(); bars(); }); $("mvCap").onchange = function () { movers(); bars(); };
 document.addEventListener("click", function (e) { if (e.target.closest("[data-star]")) setTimeout(function () { watch(); bars(); }, 0); });
 $("tokForm").onsubmit = function (e) { e.preventDefault(); var v = $("tok").value.trim().replace(/^Bearer\s+/i, ""); $("tok").value = ""; if (!v) return; if (!/^[\x21-\x7e]+$/.test(v)) return ask("That doesn’t look like a token. Copy it again with the copy icon in Upstox."); if (!setTok(v)) return ask("This browser is blocking storage for the site, so the token can’t be kept."); if (base) begin(); };
 $("pause").onclick = function () { paused = !paused; this.textContent = paused ? "Resume" : "Pause"; if (paused) { clearTimeout(timer); say("Paused", "", lastOk ? "prices from " + clock(lastOk) : ""); } else loop(); };

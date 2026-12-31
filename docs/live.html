@@ -15,6 +15,7 @@
 @keyframes lv{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.dot.on{animation:none}}
 .lvset ol{margin:6px 0 10px;padding-left:20px}.lvset li{margin:4px 0}.lvset input{width:100%;max-width:460px}
 .tile .was{display:block;font-size:12px;color:var(--ink2)}
+.bigr{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:8px 0}.bigr>b{min-width:120px}.bigr .bm{border:1px solid var(--edge);border-radius:999px;padding:3px 11px;font-size:13px;white-space:nowrap}
 main[hidden],.lvbar[hidden]{display:none}#tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}@media(min-width:900px){#tiles{grid-template-columns:repeat(5,1fr)}}
 </style>
 </head>
@@ -40,6 +41,7 @@ main[hidden],.lvbar[hidden]{display:none}#tiles{grid-template-columns:repeat(aut
 <main id="main" hidden>
 <div class="strip" id="strip"></div>
 <div class="grid" style="margin-top:14px">
+<section class="card"><h2>Big moves today</h2><p class="sub">Every tradable stock down or up 10% or more against the last close, biggest first.</p><div id="big"></div></section>
 <section class="card"><h2>Breadth right now</h2><p class="sub" id="brSub"></p><div class="tiles" id="tiles"></div></section>
 <section class="card"><h2>Your setups <span class="cnt" id="suN"></span><span class="sp"></span><span class="seg" id="suSel" role="group" aria-label="Which setups"><button data-v="act" aria-pressed="true">Moving</button><button data-v="all">All</button></span></h2>
 <p class="sub">Setups from the last close against today’s price. <b>Ran away</b> = more than 3% above the buy level. A break during the day can still fail by the close.</p><div id="stn"></div><div class="tw"><table id="tSU"></table></div></section>
