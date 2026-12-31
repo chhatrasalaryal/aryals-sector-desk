@@ -61,7 +61,7 @@ function was(now, then, d, unit) { return then == null || now == null ? "" : '<s
 function tile(v, label, w) { return '<div class="tile"><b>' + v + "</b><span>" + label + "</span>" + (w || "") + "</div>"; }
 function two(a, b) { return '<span class="up">' + f(a, 0) + '</span> / <span class="dn">' + f(b, 0) + "</span>"; }
 function put(id, cols, rows, sort, empty) { if (T[id]) T[id].set(rows); else T[id] = K.table($(id), cols, rows, sort, empty); }
-var stockCell = { h: "Stock", l: 1, v: function (x) { return x.s; }, r: function (x) { return K.stock(x.s) + ' <a class="sk" href="' + K.tvUrl(x.s) + '" target="_blank" rel="noopener">chart</a><div class="note">' + esc((x.name || "").slice(0, 28)) + "</div>"; } }, star = { h: "", r: function (x) { return K.star(x.s); } },
+var stockCell = { h: "Stock", l: 1, v: function (x) { return x.s; }, r: function (x) { return K.stock(x.s) + '<div class="note">' + esc((x.name || "").slice(0, 28)) + "</div>"; } }, star = { h: "", r: function (x) { return K.star(x.s); } },
   price = { h: "Price", v: function (x) { return x.p; }, r: function (x) { return "<b>" + f(x.p) + "</b>"; } }, chg = { h: "Today", v: function (x) { return x.r; }, r: function (x) { return pc(x.r, 2); } }, pace = { h: "Volume pace", v: function (x) { return x.pace; }, r: function (x) { return x.pace == null ? "–" : f(x.pace, 1) + "×"; } };
 var CL = { "Broke out": "gA", "Near": "rk-w", "Ran away": "rk-w", "Slipped back": "bt-r", "Waiting": "gC", "Stop level hit": "bt-r" };
 

@@ -153,3 +153,6 @@ table.kv td{white-space:normal;vertical-align:top}table.kv td:last-child{white-s
 @media(max-width:560px){.skp{text-align:left}.skn{font-size:26px}}
 .tile b span{font-size:inherit}.tile b .up{color:var(--good)}.tile b .dn{color:var(--bad)}.tile b .mut{color:var(--ink2)}
 .ix .note span{font:600 12px var(--sans)}.ix{min-width:138px}
+
+/* a stock name and its chart button stay on one line */
+.nb{white-space:nowrap}

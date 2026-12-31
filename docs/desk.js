@@ -9,8 +9,10 @@ X.f = function (x, d) { if (x == null || isNaN(x)) return "–"; d = d == null ?
 X.pc = function (x, d) { if (x == null) return '<span class="mut">–</span>'; return '<span class="' + (x > 0 ? "up" : x < 0 ? "dn" : "mut") + '">' + (x > 0 ? "+" : "") + X.f(x, d == null ? 1 : d) + "%</span>"; };
 X.day = function (s, y) { var o = { day: "numeric", month: "short" }; if (y) o.year = "2-digit"; return new Date(s + "T00:00:00").toLocaleDateString("en-IN", o); };
 X.store = function (k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
-X.tvUrl = function (s) { return "https://www.tradingview.com/chart/?symbol=NSE:" + encodeURIComponent(s); };
-X.stock = function (s) { return '<a href="stock.html?s=' + encodeURIComponent(s) + '">' + X.esc(s) + "</a>"; };
+X.tvUrl = function (s) { return "https://www.tradingview.com/chart/?symbol=NSE:" + encodeURIComponent(s.replace(/-/g, "_")); };   // TradingView writes BAJAJ-AUTO as BAJAJ_AUTO
+// the small "chart" button that sits right after every stock name
+X.chartBtn = function (s) { return '<a class="sk" href="' + X.tvUrl(s) + '" target="_blank" rel="noopener" title="Open ' + X.esc(s) + ' in TradingView">chart</a>'; };
+X.stock = function (s) { return '<span class="nb"><a href="stock.html?s=' + encodeURIComponent(s) + '">' + X.esc(s) + "</a>" + X.chartBtn(s) + "</span>"; };
 X.sector = function (n) { return '<a href="sector.html?n=' + encodeURIComponent(n) + '">' + X.esc(n) + "</a>"; };
 X.param = function (k) { return new URLSearchParams(location.search).get(k); };
 X.load = function (n) { return (window.ASD_load ? ASD_load(n) : fetch(n).then(function (r) { if (!r.ok) throw new Error(n); return r.json(); })).catch(function () { return null; }); };

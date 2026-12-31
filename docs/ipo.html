@@ -166,14 +166,15 @@ function compare(){var t=A.now(),m=A.marks(),all=D.ipos.filter(function(i){var p
 // ---------------------------------------------------------------- listed + mood
 function gain(i){var c=P[i.sym];return c==null?null:(c/i.hi-1)*100}
 function gtxt(g){return'<span class="'+(g>=0?"up":"dn")+'">'+(g>=0?"+":"−")+f(Math.abs(g),1)+"%</span>"}
+function cht(s){return'<a class="sk" href="https://www.tradingview.com/chart/?symbol=NSE:'+encodeURIComponent(s.replace(/-/g,"_"))+'" target="_blank" rel="noopener" title="Open '+esc(s)+' in TradingView">chart</a>'}   // SME stocks use the same NSE: form
 function listed(){var t=A.now(),all=D.ipos.filter(function(i){return i.type!=="I"&&A.phase(i,t)==="listed"}).sort(function(a,c){return a.list<c.list?1:a.list>c.list?-1:0}),l=all.filter(function(i){return!seg.l||i.type===seg.l});
  $("lCnt").textContent=l.length;var first=l.length?l[l.length-1].list:t.d;
  $("lSub").textContent="Listed since "+A.day(first)+", newest first. Gain is the last close against the top of the IPO price band"+(SW?" (close of "+SW.meta.as_of+")":"")+". SME and very new listings may have no price in the feed yet.";
- table($("tL"),[{h:"Company",l:1,w:1,v:function(i){return i.name},r:function(i){return"<b>"+esc(i.name)+"</b>"+(seg.l?"":" "+ty(i))+(i.sym?'<div class="note">'+(i.type==="M"?'<a target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=NSE:'+encodeURIComponent(i.sym)+'">'+esc(i.sym)+"</a>":esc(i.sym))+"</div>":"")}},
+ table($("tL"),[{h:"Company",l:1,w:1,v:function(i){return i.name},r:function(i){return"<b>"+esc(i.name)+"</b>"+(seg.l?"":" "+ty(i))+(i.sym?'<div class="note">'+esc(i.sym)+cht(i.sym)+"</div>":"")}},
   {h:"Listed",v:function(i){return i.list},r:function(i){return A.day(i.list)}},{h:"IPO price",v:function(i){return i.hi},r:function(i){return"₹"+f(i.hi)}},
   {h:"Last close",v:function(i){return P[i.sym]},r:function(i){return P[i.sym]==null?"–":"₹"+f(P[i.sym],2)}},
   {h:"Since IPO",v:gain,r:function(i){var g=gain(i);if(g==null)return"–";var w=Math.max(2,Math.min(50,Math.abs(g)));return gtxt(g)+'<span class="gb" aria-hidden="true"><i style="background:var('+(g>=0?"--s1":"--s2")+");width:"+w+"%;"+(g>=0?"left:50%":"right:50%")+'"></i></span>'}}],l,"Nothing listed here yet.");
- var up=l.filter(function(i){return i.sym&&gain(i)>0});$("lTv").value=up.map(function(i){return"NSE:"+i.sym}).join(",");$("lTvN").textContent=up.length;
+ var up=l.filter(function(i){return i.sym&&gain(i)>0});$("lTv").value=up.map(function(i){return"NSE:"+i.sym.replace(/-/g,"_")}).join(",");$("lTvN").textContent=up.length;
  // mood: the latest 20 mainboard listings that have a price
  var q=all.filter(function(i){return i.type==="M"&&gain(i)!=null}).slice(0,20);if(q.length<5){$("moodH").textContent="Not enough listed IPOs with prices to judge yet.";$("moodT").textContent="";$("moodTiles").innerHTML="";return}
  var g=q.map(gain).sort(function(a,c){return a-c}),n=g.length,med=n%2?g[(n-1)/2]:(g[n/2-1]+g[n/2])/2,w=g.filter(function(x){return x>0}).length,s=w/n;

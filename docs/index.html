@@ -142,7 +142,9 @@ var tip = $("tip");
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function f(x,d){if(x==null||isNaN(x))return"–";return Number(x).toLocaleString("en-IN",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d})}
 function pc(x,d){if(x==null)return'<span class="mut">–</span>';return'<span class="'+(x>0?"up":x<0?"dn":"mut")+'">'+(x>0?"+":"")+f(x,d==null?1:d)+"%</span>"}
-function tv(s){return'<a href="https://www.tradingview.com/chart/?symbol=NSE:'+encodeURIComponent(s)+'" target="_blank" rel="noopener">'+esc(s)+"</a>"}
+function tvU(s){return"https://www.tradingview.com/chart/?symbol=NSE:"+encodeURIComponent(s.replace(/-/g,"_"))}   // TradingView writes BAJAJ-AUTO as BAJAJ_AUTO
+function cht(s){return'<a class="sk" href="'+tvU(s)+'" target="_blank" rel="noopener" title="Open '+esc(s)+' in TradingView">chart</a>'}
+function tv(s){return'<span class="nb"><a href="'+tvU(s)+'" target="_blank" rel="noopener">'+esc(s)+"</a>"+cht(s)+"</span>"}
 function chk(s){return'<a class="sk" href="stock.html?s='+encodeURIComponent(s)+'" title="Full check of '+esc(s)+'">check</a>'}
 function secA(n){return'<a href="sector.html?n='+encodeURIComponent(n)+'">'+esc(n)+"</a>"}
 function showTip(e,html){tip.innerHTML=html;tip.style.display="block";var x=e.clientX+14,y=e.clientY+14;
@@ -358,7 +360,7 @@ function setupCols(){return[
  {h:"Qty",v:function(x){var r=sizing(x.entry,x.stop);return r?r.q:null},r:function(x){var r=sizing(x.entry,x.stop);if(!r)return"–";if(r.lim==="market check")return'<b>Watch</b><div class="note">normally '+f(sizing(x.entry,x.stop,true).q,0)+"</div>";return f(r.q,0)+'<div class="note">₹'+f(r.val,0)+"</div>"}},
  {h:"RS",v:function(x){return x.rs},r:function(x){return x.rs}},
  {h:"ADR",v:function(x){return x.adr},r:function(x){return f(x.adr,1)+"%"}}]}
-function tvList(arr){var u=[];arr.forEach(function(x){var s=x.s||x;if(u.indexOf(s)<0)u.push(s)});return{t:u.map(function(s){return"NSE:"+s}).join(","),n:u.length}}
+function tvList(arr){var u=[];arr.forEach(function(x){var s=x.s||x;if(u.indexOf(s)<0)u.push(s)});return{t:u.map(function(s){return"NSE:"+s.replace(/-/g,"_")}).join(","),n:u.length}}
 function renderSetups(){renderStance();var sel=$("dFilter").value,cap=$("dCap").value,mx=+$("dMax").value,hide=$("dWarn").checked,d=D.daily.filter(function(x){return(!sel||x.setup===sel)&&(!cap||(XT[x.s]||{}).cap===cap)&&(!mx||x.c<=mx)&&!(hide&&risky(x))});
  if(!tD){tD=table($("tD"),setupCols(),d);tW=table($("tW"),setupCols(),D.weekly)}else{tD.set(d);tW.set(D.weekly)}
  $("dCnt").textContent=d.length;var a=tvList(d);$("dTv").value=a.t;$("dTvN").textContent=a.n+" stocks";
@@ -434,16 +436,16 @@ function render(){var m=D.meta,mk=D.market;
   {h:"1M",v:function(x){return x.r1m},r:function(x){return pc(x.r1m)}},{h:"3M",v:function(x){return x.r3m},r:function(x){return pc(x.r3m)}},
   {h:"% > 50D",v:function(x){return x.p50},r:function(x){return f(x.p50,0)+"%"}},{h:"Median RS",v:function(x){return x.rs},r:function(x){return f(x.rs,0)}},
   {h:"Leaders",l:1,w:1,r:function(x){return x.leaders.map(function(l){return tv(l.s)}).join(", ")+
-   ' <button class="btn cpb" data-cp="'+x.leaders.map(function(l){return"NSE:"+l.s}).join(",")+'" title="Copy these '+x.leaders.length+' for TradingView">Copy</button>'}}];
+   ' <button class="btn cpb" data-cp="'+x.leaders.map(function(l){return"NSE:"+l.s.replace(/-/g,"_")}).join(",")+'" title="Copy these '+x.leaders.length+' for TradingView">Copy</button>'}}];
  table($("t7"),secCols,t7);
  (function(){var lead=[],all=[];t7.forEach(function(x){x.leaders.forEach(function(l){if(lead.indexOf(l.s)<0)lead.push(l.s)})});
   var names=t7.map(function(x){return x.name});
   D.stocks.forEach(function(a){if(names.indexOf(a[2])>=0)all.push({s:a[0],rs:a[8],sec:names.indexOf(a[2])})});
   all.sort(function(a,b){return a.sec-b.sec||b.rs-a.rs});all=all.map(function(x){return x.s});
-  function put(list,label){var t=list.map(function(s){return"NSE:"+s}).join(",");$("t7Tv").value=t;copyText(t);
+  function put(list,label){var t=list.map(function(s){return"NSE:"+s.replace(/-/g,"_")}).join(",");$("t7Tv").value=t;copyText(t);
    $("cpMsg").textContent="Copied "+list.length+" "+label+" ✓";setTimeout(function(){$("cpMsg").textContent=""},2500)}
   $("cpLeaders").textContent="All Top 7 leaders ("+lead.length+")";$("cpAll").textContent="Every stock in the Top 7 sectors ("+all.length+")";
-  $("t7Tv").value=lead.map(function(s){return"NSE:"+s}).join(",");
+  $("t7Tv").value=lead.map(function(s){return"NSE:"+s.replace(/-/g,"_")}).join(",");
   $("cpLeaders").onclick=function(){put(lead,"leaders")};$("cpAll").onclick=function(){put(all,"stocks")}})();table($("tS"),secCols.slice(0,9),D.sectors,{sort:2});$("sCnt").textContent=D.sectors.length;
  $("leaders").innerHTML=t7.map(function(x){return'<div class="lc"><h3><span>'+secA(x.name)+'</span><span class="mut">#'+x.rank+"</span></h3>"+
   x.leaders.map(function(l){return"<div><span>"+starBtn(l.s)+tv(l.s)+chk(l.s)+'</span><span>RS '+l.rs+" · 1M "+pc(l.r1m)+"</span></div>"}).join("")+"</div>"}).join("");
