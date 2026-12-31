@@ -155,4 +155,4 @@ table.kv td{white-space:normal;vertical-align:top}table.kv td:last-child{white-s
 .ix .note span{font:600 12px var(--sans)}.ix{min-width:138px}
 
 /* a stock name and its chart button stay on one line */
-.nb{white-space:nowrap}
+.tkr{white-space:nowrap}

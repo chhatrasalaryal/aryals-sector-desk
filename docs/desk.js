@@ -12,7 +12,7 @@ X.store = function (k, v) { try { if (v === undefined) return JSON.parse(localSt
 X.tvUrl = function (s) { return "https://www.tradingview.com/chart/?symbol=NSE:" + encodeURIComponent(s.replace(/-/g, "_")); };   // TradingView writes BAJAJ-AUTO as BAJAJ_AUTO
 // the small "chart" button that sits right after every stock name
 X.chartBtn = function (s) { return '<a class="sk" href="' + X.tvUrl(s) + '" target="_blank" rel="noopener" title="Open ' + X.esc(s) + ' in TradingView">chart</a>'; };
-X.stock = function (s) { return '<span class="nb"><a href="stock.html?s=' + encodeURIComponent(s) + '">' + X.esc(s) + "</a>" + X.chartBtn(s) + "</span>"; };
+X.stock = function (s) { return '<span class="tkr"><a href="stock.html?s=' + encodeURIComponent(s) + '">' + X.esc(s) + "</a>" + X.chartBtn(s) + "</span>"; };
 X.sector = function (n) { return '<a href="sector.html?n=' + encodeURIComponent(n) + '">' + X.esc(n) + "</a>"; };
 X.param = function (k) { return new URLSearchParams(location.search).get(k); };
 X.load = function (n) { return (window.ASD_load ? ASD_load(n) : fetch(n).then(function (r) { if (!r.ok) throw new Error(n); return r.json(); })).catch(function () { return null; }); };

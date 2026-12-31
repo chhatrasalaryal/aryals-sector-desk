@@ -144,7 +144,7 @@ function f(x,d){if(x==null||isNaN(x))return"–";return Number(x).toLocaleString
 function pc(x,d){if(x==null)return'<span class="mut">–</span>';return'<span class="'+(x>0?"up":x<0?"dn":"mut")+'">'+(x>0?"+":"")+f(x,d==null?1:d)+"%</span>"}
 function tvU(s){return"https://www.tradingview.com/chart/?symbol=NSE:"+encodeURIComponent(s.replace(/-/g,"_"))}   // TradingView writes BAJAJ-AUTO as BAJAJ_AUTO
 function cht(s){return'<a class="sk" href="'+tvU(s)+'" target="_blank" rel="noopener" title="Open '+esc(s)+' in TradingView">chart</a>'}
-function tv(s){return'<span class="nb"><a href="'+tvU(s)+'" target="_blank" rel="noopener">'+esc(s)+"</a>"+cht(s)+"</span>"}
+function tv(s){return'<span class="tkr"><a href="'+tvU(s)+'" target="_blank" rel="noopener">'+esc(s)+"</a>"+cht(s)+"</span>"}
 function chk(s){return'<a class="sk" href="stock.html?s='+encodeURIComponent(s)+'" title="Full check of '+esc(s)+'">check</a>'}
 function secA(n){return'<a href="sector.html?n='+encodeURIComponent(n)+'">'+esc(n)+"</a>"}
 function showTip(e,html){tip.innerHTML=html;tip.style.display="block";var x=e.clientX+14,y=e.clientY+14;

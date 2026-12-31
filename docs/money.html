@@ -74,7 +74,7 @@ function sg(x,d){return'<span class="'+(x>0?"up":x<0?"dn":"")+'">'+(x>0?"+":x<0?
 function day(s,w){var o={day:"numeric",month:"short",timeZone:"UTC"};if(w)o.weekday="short";return new Date(s+"T00:00:00Z").toLocaleDateString("en-IN",o)}
 function tvU(s){return"https://www.tradingview.com/chart/?symbol=NSE:"+encodeURIComponent(s.replace(/-/g,"_"))}   // TradingView writes BAJAJ-AUTO as BAJAJ_AUTO
 function cht(s){return'<a class="sk" href="'+tvU(s)+'" target="_blank" rel="noopener" title="Open '+esc(s)+' in TradingView">chart</a>'}
-function tv(s){return'<span class="nb"><a target="_blank" rel="noopener" href="'+tvU(s)+'">'+esc(s)+"</a>"+cht(s)+"</span>"}
+function tv(s){return'<span class="tkr"><a target="_blank" rel="noopener" href="'+tvU(s)+'">'+esc(s)+"</a>"+cht(s)+"</span>"}
 function stk(x){return"<b>"+tv(x.s)+'</b><a class="sk" href="stock.html?s='+encodeURIComponent(x.s)+'" title="Full check of '+esc(x.s)+'">check</a><div class="note">'+esc(x.name||"").slice(0,34)+"</div>"}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 (function(){var r=document.documentElement,t=store("asd_theme");if(t)r.setAttribute("data-theme",t);$("theme").onclick=function(){var a=r.getAttribute("data-theme"),n=(a==="dark"||(!a&&matchMedia("(prefers-color-scheme: dark)").matches))?"light":"dark";r.setAttribute("data-theme",n);store("asd_theme",n)}})();

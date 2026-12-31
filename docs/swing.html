@@ -145,7 +145,7 @@ function f(x,d){if(x==null||isNaN(x))return"–";return Number(x).toLocaleString
 function pc(x,d){if(x==null)return'<span class="mut">–</span>';return'<span class="'+(x>0?"up":x<0?"dn":"mut")+'">'+(x>0?"+":"")+f(x,d==null?1:d)+"%</span>"}
 function tvU(s){return"https://www.tradingview.com/chart/?symbol=NSE:"+encodeURIComponent(s.replace(/-/g,"_"))}   // TradingView writes BAJAJ-AUTO as BAJAJ_AUTO
 function cht(s){return'<a class="sk" href="'+tvU(s)+'" target="_blank" rel="noopener" title="Open '+esc(s)+' in TradingView">chart</a>'}
-function tv(s){return'<span class="nb"><a href="'+tvU(s)+'" target="_blank" rel="noopener">'+esc(s)+'</a>'+cht(s)+'</span><a class="sk" href="stock.html?s='+encodeURIComponent(s)+'" title="Full check of '+esc(s)+'">check</a>'}
+function tv(s){return'<span class="tkr"><a href="'+tvU(s)+'" target="_blank" rel="noopener">'+esc(s)+'</a>'+cht(s)+'</span><a class="sk" href="stock.html?s='+encodeURIComponent(s)+'" title="Full check of '+esc(s)+'">check</a>'}
 function showTip(e,h){tip.innerHTML=h;tip.style.display="block";var x=e.clientX+14,y=e.clientY+14;if(x+tip.offsetWidth>innerWidth-8)x=e.clientX-tip.offsetWidth-14;
  if(y+tip.offsetHeight>innerHeight-8)y=e.clientY-tip.offsetHeight-14;tip.style.left=x+"px";tip.style.top=y+"px"}
 function hideTip(){tip.style.display="none"}
