@@ -82,6 +82,7 @@ function show() {
   put("tSE", [{ h: "#", v: function (x) { return -x.rank; }, r: function (x) { var c = x.was - x.rank; return x.rank + (c ? ' <span class="' + (c > 0 ? "up" : "dn") + '">' + (c > 0 ? "▲" : "▼") + Math.abs(c) + "</span>" : ""); } }, { h: "Sector", l: 1, v: function (x) { return x.name; }, r: function (x) { return "<b>" + K.sector(x.name) + '</b> <span class="mut">' + x.n + "</span>"; } },
     { h: "Score", v: function (x) { return x.score; }, r: function (x) { return x.score + ' <span class="mut">was ' + x.wasScore + "</span>"; } }, { h: "Today", v: function (x) { return x.r1d; }, r: function (x) { return pc(x.r1d, 2); } }, { h: "Stocks up", v: function (x) { return x.live ? x.up / x.live : null; }, r: function (x) { return x.up + " of " + x.live; } },
     { h: "1W", v: function (x) { return x.r1w; }, r: function (x) { return pc(x.r1w); } }, { h: "1M", v: function (x) { return x.r1m; }, r: function (x) { return pc(x.r1m); } }, { h: "3M", v: function (x) { return x.r3m; }, r: function (x) { return pc(x.r3m); } }, { h: "% > 50D", v: function (x) { return x.p50; }, r: function (x) { return f(x.p50, 0) + "%"; } }], out.sectors, 0);
+  bars();
 }
 function setups() { if (!out || !out.fresh) return; var a = out.setups, act = a.filter(function (x) { return x.st !== "Waiting" && x.st !== "Stop level hit"; }), n = a.filter(function (x) { return x.st === "Broke out"; }).length, fr = D.brief && D.brief.frame;
   $("suN").textContent = n + " broke out";
@@ -95,9 +96,51 @@ function movers() { if (!out || !out.fresh) return; var c = $("mvCap").value, a 
 function watch() { if (!out || !out.fresh) return; var w = K.store("asd_watch") || [], at = {}; D.stocks.forEach(function (a) { at[a[0]] = a; });
   put("tWL", list, w.map(function (s) { return at[s] ? row(at[s]) : out.stocks[s] ? row([s, "", "", 0, 0, 0, 0, 0, null]) : null; }).filter(Boolean), null, "Nothing here yet. Tap ☆ next to a stock."); }
 
+// Copy bar at the bottom of every section: all names at one go, in the form TradingView's watchlist accepts
+function tvSym(s) { return "NSE:" + s.replace(/-/g, "_"); }   // TradingView writes BAJAJ-AUTO as BAJAJ_AUTO, but keeps M&M
+function shown(id) { return [].map.call(document.querySelectorAll("#" + id + " [data-star]"), function (b) { return b.getAttribute("data-star"); }); }   // in the order on screen
+function names(a) { return a.sort(function (x, y) { return y.r - x.r; }).map(function (x) { return x.s; }); }
+function anyStock(fn) { return names(Object.keys(out.stocks).map(function (s) { return out.stocks[s]; }).filter(fn)); }
+function trad(fn, sec) { return names(D.stocks.filter(function (a) { return !sec || sec.indexOf(a[2]) >= 0; }).map(function (a) { return out.stocks[a[0]]; }).filter(function (x) { return x && fn(x); })); }
+var BR = [["52-week highs", function () { return trad(function (x) { return x.hi[2]; }); }], ["6-month highs", function () { return trad(function (x) { return x.hi[1]; }); }], ["1-month highs", function () { return trad(function (x) { return x.hi[0]; }); }],
+  ["Up 4.5% or more", function () { return anyStock(function (x) { return x.r >= .045; }); }], ["Up 20%+ in 5 days", function () { return anyStock(function (x) { return x.r5 >= .2; }); }],
+  ["Down 4.5% or more", function () { return anyStock(function (x) { return x.r <= -.045; }).reverse(); }], ["Down 20%+ in 5 days", function () { return anyStock(function (x) { return x.r5 != null && x.r5 <= -.2; }).reverse(); }],
+  ["1-month lows", function () { return trad(function (x) { return x.lo[0]; }).reverse(); }], ["6-month lows", function () { return trad(function (x) { return x.lo[1]; }).reverse(); }], ["52-week lows", function () { return trad(function (x) { return x.lo[2]; }).reverse(); }]];
+function secOpts() { return ["Top 3 sectors", "Top 5 sectors"].concat(out.sectors.map(function (x) { return x.name; }).sort()); }
+var BARS = [
+  { at: "tiles", opts: function () { return BR.map(function (x) { return x[0]; }); }, label: "Stocks:", list: function (o) { return BR.filter(function (x) { return x[0] === o; })[0][1](); }, name: function (o) { return o; } },
+  { at: "tSU", list: function () { return shown("tSU"); }, name: function () { return su === "all" ? "All setups" : "Setups moving"; } },
+  { at: "tSE", opts: secOpts, label: "Stocks in", list: function (o) { var m = /^Top (\d) sectors$/.exec(o); return trad(function () { return true; }, m ? out.sectors.slice(0, +m[1]).map(function (x) { return x.name; }) : [o]); }, name: function (o) { return o; } },
+  { at: "tMV", list: function () { return shown("tMV"); }, name: function () { return { up: "Gainers", dn: "Losers", vol: "Unusual volume", val: "Most traded" }[mv] + ($("mvCap").value ? " " + $("mvCap").value : ""); } },
+  { at: "tWL", list: function () { return shown("tWL").concat(K.store("asd_watch") || []); }, name: function () { return "Watchlist"; } }];
+function uniq(a) { return a.filter(function (s, i) { return a.indexOf(s) === i; }); }
+function copy(t) {
+  function old() { var a = document.createElement("textarea"), ok = false; a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); if (!ok) throw new Error("copy"); }
+  return navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(t).catch(old) : new Promise(function (r) { old(); r(); });
+}
+function bars() {
+  if (!out || !out.fresh) return;
+  BARS.forEach(function (b) {
+    if (!b.el) {
+      b.el = document.createElement("div"); b.el.className = "cpbar";
+      b.el.innerHTML = (b.opts ? '<label class="note">' + b.label + " <select>" + b.opts().map(function (o) { return "<option>" + esc(o) + "</option>"; }).join("") + "</select></label>" : "") +
+        '<button class="btn" type="button"></button><button class="btn" type="button" style="background:var(--card)" title="A file for TradingView’s “Import list”">Save as file</button><span class="note" role="status"></span>';
+      $(b.at).closest("section").appendChild(b.el);
+      var x = b.el.querySelectorAll("button"), msg = b.el.querySelector("[role=status]"), sel = b.sel = b.el.querySelector("select"); b.cp = x[0]; b.sv = x[1];
+      b.get = function () { return uniq(b.list(sel && sel.value)).map(tvSym); };
+      var tell = function (h) { msg.innerHTML = h; clearTimeout(b.t); b.t = setTimeout(function () { msg.textContent = ""; }, 20000); }, many = function (n) { return n + (n === 1 ? " name" : " names"); };
+      if (sel) sel.onchange = function () { msg.textContent = ""; bars(); };
+      b.cp.onclick = function () { var a = b.get(); copy(a.join(",")).then(function () { tell("<b>" + many(a.length) + " copied.</b> In your TradingView watchlist press <b>+</b>, paste, then press Enter."); }, function () { tell("This browser blocked copying. Use “Save as file” instead."); }); };
+      b.sv.onclick = function () { var a = b.get(), l = document.createElement("a"), u = URL.createObjectURL(new Blob([a.join(",")], { type: "text/plain" })); l.href = u; l.download = (b.name(sel && sel.value) + " " + K.day(out.day)).replace(/[^\w .-]+/g, " ").replace(/ +/g, " ") + ".txt"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+        tell("<b>" + many(a.length) + " saved.</b> In TradingView click the watchlist’s name, choose <b>Import list…</b> and pick this file."); };
+    }
+    var n = b.get().length; b.cp.textContent = n ? "Copy all " + n + " for TradingView" : "Nothing to copy"; b.cp.disabled = b.sv.disabled = !n; b.cp.style.opacity = b.sv.style.opacity = n ? "" : ".5";
+  });
+}
+
 function seg(id, fn) { document.querySelectorAll("#" + id + " button").forEach(function (b) { b.onclick = function () { document.querySelectorAll("#" + id + " button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); fn(b.dataset.v); }; }); }
-seg("suSel", function (v) { su = v; setups(); }); seg("mvSel", function (v) { mv = v; T.tMV = null; movers(); }); $("mvCap").onchange = movers;
-document.addEventListener("click", function (e) { if (e.target.closest("[data-star]")) setTimeout(watch, 0); });
+seg("suSel", function (v) { su = v; setups(); bars(); }); seg("mvSel", function (v) { mv = v; T.tMV = null; movers(); bars(); }); $("mvCap").onchange = function () { movers(); bars(); };
+document.addEventListener("click", function (e) { if (e.target.closest("[data-star]")) setTimeout(function () { watch(); bars(); }, 0); });
 $("tokForm").onsubmit = function (e) { e.preventDefault(); var v = $("tok").value.trim().replace(/^Bearer\s+/i, ""); $("tok").value = ""; if (!v) return; if (!/^[\x21-\x7e]+$/.test(v)) return ask("That doesn’t look like a token. Copy it again with the copy icon in Upstox."); if (!setTok(v)) return ask("This browser is blocking storage for the site, so the token can’t be kept."); if (base) begin(); };
 $("pause").onclick = function () { paused = !paused; this.textContent = paused ? "Resume" : "Pause"; if (paused) { clearTimeout(timer); say("Paused", "", lastOk ? "prices from " + clock(lastOk) : ""); } else loop(); };
 $("off").onclick = function () { setTok(""); stop(); ask(); };
