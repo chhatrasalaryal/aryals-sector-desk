@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23fff0b5' stroke='%2318181b' stroke-width='2'/><path d='M7 22l6-7 5 4 7-9' stroke='%2318181b' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div class="wrap wide" id="top">
@@ -19,23 +19,24 @@
 <div id="ipoStrip"></div>
 <div class="desk2">
 <aside class="card wl" id="all" aria-label="All sectors" hidden><div class="wlh"><b>Sectors</b><span class="mut" id="allN"></span></div>
+<div class="wls" id="allS"></div>
 <div class="wlb" id="allB"><table id="allL"></table></div></aside>
 <main id="main" hidden class="grid">
 <section class="card"><a class="wlback" href="#all">↑ All sectors</a><div class="skhead" id="hd"></div><div class="tiles" id="tl"></div></section>
-<section class="card"><h2>Why it’s moving</h2><div class="fag" id="fag"></div></section>
+<section class="card"><h2>Why it’s moving <span class="cnt lc" hidden>at the last close</span></h2><div class="fag" id="fag"></div></section>
 <section class="card"><h2>Rank over the last 60 sessions</h2><p class="sub">No. 1 is the strongest sector. Pick up to 5 others to compare.</p><div class="chips" id="cmp"></div><svg class="chart" id="cK" role="img" aria-label="Sector rank by day"></svg></section>
-<section class="card"><h2>Stocks in this sector <span class="cnt" id="mN"></span></h2><p class="sub">Click a heading to sort. Tap a symbol for its full check.</p><div class="tw"><table id="tM"></table></div>
+<section class="card"><h2>Stocks in this sector <span class="cnt" id="mN"></span></h2><p class="sub">Click a heading to sort. Tap a symbol for its full check.<span class="lc" hidden> Close, 1D and 1W are live; the rest is from the last close.</span></p><div class="tw"><table id="tM"></table></div>
 <p class="note" style="margin:10px 0 4px">TradingView list, strongest first:</p><textarea class="tvl" id="tvl" readonly aria-label="TradingView list"></textarea> <button class="btn" id="cp">Copy</button></section>
 </main>
 </div>
-<footer>For your own analysis. Rules, not recommendations. Data: Yahoo Finance (end of day prices, company numbers), NSE (delivery, deals, results dates, surveillance lists).</footer>
+<footer>For your own analysis. Rules, not recommendations. Data: Yahoo Finance (end of day prices, company numbers), Upstox through your own account (live prices), NSE (delivery, deals, results dates, surveillance lists).</footer>
 </div>
 <div class="tip" id="tip"></div>
-<script src="refresh.js"></script><script src="ipo-core.js"></script><script src="desk.js"></script>
+<script src="refresh.js"></script><script src="ipo-core.js"></script><script src="desk.js"></script><script src="live-core.js"></script><script src="live-feed.js"></script>
 <script>
 (function(){
 "use strict";
-var K=Desk,$=K.$,esc=K.esc,f=K.f,pc=K.pc,D,ST,FL,cur,cmp=null;
+var K=Desk,$=K.$,esc=K.esc,f=K.f,pc=K.pc,D,ST,FL,cur,cmp=null,out=null,LS={},curM=[],TM=null,mvs="";
 function pct(a,fn){return a.length?a.filter(fn).length/a.length*100:null}
 function med(a){a=a.filter(function(x){return x!=null}).sort(function(x,y){return x-y});return a.length?a[Math.floor(a.length/2)]:null}
 function show(n){var S=D.sectors.filter(function(x){return x.name===n})[0];if(!S)S=D.sectors[0];n=S.name;cur=n;document.title=n+" · Sector check";$("main").hidden=false;
@@ -44,7 +45,7 @@ function show(n){var S=D.sectors.filter(function(x){return x.name===n})[0];if(!S
  var nf=D.indices.filter(function(x){return x.name==="Nifty 500"})[0]||{},ew=D.indices[D.indices.length-1],buy=pct(M,function(m){return m.x.fp>=65}),sell=pct(M,function(m){return m.x.fp!=null&&m.x.fp<=35}),beat=pct(M,function(m){return m.r1m>S.r1m}),hi=pct(M,function(m){return m.pfh>=-5}),l5=M.filter(function(m){return m.x.vr>=2});
  $("hd").innerHTML='<div><h2 class="skn">'+esc(n)+'</h2><div class="mut">No. '+S.rank+" of "+D.sectors.length+" · score "+S.score+" · "+S.n+' tradable stocks</div></div>'+(q?'<span class="zone '+K.QC[q]+'">'+q+"</span>":"");
  function step(k){var v=mv(k);return v==null?"–":v===0?"Same":'<span class="'+(v>0?"up":"dn")+'">'+(v>0?"▲":"▼")+" "+Math.abs(v)+"</span>"}
- $("tl").innerHTML=[[pc(S.r1d),"1 day"],[pc(S.r1w),"1 week"],[pc(S.r1m),"1 month"],[pc(S.r3m),"3 months"],[step(5),"places, 5 sessions"],[step(20),"places, 20 sessions"]].map(function(t){return'<div class="tile"><b>'+t[0]+"</b><span>"+t[1]+"</span></div>"}).join("");
+ mvs='<div class="tile"><b>'+step(5)+"</b><span>places, 5 sessions</span></div><div class=\"tile\"><b>"+step(20)+"</b><span>places, 20 sessions</span></div>";curM=M;
  var g=[],r=[];function put(ok,bad,t){if(ok)g.push(t);else if(bad)r.push(t)}
  if(nf.r1m!=null){var d=S.r1m-nf.r1m;put(d>1,d<-1,"Average stock is "+(d>0?"ahead of":"behind")+" the Nifty 500 by "+f(Math.abs(d),1)+" points over 1 month.")}
  put(mv(20)>=3,mv(20)<=-3,(mv(20)>0?"Climbed ":"Dropped ")+Math.abs(mv(20))+" places in 20 sessions.");
@@ -58,20 +59,30 @@ function show(n){var S=D.sectors.filter(function(x){return x.name===n})[0];if(!S
  function ul(t,a,c,e){return'<div class="fb '+c+'"><h3>'+t+"</h3><ul>"+(a.length?a:[e]).map(function(z){return"<li>"+z+"</li>"}).join("")+"</ul></div>"}
  $("fag").innerHTML=ul("Signs of strength",g,"t-good","None right now.")+ul("Signs of weakness",r,"t-bad","None right now.");
  $("mN").textContent=M.length;var up={};D.daily.concat(D.weekly).forEach(function(z){(up[z.s]=up[z.s]||[]).push(z.setup)});
- K.table($("tM"),[{h:"",r:function(m){return K.star(m.s)}},{h:"Stock",l:1,v:function(m){return m.s},r:function(m){var fl=(FL&&FL.flags&&FL.flags.by[m.s])||[];return"<b>"+K.stock(m.s)+'</b><div class="note">'+esc(m.name).slice(0,30)+"</div>"+(fl.length?'<span class="vd bt-r">'+fl.map(esc).join(", ")+"</span>":"")}},{h:"RS",v:function(m){return m.rs},r:function(m){return"<b>"+m.rs+"</b>"}},
+ tiles();freshen();TM=K.table($("tM"),[{h:"",r:function(m){return K.star(m.s)}},{h:"Stock",l:1,v:function(m){return m.s},r:function(m){var fl=(FL&&FL.flags&&FL.flags.by[m.s])||[];return"<b>"+K.stock(m.s)+'</b><div class="note">'+esc(m.name).slice(0,30)+"</div>"+(fl.length?'<span class="vd bt-r">'+fl.map(esc).join(", ")+"</span>":"")}},{h:"RS",v:function(m){return m.rs},r:function(m){return"<b>"+m.rs+"</b>"}},
   {h:"Close",v:function(m){return m.c},r:function(m){return f(m.c)}},{h:"1D",v:function(m){return m.r1d},r:function(m){return pc(m.r1d)}},{h:"1W",v:function(m){return m.r1w},r:function(m){return pc(m.r1w)}},{h:"1M",v:function(m){return m.r1m},r:function(m){return pc(m.r1m)}},{h:"3M",v:function(m){return m.r3m},r:function(m){return pc(m.r3m)}},
   {h:"From high",v:function(m){return m.pfh},r:function(m){return pc(m.pfh)}},{h:"Volume",v:function(m){return m.x.vr},r:function(m){return m.x.vr==null?"–":f(m.x.vr,1)+"×"}},{h:"Who’s in control",l:1,v:function(m){return m.x.fp},r:function(m){var w=K.who(m.x.fp);return w?'<span class="vd '+w.c+'">'+w.t+"</span>":"–"}},{h:"₹ Cr a day",v:function(m){return m.x.tv},r:function(m){return f(m.x.tv,0)}},{h:"Setups",l:1,r:function(m){return esc((up[m.s]||[]).join(", "))}}],M);
  $("tvl").value=M.map(function(m){return"NSE:"+m.s.replace(/-/g,"_")}).join(",");
  glance();
  if(!cmp)cmp=D.sectors.slice(0,3).map(function(x){return x.name});ranks()}
+function val(x,k){var l=LS[x.name];return l&&k!=="name"?l[k]:x[k]}
+function tiles(){var S=D.sectors.filter(function(x){return x.name===cur})[0];$("tl").innerHTML=[["r1d",out?"today":"1 day"],["r1w","1 week"],["r1m","1 month"],["r3m","3 months"]].map(function(t){return'<div class="tile"><b>'+pc(val(S,t[0]),out&&t[0]==="r1d"?2:1)+"</b><span>"+t[1]+"</span></div>"}).join("")+mvs}
+function freshen(){if(out)curM.forEach(function(m){var q=out.stocks[m.s];if(q){m.c=q.p;m.r1d=q.r*100;if(q.r5!=null)m.r1w=q.r5*100}})}
+// new prices: redraw, but never between a press and its click
+var held=false,due=false,rel;function redraw(){if(held){due=true;return}due=false;var a=document.activeElement,t=a&&$("allL").contains(a)?(a.getAttribute("data-k")?'[data-k="'+a.getAttribute("data-k")+'"]':a.closest("tr")&&'tr[data-n="'+CSS.escape(a.closest("tr").getAttribute("data-n"))+'"] a'):null;
+ glance();tiles();freshen();TM.set(curM);if(t&&(a=$("allL").querySelector(t)))a.focus({preventScroll:true})}
+document.addEventListener("pointerdown",function(){clearTimeout(rel);held=true});["pointerup","pointercancel"].forEach(function(n){document.addEventListener(n,function(){clearTimeout(rel);rel=setTimeout(function(){held=false;if(due)redraw()},300)})});
+function state(n,ms){var at=ms?new Date(ms).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",second:"2-digit"}):"",cl="Close of "+(out?K.day(out.day,1):esc(D.meta.as_of)),go=' · <a href="live.html">';
+ $("allS").innerHTML='<div><span class="dot'+(n==="on"?" on":n==="retry"||n==="expired"?" bad":"")+'"></span>'+(n==="on"?"<b>Live</b> "+at:n==="retry"?"Can’t reach Upstox, trying again."+(out&&ms?" Prices from "+at:" "+cl):n==="expired"?cl+go+"Reconnect Upstox</a>":n==="off"?cl+go+"Connect live prices</a>":cl)+"</div>"+(out&&out.stale?'<div class="mut">1D is right. 1W, 1M and 3M are a session behind until the next daily update.</div>':"")}
+function goLive(){state(ASD_FEED.tok()?"closed":"off");if(!ASD_FEED.tok())return;K.chart("_live.json").then(function(b){ASD_FEED.start({D:D,base:b,state:state,draw:function(o){out=o;LS={};o.sectors.forEach(function(x){if(x.live)LS[x.name]=x});document.querySelectorAll(".lc").forEach(function(e){e.hidden=false});redraw()}})}).catch(function(){state("retry")})}
 function ranks(){var H=D.rank_hist;if(!H)return;var o=cmp.filter(function(x){return x!==cur}).slice(0,5);$("cmp").innerHTML=D.sectors.slice(0,20).concat(D.sectors.slice(20).filter(function(x){return o.indexOf(x.name)>=0})).filter(function(x){return x.name!==cur}).map(function(x){var on=o.indexOf(x.name)>=0;return'<button data-c="'+esc(x.name)+'" aria-pressed="'+on+'">'+esc(x.name)+"</button>"}).join("");
  K.lines($("cK"),H.d,[cur].concat(o).map(function(k){return{n:k,v:H.r[k]}}),{rank:1,h:320,pad:200})}
 $("cmp").onclick=function(e){var b=e.target.closest("button");if(!b)return;var n=b.getAttribute("data-c"),i;cmp=cmp.filter(function(x){return x!==cur});i=cmp.indexOf(n);if(i>=0)cmp.splice(i,1);else{cmp.push(n);if(cmp.length>5)cmp.shift()}ranks()};
 // watchlist of every sector; click a heading to sort by it
 var WC=[["name","Sector"],["r1d","1D"],["r1w","1W"],["r1m","1M"],["r3m","3M"]],gl=K.store("asd_glance")||{};if(!WC.some(function(c){return c[0]===gl.k}))gl.k="r1d";if(gl.d!==1)gl.d=-1;
-function glance(){var k=gl.k,L=D.sectors.slice().sort(function(a,b){var x=a[k],y=b[k];if(x==null)return y==null?0:1;if(y==null)return-1;return(x>y?1:x<y?-1:0)*gl.d||a.rank-b.rank}),p=k==="name"?"r1d":k;
- $("allN").innerHTML='<span class="up">▲ '+L.filter(function(x){return x[p]>0}).length+'</span> &nbsp;<span class="dn">▼ '+L.filter(function(x){return x[p]<0}).length+"</span>";
- $("allL").innerHTML="<thead><tr>"+WC.map(function(c){var on=c[0]===k;return'<th scope="col"'+(on?' aria-sort="'+(gl.d>0?"ascending":"descending")+'"':"")+'><button data-k="'+c[0]+'">'+c[1]+(on?(gl.d>0?" ▲":" ▼"):"")+"</button></th>"}).join("")+"</tr></thead><tbody>"+L.map(function(x){return'<tr data-n="'+esc(x.name)+'"'+(x.name===cur?' class="on"':"")+">"+WC.map(function(c){var v=x[c[0]];return c[0]==="name"?'<td title="'+esc(v)+'"><a href="sector.html?n='+encodeURIComponent(v)+'"'+(v===cur?' aria-current="true"':"")+">"+esc(v.replace("Drug Manufacturers - ","Drugs - "))+"</a></td>":'<td class="'+(c[0]===k?"by":"")+'">'+pc(v)+"</td>"}).join("")+"</tr>"}).join("")+"</tbody>";$("all").hidden=false}
+function glance(){var k=gl.k,L=D.sectors.slice().sort(function(a,b){var x=val(a,k),y=val(b,k);if(x==null)return y==null?0:1;if(y==null)return-1;return(x>y?1:x<y?-1:0)*gl.d||a.rank-b.rank}),p=k==="name"?"r1d":k;
+ $("allN").innerHTML='<span class="up">▲ '+L.filter(function(x){return val(x,p)>0}).length+'</span> &nbsp;<span class="dn">▼ '+L.filter(function(x){return val(x,p)<0}).length+"</span>";
+ $("allL").innerHTML="<thead><tr>"+WC.map(function(c){var on=c[0]===k;return'<th scope="col"'+(on?' aria-sort="'+(gl.d>0?"ascending":"descending")+'"':"")+'><button data-k="'+c[0]+'">'+c[1]+(on?(gl.d>0?" ▲":" ▼"):"")+"</button></th>"}).join("")+"</tr></thead><tbody>"+L.map(function(x){return'<tr data-n="'+esc(x.name)+'"'+(x.name===cur?' class="on"':"")+">"+WC.map(function(c){var v=val(x,c[0]);return c[0]==="name"?'<td title="'+esc(v)+'"><a href="sector.html?n='+encodeURIComponent(v)+'"'+(v===cur?' aria-current="true"':"")+">"+esc(v.replace("Drug Manufacturers - ","Drugs - "))+"</a></td>":'<td class="'+(c[0]===k?"by":"")+'">'+pc(v,out&&c[0]==="r1d"?2:1)+"</td>"}).join("")+"</tr>"}).join("")+"</tbody>";$("all").hidden=false}
 function small(){return matchMedia("(max-width:980px)").matches}
 function toRow(){var t=$("allL").querySelector("tr.on"),b=$("allB");if(t)b.scrollTop=t.offsetTop-b.clientHeight/2}
 $("allL").onclick=function(e){var h=e.target.closest("th button"),t=e.target.closest("tr[data-n]");
@@ -80,7 +91,7 @@ $("allL").onclick=function(e){var h=e.target.closest("th button"),t=e.target.clo
 window.addEventListener("popstate",function(){show(K.param("n"))});
 $("cp").onclick=function(){var x=$("tvl"),o=this;x.select();(navigator.clipboard?navigator.clipboard.writeText(x.value):Promise.reject()).catch(function(){document.execCommand("copy")});o.textContent="Copied";setTimeout(function(){o.textContent="Copy"},1200)};
 Promise.all(["data.json","stocks.json","flows.json"].map(K.load)).then(function(a){D=a[0];ST=K.rows(a[1]);FL=a[2];if(!D)throw new Error("data.json");$("meta").innerHTML="Data as of <b>"+esc(D.meta.as_of)+"</b> · "+D.sectors.length+" sectors";
- show(K.param("n"));if(K.param("n")){toRow();if(small()&&!location.hash)$("main").scrollIntoView()}}).catch(function(e){$("meta").textContent="Could not load this page: "+e.message});
+ show(K.param("n"));goLive();if(K.param("n")){toRow();if(small()&&!location.hash)$("main").scrollIntoView()}}).catch(function(e){$("meta").textContent="Could not load this page: "+e.message});
 })();
 </script>
 </body>
