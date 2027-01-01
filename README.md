@@ -51,6 +51,9 @@ Brought over from the Money-Movement (Streamlit) app. Open any stock with the sm
 
 The main page also has Rank history, Today's movers, India VIX and warnings on setups; Money & risk has "Who's in control".
 
+## Blank closes
+Late in the evening Yahoo often has the newest close for only a few stocks. `scripts/nse_fill.py` fills those blanks from NSE's own end-of-day files before the site is built.
+
 ## Live index strip (top of every page)
 `docs/tape.js` shows Indian indices, USD/INR, crude oil, gold and world indices from Upstox, every 15 seconds, in a browser that has the Live page's token. A green dot means the market traded in the last few minutes; otherwise the time or date of the last trade is shown. Click one for its TradingView chart. "Hide" puts the strip away on every page (remembered in the browser, nothing is fetched meanwhile). USD/INR, crude and gold are the most traded futures contract; `scripts/tape_keys.py` (in the "Flows and IPOs" workflow) keeps the contract codes in `docs/tape.json`. Upstox's own `GLOBAL_INDICATOR` codes (USD/INR spot, Brent, WTI) are listed but its API refuses them.
 

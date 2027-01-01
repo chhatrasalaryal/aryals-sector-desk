@@ -252,6 +252,12 @@ def load_all():
         raise SystemExit("Could not download the NSE stock list and no saved copy exists.")
     symbols = sorted(universe)
     prices = download_with_retry(symbols)
+    indices = download_indices()
+    try:
+        import nse_fill
+        prices, indices = nse_fill.fill(prices, indices)
+    except Exception as e:      # an extra: the completeness check in build.py still decides whether to publish
+        print("::warning::not filled from NSE:", repr(e))
     # only look up finer industries for stocks that actually trade
     c = prices["Close"]
     liquid = [s for s in c.columns if c[s].notna().sum() > 60]
@@ -261,7 +267,6 @@ def load_all():
     sectors = {}
     for s in symbols:
         sectors[s] = (overrides.get(s) or yind.get(s) or nse_ind.get(s) or "Other").strip()
-    indices = download_indices()
     vix = indices.pop("India VIX", None)     # a fear gauge, not an index to rank
     return {"names": universe, "sectors": sectors, "prices": prices, "indices": indices, "vix": vix,
             "segments": segs, "listed": LISTED}
