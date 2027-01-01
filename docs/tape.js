@@ -19,16 +19,24 @@ function num(x, d) { return Number(x).toLocaleString("en-IN", { minimumFractionD
 function ist(ms, o) { o.timeZone = "Asia/Kolkata"; return new Date(ms).toLocaleString("en-IN", o); }
 
 var css = document.createElement("style");
-css.textContent = ".tape{position:sticky;top:0;z-index:15;background:var(--card);border-bottom:1px solid var(--edge)}.tapei{max-width:1500px;margin:0 auto;padding:3px 10px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}" +
+css.textContent = ".tape{position:sticky;top:0;z-index:15;background:var(--card);border-bottom:1px solid var(--edge)}.tapeo{max-width:1500px;margin:0 auto;display:flex;align-items:stretch}.tapei{flex:1;min-width:0;padding:3px 4px 3px 10px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}" +
   ".tc{padding:3px 6px;border-left:1px solid var(--line);min-width:0;line-height:1.3;white-space:nowrap}.tc:nth-child(8n+1){border-left:0}a.tc{color:inherit;text-decoration:none;border-radius:4px}a.tc:hover{background:var(--hover)}a.tc:hover .tn span{text-decoration:underline}a.tc:focus-visible{outline-offset:-3px}.tn{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--ink2);overflow:hidden}.tn small{font-size:10.5px;font-weight:500;margin-left:auto}" +
   ".tn i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--good)}.tv{display:flex;justify-content:space-between;gap:4px;font-size:13px;font-variant-numeric:tabular-nums}.tv b{font-weight:700}.tv span{font-size:12px;font-weight:600}" +
+  ".tapeb{flex:none;align-self:center;margin:0 8px 0 2px;padding:5px 6px;border:1px solid var(--line);border-radius:7px;background:none;color:var(--ink);font:600 12px var(--sans);cursor:pointer;white-space:nowrap}.tapeb:hover{background:var(--hover)}.tapeb:focus-visible{outline:3px solid var(--blue);outline-offset:1px}" +
+  ".tape.off{position:absolute;left:50%;transform:translateX(-50%);border:0;background:none}.tape.off .tapei{display:none}.tape.off .tapeb{margin:0;padding:1px 12px 2px;background:var(--y);border:1px solid var(--edge);border-top:0;border-radius:0 0 8px 8px}" +
   ".tapem{grid-column:1/-1;padding:3px 8px;font-size:12.5px}html{scroll-padding-top:calc(var(--tape,0px) + 8px)}" +
-  "@media(max-width:900px){.tapei{display:flex;overflow-x:auto;scrollbar-width:none;padding:3px 6px}.tapei::-webkit-scrollbar{display:none}.tc{flex:0 0 auto;min-width:118px}.tc:nth-child(8n+1){border-left:1px solid var(--line)}.tc:first-child{border-left:0}.tapem{order:-1;flex:0 0 auto}}";
+  "@media(max-width:1100px){.tc{padding:3px 4px}}@media(max-width:900px){.tape.off{position:static;transform:none}.tape.off .tapeo{justify-content:center}.tapei{display:flex;overflow-x:auto;scrollbar-width:none;padding:3px 6px}.tapei::-webkit-scrollbar{display:none}.tc{flex:0 0 auto;min-width:118px}.tc:nth-child(8n+1){border-left:1px solid var(--line)}.tc:first-child{border-left:0}.tapem{order:-1;flex:0 0 auto}}";
 document.head.appendChild(css);
 var bar = document.createElement("div"), box = document.createElement("div");
-bar.className = "tape"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Live indices"); box.className = "tapei"; bar.appendChild(box);
+bar.className = "tape"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Live indices"); box.className = "tapei";
+// hide or show; the choice is remembered for every page, and nothing is fetched while hidden
+var off = get("asd_tape_off") === "1", row = document.createElement("div"), btn = document.createElement("button");
+row.className = "tapeo"; btn.className = "tapeb"; btn.type = "button"; row.appendChild(box); row.appendChild(btn); bar.appendChild(row);
+function shut() { bar.classList.toggle("off", off); btn.textContent = off ? "Show indices ▾" : "Hide ▴"; btn.title = off ? "Show live indices" : "Hide live indices on every page"; btn.setAttribute("aria-expanded", String(!off)); size(); }
+btn.onclick = function () { off = !off; try { localStorage.setItem("asd_tape_off", off ? "1" : ""); } catch (e) {} shut(); if (!off) again(); };
+window.addEventListener("storage", function (e) { if (e.key !== "asd_tape_off") return; off = e.newValue === "1"; shut(); if (!off) again(); });
 document.body.insertBefore(bar, document.body.firstChild);
-function size() { document.documentElement.style.setProperty("--tape", bar.offsetHeight + "px"); }
+function size() { document.documentElement.style.setProperty("--tape", (off ? 0 : bar.offsetHeight) + "px"); }
 if (window.ResizeObserver) new ResizeObserver(size).observe(bar);
 
 function cell(it, q) {
@@ -48,7 +56,7 @@ function ask(t) { box.innerHTML = '<div class="tapem">' + t + "</div>"; size(); 
 
 function plan(ms) { clearTimeout(timer); timer = setTimeout(loop, ms); }
 function loop() {
-  clearTimeout(timer); if (busy || document.hidden) return;
+  clearTimeout(timer); if (busy || off || document.hidden) return;
   var tok = get("asd_upstox_token"); if (!tok) { ask('Live Nifty, Sensex, Bank Nifty, rupee, crude, gold and world indices show here. <a href="live.html">Connect Upstox</a>'); plan(5000); return; }
   busy = true; var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 20000);
   (FUT ? Promise.resolve(FUT) : fetch("tape.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })).then(function (f) { FUT = f;
@@ -67,8 +75,9 @@ function loop() {
     draw("Can’t reach Upstox, trying again." + (last ? " Prices from " + ist(last.at, { hour: "numeric", minute: "2-digit" }) + "." : "")); plan((e.status === 429 ? 120 : Math.min(120, 15 * Math.pow(2, fails - 1))) * 1000);
   }).finally(function () { clearTimeout(t); });
 }
-document.addEventListener("visibilitychange", function () { if (!document.hidden && (!last || Date.now() - last.at > 10000)) plan(fails ? 5000 : 0); });
+function again() { if (!last || Date.now() - last.at > 10000) plan(fails ? 5000 : 0); else plan(10000); }
+document.addEventListener("visibilitychange", function () { if (!document.hidden && !off) again(); });
 try { last = JSON.parse(get("asd_tape")) || null; if (!last || !last.q) last = null; } catch (e) { last = null; }
-if (get("asd_upstox_token")) draw();
+shut(); if (get("asd_upstox_token")) draw();
 loop();
 })();
