@@ -156,3 +156,12 @@ table.kv td{white-space:normal;vertical-align:top}table.kv td:last-child{white-s
 
 /* a stock name and its chart button stay on one line */
 .tkr{white-space:nowrap}
+
+/* Sector check: every sector's move in one list */
+.glance{columns:3;column-gap:22px}
+.glance a{display:grid;grid-template-columns:minmax(0,1fr) 56px 54px;gap:8px;align-items:center;padding:3px 6px;border-bottom:1px solid var(--line);font-size:13px;text-decoration:none;break-inside:avoid}
+.glance a:hover{background:var(--hover)}.glance a[aria-current]{background:var(--y);font-weight:700}
+.gn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.gb{position:relative;height:10px}.gb i{position:absolute;top:0;height:10px;min-width:1px;background:var(--good)}.gb i.neg{background:var(--bad)}
+@media(max-width:900px){.glance{columns:2}}
+@media(max-width:600px){.glance{columns:1;max-height:62vh;overflow:auto}.glance a{padding:6px}}

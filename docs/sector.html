@@ -17,7 +17,11 @@
 </header>
 <nav class="topnav" aria-label="Pages"><a href="./">Sectors &amp; setups</a><a href="live.html">Live</a><a href="swing.html">Momentum</a><a href="money.html">Money &amp; risk</a><a href="sector.html" aria-current="page">Sector check</a><a href="stock.html">Stock check</a><a href="ipo.html">IPOs</a></nav>
 <div id="ipoStrip"></div>
-<section class="card" style="margin-bottom:14px"><label>Sector <select id="pick" style="max-width:100%;margin-left:6px"></select></label></section>
+<section class="card" id="all" style="margin-bottom:14px" hidden><h2>All sectors at a glance<span class="sp"></span>
+<span class="seg" id="allT" role="group" aria-label="Period"><button data-v="r1d">1 day</button><button data-v="r1w">1 week</button><button data-v="r1m">1 month</button><button data-v="r3m">3 months</button></span>
+<span class="seg" id="allD" role="group" aria-label="Order"><button data-v="-1">High to low</button><button data-v="1">Low to high</button></span></h2>
+<p class="sub" id="allN"></p><div class="glance" id="allL"></div></section>
+<section class="card" id="picked" style="margin-bottom:14px"><div class="skrow"><label style="max-width:100%">Sector <select id="pick" style="max-width:calc(100% - 6px);margin-left:6px"></select></label><a href="#all">See all sectors</a></div></section>
 <main id="main" hidden class="grid">
 <section class="card"><div class="skhead" id="hd"></div><div class="tiles" id="tl"></div></section>
 <section class="card"><h2>Why it’s moving</h2><div class="fag" id="fag"></div></section>
@@ -59,14 +63,24 @@ function show(n){var S=D.sectors.filter(function(x){return x.name===n})[0];if(!S
   {h:"Close",v:function(m){return m.c},r:function(m){return f(m.c)}},{h:"1D",v:function(m){return m.r1d},r:function(m){return pc(m.r1d)}},{h:"1W",v:function(m){return m.r1w},r:function(m){return pc(m.r1w)}},{h:"1M",v:function(m){return m.r1m},r:function(m){return pc(m.r1m)}},{h:"3M",v:function(m){return m.r3m},r:function(m){return pc(m.r3m)}},
   {h:"From high",v:function(m){return m.pfh},r:function(m){return pc(m.pfh)}},{h:"Volume",v:function(m){return m.x.vr},r:function(m){return m.x.vr==null?"–":f(m.x.vr,1)+"×"}},{h:"Who’s in control",l:1,v:function(m){return m.x.fp},r:function(m){var w=K.who(m.x.fp);return w?'<span class="vd '+w.c+'">'+w.t+"</span>":"–"}},{h:"₹ Cr a day",v:function(m){return m.x.tv},r:function(m){return f(m.x.tv,0)}},{h:"Setups",l:1,r:function(m){return esc((up[m.s]||[]).join(", "))}}],M);
  $("tvl").value=M.map(function(m){return"NSE:"+m.s.replace(/-/g,"_")}).join(",");
+ glance();
  if(!cmp)cmp=D.sectors.slice(0,3).map(function(x){return x.name});ranks()}
 function ranks(){var H=D.rank_hist;if(!H)return;var o=cmp.filter(function(x){return x!==cur}).slice(0,5);$("cmp").innerHTML=D.sectors.slice(0,20).concat(D.sectors.slice(20).filter(function(x){return o.indexOf(x.name)>=0})).filter(function(x){return x.name!==cur}).map(function(x){var on=o.indexOf(x.name)>=0;return'<button data-c="'+esc(x.name)+'" aria-pressed="'+on+'">'+esc(x.name)+"</button>"}).join("");
  K.lines($("cK"),H.d,[cur].concat(o).map(function(k){return{n:k,v:H.r[k]}}),{rank:1,h:320,pad:200})}
 $("cmp").onclick=function(e){var b=e.target.closest("button");if(!b)return;var n=b.getAttribute("data-c"),i;cmp=cmp.filter(function(x){return x!==cur});i=cmp.indexOf(n);if(i>=0)cmp.splice(i,1);else{cmp.push(n);if(cmp.length>5)cmp.shift()}ranks()};
+// every sector's % move in one list
+var gl=K.store("asd_glance")||{};if(["r1d","r1w","r1m","r3m"].indexOf(gl.k)<0)gl.k="r1d";if(gl.d!==1)gl.d=-1;
+function glance(){var k=gl.k,L=D.sectors.slice().sort(function(a,b){var x=a[k],y=b[k];if(x==null)return y==null?0:1;if(y==null)return-1;return(x-y)*gl.d||a.rank-b.rank});
+ var v=L.map(function(x){return x[k]}).filter(function(x){return x!=null}),lo=Math.min.apply(null,v.concat(0)),hi=Math.max.apply(null,v.concat(0)),w=hi-lo||1,up=v.filter(function(x){return x>0}).length,dn=v.filter(function(x){return x<0}).length,nf=D.indices.filter(function(x){return x.name==="Nifty 500"})[0];
+ [["allT",k],["allD",String(gl.d)]].forEach(function(z){$(z[0]).querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v")===z[1])})});
+ $("allN").innerHTML="<b>"+up+" up, "+dn+" down.</b> "+(nf&&nf[k]!=null?"Nifty 500 "+pc(nf[k])+". ":"")+"Click a sector to open it below.";
+ $("allL").innerHTML=L.map(function(x){var y=x[k];return'<a href="sector.html?n='+encodeURIComponent(x.name)+'" data-n="'+esc(x.name)+'" title="'+esc(x.name)+'"'+(x.name===cur?' aria-current="true"':"")+'><span class="gn">'+esc(x.name.replace("Drug Manufacturers - ","Drugs - "))+'</span><span class="gb" aria-hidden="true">'+(y==null?"":'<i class="'+(y<0?"neg":"")+'" style="left:'+(Math.min(y,0)-lo)/w*100+"%;width:"+Math.abs(y)/w*100+'%"></i>')+'</span><span class="gv">'+pc(y)+"</span></a>"}).join("");$("all").hidden=false}
+$("allT").onclick=$("allD").onclick=function(e){var b=e.target.closest("button");if(!b)return;var v=b.getAttribute("data-v");if(this.id==="allT")gl.k=v;else gl.d=+v;K.store("asd_glance",gl);glance()};
+$("allL").onclick=function(e){var a=e.target.closest("a");if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();var n=a.getAttribute("data-n");history.pushState(null,"","?n="+encodeURIComponent(n));show(n);$("picked").scrollIntoView()};
 $("pick").onchange=function(){history.pushState(null,"","?n="+encodeURIComponent(this.value));show(this.value)};window.addEventListener("popstate",function(){show(K.param("n"))});
 $("cp").onclick=function(){var x=$("tvl"),o=this;x.select();(navigator.clipboard?navigator.clipboard.writeText(x.value):Promise.reject()).catch(function(){document.execCommand("copy")});o.textContent="Copied";setTimeout(function(){o.textContent="Copy"},1200)};
 Promise.all(["data.json","stocks.json","flows.json"].map(K.load)).then(function(a){D=a[0];ST=K.rows(a[1]);FL=a[2];if(!D)throw new Error("data.json");$("meta").innerHTML="Data as of <b>"+esc(D.meta.as_of)+"</b> · "+D.sectors.length+" sectors";
- $("pick").innerHTML=D.sectors.map(function(x){return'<option value="'+esc(x.name)+'">'+x.rank+". "+esc(x.name)+"</option>"}).join("");show(K.param("n"))}).catch(function(e){$("meta").textContent="Could not load this page: "+e.message});
+ $("pick").innerHTML=D.sectors.map(function(x){return'<option value="'+esc(x.name)+'">'+x.rank+". "+esc(x.name)+"</option>"}).join("");show(K.param("n"));if(K.param("n")&&!location.hash)$("picked").scrollIntoView()}).catch(function(e){$("meta").textContent="Could not load this page: "+e.message});
 })();
 </script>
 </body>
