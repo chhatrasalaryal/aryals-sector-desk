@@ -2,12 +2,16 @@
    the Live page); it stays in this browser and goes only to api.upstox.com. Contract codes come from tape.json. */
 (function () {
 "use strict";
+// Upstox calls IXIX "US Tech 100", but its level is the Nasdaq Composite's, not the Nasdaq 100's
+var US = "Once the US closes, this is Upstox\u2019s last rate, from about an hour before the close, so it can differ a little from the official close";
 // name, code (or the futures in tape.json), decimals, minutes Upstox runs behind, tooltip
 var ITEMS = [
   ["Nifty 50", "NSE_INDEX|Nifty 50", 0, 0], ["Sensex", "BSE_INDEX|SENSEX", 0, 0], ["Bank Nifty", "NSE_INDEX|Nifty Bank", 0, 0], ["Midcap Nifty", "NSE_INDEX|NIFTY MID SELECT", 0, 0, "Nifty Midcap Select, the one with futures and options"], ["Fin Nifty", "NSE_INDEX|Nifty Fin Service", 0, 0],
   ["USD/INR", "USDINR", 2, 0, "Rupees per dollar, most traded NSE futures contract"], ["Crude oil ₹", "CRUDEOIL", 0, 0, "MCX crude oil, rupees a barrel, most traded futures contract"], ["Gold ₹", "GOLD", 0, 0, "MCX gold, rupees per 10 grams, most traded futures contract"],
-  ["GIFT Nifty", "GLOBAL_INDEX|SGX NIFTY", 0, 2], ["India VIX", "NSE_INDEX|India VIX", 2, 0, "Expected swings in the Nifty. Rising VIX means more fear"], ["Dow Jones", "GLOBAL_INDEX|^DJI", 0, 0], ["S&P 500", "GLOBAL_INDEX|^GSPC", 0, 0], ["US Tech 100", "GLOBAL_INDEX|IXIX", 0, 0],
+  ["GIFT Nifty", "GLOBAL_INDEX|SGX NIFTY", 0, 2], ["India VIX", "NSE_INDEX|India VIX", 2, 0, "Expected swings in the Nifty. Rising VIX means more fear"], ["Dow Jones", "GLOBAL_INDEX|^DJI", 0, 0, US], ["S&P 500", "GLOBAL_INDEX|^GSPC", 0, 0, US], ["Nasdaq", "GLOBAL_INDEX|IXIX", 0, 0, US],
   ["Nikkei", "GLOBAL_INDEX|^N225", 0, 15, "Japan"], ["Hang Seng", "GLOBAL_INDEX|^HSI", 0, 15, "Hong Kong"], ["FTSE 100", "GLOBAL_INDEX|^FTSE", 0, 15, "UK"]];
+// the same thing on TradingView; 1! is the nearest futures contract
+var TV = { "Nifty 50": "NSE:NIFTY", "Sensex": "BSE:SENSEX", "Bank Nifty": "NSE:BANKNIFTY", "Midcap Nifty": "NSE:NIFTY_MID_SELECT", "Fin Nifty": "NSE:CNXFINANCE", "USD/INR": "NSE:USDINR1!", "Crude oil ₹": "MCX:CRUDEOIL1!", "Gold ₹": "MCX:GOLD1!", "GIFT Nifty": "NSEIX:NIFTY1!", "India VIX": "NSE:INDIAVIX", "Dow Jones": "DJ:DJI", "S&P 500": "SP:SPX", "Nasdaq": "NASDAQ:IXIC", "Nikkei": "TVC:NI225", "Hang Seng": "HSI:HSI", "FTSE 100": "FTSE:UKX" };
 var URL = "https://api.upstox.com/v2/market-quote/quotes?instrument_key=", FUT = null, pick = {}, last = null, timer = null, busy = false, fails = 0;
 function get(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -16,25 +20,30 @@ function ist(ms, o) { o.timeZone = "Asia/Kolkata"; return new Date(ms).toLocaleS
 
 var css = document.createElement("style");
 css.textContent = ".tape{position:sticky;top:0;z-index:15;background:var(--card);border-bottom:1px solid var(--edge)}.tapei{max-width:1500px;margin:0 auto;padding:3px 10px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}" +
-  ".tc{padding:3px 6px;border-left:1px solid var(--line);min-width:0;line-height:1.3;white-space:nowrap}.tc:nth-child(8n+1){border-left:0}.tn{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--ink2);overflow:hidden}.tn small{font-size:10.5px;font-weight:500;margin-left:auto}" +
+  ".tc{padding:3px 6px;border-left:1px solid var(--line);min-width:0;line-height:1.3;white-space:nowrap}.tc:nth-child(8n+1){border-left:0}a.tc{color:inherit;text-decoration:none;border-radius:4px}a.tc:hover{background:var(--hover)}a.tc:hover .tn span{text-decoration:underline}a.tc:focus-visible{outline-offset:-3px}.tn{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--ink2);overflow:hidden}.tn small{font-size:10.5px;font-weight:500;margin-left:auto}" +
   ".tn i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--good)}.tv{display:flex;justify-content:space-between;gap:4px;font-size:13px;font-variant-numeric:tabular-nums}.tv b{font-weight:700}.tv span{font-size:12px;font-weight:600}" +
   ".tapem{grid-column:1/-1;padding:3px 8px;font-size:12.5px}html{scroll-padding-top:calc(var(--tape,0px) + 8px)}" +
   "@media(max-width:900px){.tapei{display:flex;overflow-x:auto;scrollbar-width:none;padding:3px 6px}.tapei::-webkit-scrollbar{display:none}.tc{flex:0 0 auto;min-width:118px}.tc:nth-child(8n+1){border-left:1px solid var(--line)}.tc:first-child{border-left:0}.tapem{order:-1;flex:0 0 auto}}";
 document.head.appendChild(css);
 var bar = document.createElement("div"), box = document.createElement("div");
-bar.className = "tape"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Live indices"); box.className = "tapei"; box.tabIndex = 0; bar.appendChild(box);
+bar.className = "tape"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Live indices"); box.className = "tapei"; bar.appendChild(box);
 document.body.insertBefore(bar, document.body.firstChild);
 function size() { document.documentElement.style.setProperty("--tape", bar.offsetHeight + "px"); }
 if (window.ResizeObserver) new ResizeObserver(size).observe(bar);
 
 function cell(it, q) {
-  if (!q) return '<div class="tc"><div class="tn">' + esc(it[0]) + '</div><div class="tv"><b>–</b></div></div>';
+  var a = '<a class="tc" href="https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(TV[it[0]]) + '" target="_blank" rel="noopener" title="';
+  if (!q) return a + 'Open the chart"><div class="tn">' + esc(it[0]) + '</div><div class="tv"><b>–</b></div></a>';
   var now = Date.now(), live = now - q.t < (it[3] + 10) * 60000, was = q.p - q.c, pct = was > 0 ? q.c / was * 100 : 0, up = Math.abs(pct) < .005 ? 0 : pct, day = { day: "numeric", month: "short" }, today = ist(q.t, day) === ist(now, day);
   var tip = (it[4] ? it[4] + ". " : "") + "Change from the last close. Last traded " + ist(q.t, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + " IST" + (it[3] ? ". Upstox sends this one about " + it[3] + " minutes late" : "");
   var good = it[0] === "India VIX" ? -up : up;
-  return '<div class="tc" title="' + esc(tip) + '"><div class="tn">' + (live ? "<i></i>" : "") + "<span>" + esc(it[0]) + "</span>" + (live ? (it[3] > 5 ? "<small>" + it[3] + "m late</small>" : "") : "<small>" + (today ? ist(q.t, { hour: "numeric", minute: "2-digit" }) : ist(q.t, day)) + "</small>") + '</div><div class="tv"><b>' + num(q.p, it[2]) + '</b><span class="' + (good > 0 ? "up" : good < 0 ? "dn" : "mut") + '">' + (up > 0 ? "+" : "") + num(up, 2) + "%</span></div></div>";
+  return a + esc("Open the chart. " + tip) + '"><div class="tn">' + (live ? "<i></i>" : "") + "<span>" + esc(it[0]) + "</span>" + (live ? (it[3] > 5 ? "<small>" + it[3] + "m late</small>" : "") : "<small>" + (today ? ist(q.t, { hour: "numeric", minute: "2-digit" }) : ist(q.t, day)) + "</small>") + '</div><div class="tv"><b>' + num(q.p, it[2]) + '</b><span class="' + (good > 0 ? "up" : good < 0 ? "dn" : "mut") + '">' + (up > 0 ? "+" : "") + num(up, 2) + "%</span></div></a>";
 }
-function draw(msg) { var x = box.scrollLeft; box.innerHTML = (msg ? '<div class="tapem">' + msg + "</div>" : "") + ITEMS.map(function (it) { return cell(it, last && last.q[it[0]]); }).join(""); box.scrollLeft = x; size(); }
+// never redraw between a press and its click, or the click is lost
+var held = false, due = null, rel;
+box.addEventListener("pointerdown", function () { clearTimeout(rel); held = true; });
+["pointerup", "pointercancel"].forEach(function (n) { document.addEventListener(n, function () { clearTimeout(rel); rel = setTimeout(function () { held = false; if (due) { var d = due; due = null; draw(d.m); } }, 300); }); });
+function draw(msg) { if (held) { due = { m: msg }; return; } var x = box.scrollLeft, on = [].indexOf.call(box.querySelectorAll(".tc"), document.activeElement); box.innerHTML = (msg ? '<div class="tapem">' + msg + "</div>" : "") + ITEMS.map(function (it) { return cell(it, last && last.q[it[0]]); }).join(""); box.scrollLeft = x; if (on >= 0) box.querySelectorAll(".tc")[on].focus({ preventScroll: true }); size(); }
 function ask(t) { box.innerHTML = '<div class="tapem">' + t + "</div>"; size(); }
 
 function plan(ms) { clearTimeout(timer); timer = setTimeout(loop, ms); }
