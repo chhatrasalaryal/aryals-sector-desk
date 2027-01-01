@@ -66,5 +66,22 @@
 "Aerospace & Defense",
 "Asset Management"
 ]
+},
+{
+"d": "2027-01-01",
+"frame": "Sit out",
+"passed": 0,
+"mm": 0.09,
+"p20": 28.5,
+"p50": 34.6,
+"top7": [
+"Drug Manufacturers - Specialty & Generic",
+"Drug Manufacturers - General",
+"Auto Parts",
+"Diagnostics & Medical Devices",
+"Textile Manufacturing",
+"Asset Management",
+"Medical Care Facilities"
+]
 }
 ]
