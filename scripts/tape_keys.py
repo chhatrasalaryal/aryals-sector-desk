@@ -1,6 +1,6 @@
 """Upstox's instrument codes for the ticker at the top of every page (docs/tape.js).
 
-Crude oil, gold and silver are futures, so their codes change with every expiry: the next few contracts are kept
+Crude oil, gold, silver and USD/INR are futures, so their codes change with every expiry: the next few contracts are kept
 and the page picks the right one. Writes docs/tape.json. Codes only, never Upstox prices.
 """
 import gzip
@@ -14,7 +14,7 @@ import requests
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "tape.json")
 URL = "https://assets.upstox.com/market-quote/instruments/exchange/%s.json.gz"
-METALS = ("CRUDEOIL", "GOLD", "SILVER", "NATURALGAS")
+FUTS = ("CRUDEOIL", "GOLD", "SILVER", "USDINR")
 
 
 def load(name):
@@ -25,26 +25,23 @@ def load(name):
 
 
 def futures(rows, now):
-    out = {m: [] for m in METALS}
+    """{name: [[code, expiry], ...]}, nearest first. USD/INR futures trade on NSE, the rest on MCX."""
+    out = {m: [] for m in FUTS}
     for x in rows:
         m = x.get("underlying_symbol") or x.get("asset_symbol")
-        if x.get("instrument_type") == "FUT" and m in out and int(x.get("expiry") or 0) > now:
+        if x.get("instrument_type") == "FUT" and m in out and x.get("segment") in ("MCX_FO", "NCD_FO") and int(x.get("expiry") or 0) > now:
             out[m].append([x["instrument_key"], int(x["expiry"])])
     return {m: sorted(v, key=lambda a: a[1])[:4] for m, v in out.items()}
 
 
 def main():
-    glob = {x["instrument_key"]: [x.get("name") or x.get("trading_symbol"), x.get("latency")] for x in load("global")}
-    fut = futures(load("MCX"), time.time() * 1000)
-    idx = sorted(x["instrument_key"] for n in ("NSE", "BSE") for x in load(n) if x.get("segment") in ("NSE_INDEX", "BSE_INDEX"))
-    for k, v in glob.items():
-        print(k, v)
+    fut = futures(load("MCX") + load("NSE"), time.time() * 1000)
     print(json.dumps(fut))
-    print([k for k in idx if any(w in k.upper() for w in ("SENSEX", "NIFTY 50", "BANK", "FIN", "MID", "NEXT", "VIX"))])
-    if not fut["CRUDEOIL"] or not fut["GOLD"]:
-        raise SystemExit("no crude oil or gold contracts in Upstox's MCX list")
+    lost = [m for m in FUTS if not fut[m]]
+    if lost:
+        raise RuntimeError("no contracts found for " + ", ".join(lost))
     with open(OUT, "w") as fh:
-        json.dump({"global": glob, "mcx": fut}, fh, indent=0, sort_keys=True)
+        json.dump(fut, fh, indent=0, sort_keys=True)
 
 
 if __name__ == "__main__":
