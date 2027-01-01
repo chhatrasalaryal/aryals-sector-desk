@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
   push:                          # run once whenever these scripts change
     branches: [main]
-    paths: ["scripts/flows.py", "scripts/ipos.py", "scripts/web.py", ".github/workflows/flows.yml"]
+    paths: ["scripts/flows.py", "scripts/ipos.py", "scripts/web.py", "scripts/tape_keys.py", ".github/workflows/flows.yml"]
 
 permissions:
   contents: write
@@ -33,10 +33,13 @@ jobs:
       - run: pip install -q requests
       - name: Download and build
         run: python scripts/flows.py
+      - name: Ticker codes
+        run: python scripts/tape_keys.py
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/tape.json 2>/dev/null || true
           git add docs/flows.json docs/ipos.json docs/data.json
           git diff --cached --quiet || git commit -m "Flows and IPO update $(TZ=Asia/Kolkata date '+%d %b %Y, %H:%M IST')"
           git pull --rebase -q || true
