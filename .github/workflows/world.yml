@@ -1,0 +1,40 @@
+name: World closes
+
+on:
+  # After each market's close, several tries each: GitHub often delays or drops scheduled runs.
+  schedule:
+    - cron: "25 6,8,16,17 * * 1-5"    # Tokyo, Hong Kong, London
+    - cron: "25 20-23 * * 1-5"        # New York (close is 20:00 or 21:00 UTC)
+    - cron: "25 0,1,2,3 * * 2-6"      # catch-up before the Indian open
+  push:
+    branches: [main]
+    paths: ["scripts/world.py", ".github/workflows/world.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: world-closes
+  cancel-in-progress: false
+
+jobs:
+  world:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python scripts/world.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/world.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "World closes $(TZ=Asia/Kolkata date '+%d %b %Y, %H:%M IST')"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1
