@@ -51,6 +51,9 @@ Brought over from the Money-Movement (Streamlit) app. Open any stock with the sm
 
 The main page also has Rank history, Today's movers, India VIX and warnings on setups; Money & risk has "Who's in control".
 
+## Live index strip (top of every page)
+`docs/tape.js` shows Indian indices, USD/INR, crude oil, gold and world indices from Upstox, every 15 seconds, in a browser that has the Live page's token. A green dot means the market traded in the last few minutes; otherwise the time or date of the last trade is shown. USD/INR, crude and gold are the most traded futures contract; `scripts/tape_keys.py` (in the "Flows and IPOs" workflow) keeps the contract codes in `docs/tape.json`. Upstox's own `GLOBAL_INDICATOR` codes (USD/INR spot, Brent, WTI) are listed but its API refuses them.
+
 ## Live page (`live.html`)
 Today's prices during market hours, from Upstox, for the person whose Upstox account it is. Sector check uses the same token for its sector list; the other pages stay end of day.
 

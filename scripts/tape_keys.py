@@ -1,6 +1,6 @@
 """Upstox's instrument codes for the ticker at the top of every page (docs/tape.js).
 
-Crude oil, gold, silver and USD/INR are futures, so their codes change with every expiry: the next few contracts are kept
+Crude oil, gold and USD/INR are futures, so their codes change with every expiry: the next few contracts are kept
 and the page picks the right one. Writes docs/tape.json. Codes only, never Upstox prices.
 """
 import gzip
@@ -14,7 +14,7 @@ import requests
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "tape.json")
 URL = "https://assets.upstox.com/market-quote/instruments/exchange/%s.json.gz"
-FUTS = ("CRUDEOIL", "GOLD", "SILVER", "USDINR")
+FUTS = ("CRUDEOIL", "GOLD", "USDINR")
 
 
 def load(name):

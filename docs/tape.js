@@ -1,0 +1,65 @@
+/* Live index strip at the top of every page. Prices come from Upstox with the viewer's own token (the one saved on
+   the Live page); it stays in this browser and goes only to api.upstox.com. Contract codes come from tape.json. */
+(function () {
+"use strict";
+// name, code (or the futures in tape.json), decimals, minutes Upstox runs behind, tooltip
+var ITEMS = [
+  ["Nifty 50", "NSE_INDEX|Nifty 50", 0, 0], ["Sensex", "BSE_INDEX|SENSEX", 0, 0], ["Bank Nifty", "NSE_INDEX|Nifty Bank", 0, 0], ["Midcap Nifty", "NSE_INDEX|NIFTY MID SELECT", 0, 0, "Nifty Midcap Select, the one with futures and options"], ["Fin Nifty", "NSE_INDEX|Nifty Fin Service", 0, 0],
+  ["USD/INR", "USDINR", 2, 0, "Rupees per dollar, most traded NSE futures contract"], ["Crude oil ₹", "CRUDEOIL", 0, 0, "MCX crude oil, rupees a barrel, most traded futures contract"], ["Gold ₹", "GOLD", 0, 0, "MCX gold, rupees per 10 grams, most traded futures contract"],
+  ["GIFT Nifty", "GLOBAL_INDEX|SGX NIFTY", 0, 2], ["India VIX", "NSE_INDEX|India VIX", 2, 0, "Expected swings in the Nifty. Rising VIX means more fear"], ["Dow Jones", "GLOBAL_INDEX|^DJI", 0, 0], ["S&P 500", "GLOBAL_INDEX|^GSPC", 0, 0], ["US Tech 100", "GLOBAL_INDEX|IXIX", 0, 0],
+  ["Nikkei", "GLOBAL_INDEX|^N225", 0, 15, "Japan"], ["Hang Seng", "GLOBAL_INDEX|^HSI", 0, 15, "Hong Kong"], ["FTSE 100", "GLOBAL_INDEX|^FTSE", 0, 15, "UK"]];
+var URL = "https://api.upstox.com/v2/market-quote/quotes?instrument_key=", FUT = null, pick = {}, last = null, timer = null, busy = false, fails = 0;
+function get(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function num(x, d) { return Number(x).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+function ist(ms, o) { o.timeZone = "Asia/Kolkata"; return new Date(ms).toLocaleString("en-IN", o); }
+
+var css = document.createElement("style");
+css.textContent = ".tape{position:sticky;top:0;z-index:15;background:var(--card);border-bottom:1px solid var(--edge)}.tapei{max-width:1500px;margin:0 auto;padding:3px 10px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}" +
+  ".tc{padding:3px 6px;border-left:1px solid var(--line);min-width:0;line-height:1.3;white-space:nowrap}.tc:nth-child(8n+1){border-left:0}.tn{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--ink2);overflow:hidden}.tn small{font-size:10.5px;font-weight:500;margin-left:auto}" +
+  ".tn i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--good)}.tv{display:flex;justify-content:space-between;gap:4px;font-size:13px;font-variant-numeric:tabular-nums}.tv b{font-weight:700}.tv span{font-size:12px;font-weight:600}" +
+  ".tapem{grid-column:1/-1;padding:3px 8px;font-size:12.5px}html{scroll-padding-top:calc(var(--tape,0px) + 8px)}" +
+  "@media(max-width:900px){.tapei{display:flex;overflow-x:auto;scrollbar-width:none;padding:3px 6px}.tapei::-webkit-scrollbar{display:none}.tc{flex:0 0 auto;min-width:118px}.tc:nth-child(8n+1){border-left:1px solid var(--line)}.tc:first-child{border-left:0}.tapem{order:-1;flex:0 0 auto}}";
+document.head.appendChild(css);
+var bar = document.createElement("div"), box = document.createElement("div");
+bar.className = "tape"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Live indices"); box.className = "tapei"; box.tabIndex = 0; bar.appendChild(box);
+document.body.insertBefore(bar, document.body.firstChild);
+function size() { document.documentElement.style.setProperty("--tape", bar.offsetHeight + "px"); }
+if (window.ResizeObserver) new ResizeObserver(size).observe(bar);
+
+function cell(it, q) {
+  if (!q) return '<div class="tc"><div class="tn">' + esc(it[0]) + '</div><div class="tv"><b>–</b></div></div>';
+  var now = Date.now(), live = now - q.t < (it[3] + 10) * 60000, was = q.p - q.c, pct = was > 0 ? q.c / was * 100 : 0, up = Math.abs(pct) < .005 ? 0 : pct, day = { day: "numeric", month: "short" }, today = ist(q.t, day) === ist(now, day);
+  var tip = (it[4] ? it[4] + ". " : "") + "Change from the last close. Last traded " + ist(q.t, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + " IST" + (it[3] ? ". Upstox sends this one about " + it[3] + " minutes late" : "");
+  var good = it[0] === "India VIX" ? -up : up;
+  return '<div class="tc" title="' + esc(tip) + '"><div class="tn">' + (live ? "<i></i>" : "") + "<span>" + esc(it[0]) + "</span>" + (live ? (it[3] > 5 ? "<small>" + it[3] + "m late</small>" : "") : "<small>" + (today ? ist(q.t, { hour: "numeric", minute: "2-digit" }) : ist(q.t, day)) + "</small>") + '</div><div class="tv"><b>' + num(q.p, it[2]) + '</b><span class="' + (good > 0 ? "up" : good < 0 ? "dn" : "mut") + '">' + (up > 0 ? "+" : "") + num(up, 2) + "%</span></div></div>";
+}
+function draw(msg) { var x = box.scrollLeft; box.innerHTML = (msg ? '<div class="tapem">' + msg + "</div>" : "") + ITEMS.map(function (it) { return cell(it, last && last.q[it[0]]); }).join(""); box.scrollLeft = x; size(); }
+function ask(t) { box.innerHTML = '<div class="tapem">' + t + "</div>"; size(); }
+
+function plan(ms) { clearTimeout(timer); timer = setTimeout(loop, ms); }
+function loop() {
+  clearTimeout(timer); if (busy || document.hidden) return;
+  var tok = get("asd_upstox_token"); if (!tok) { ask('Live Nifty, Sensex, Bank Nifty, rupee, crude, gold and world indices show here. <a href="live.html">Connect Upstox</a>'); plan(5000); return; }
+  busy = true; var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 20000);
+  (FUT ? Promise.resolve(FUT) : fetch("tape.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })).then(function (f) { FUT = f;
+    var codes = []; ITEMS.forEach(function (it) { if (it[1].indexOf("|") > 0) codes.push(it[1]); else if (pick[it[1]]) codes.push(pick[it[1]]); else (f[it[1]] || []).forEach(function (c) { if (c[1] > Date.now()) codes.push(c[0]); }); });
+    return fetch(URL + encodeURIComponent(codes.join(",")), { headers: { Accept: "application/json", Authorization: "Bearer " + tok }, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: stop.signal });
+  }).then(function (r) { if (!r.ok) { var e = new Error("Upstox " + r.status); e.status = r.status; throw e; } return r.json(); }).then(function (j) {
+    var by = {}, q = {}, d = j.data || {}, any = false; Object.keys(d).forEach(function (n) { var x = d[n]; if (x && x.last_price > 0) by[x.instrument_token] = x; });
+    ITEMS.forEach(function (it) { var k = it[1];
+      // futures: stay with the contract that trades the most, so the strip rolls over by itself near expiry
+      if (k.indexOf("|") < 0) { if (!pick[k]) { var best = null; (FUT[k] || []).forEach(function (c) { var x = by[c[0]]; if (x && (!best || (x.volume || 0) > (by[best].volume || 0))) best = c[0]; }); if (best && by[best].volume > 0) pick[k] = best; k = best; } else k = pick[k]; }
+      var x = by[k]; if (x) q[it[0]] = { p: x.last_price, c: x.net_change || 0, t: +x.last_trade_time || 0 }; else if (last && last.q[it[0]]) q[it[0]] = last.q[it[0]]; });
+    busy = false; fails = 0; last = { at: Date.now(), q: q }; try { localStorage.setItem("asd_tape", JSON.stringify(last)); } catch (e) {}
+    draw(); any = ITEMS.some(function (it) { var x = q[it[0]]; return x && Date.now() - x.t < (it[3] + 10) * 60000; }); var s = 15; try { s = Math.max(15, +JSON.parse(get("asd_live_every")) || 15); } catch (e) {} plan(any ? s * 1000 : 60000);
+  }).catch(function (e) { busy = false; fails++;
+    if (e.status === 401) { ask('Upstox needs connecting again to show live indices. <a href="live.html">Reconnect</a>'); plan(60000); return; }
+    draw("Can’t reach Upstox, trying again." + (last ? " Prices from " + ist(last.at, { hour: "numeric", minute: "2-digit" }) + "." : "")); plan((e.status === 429 ? 120 : Math.min(120, 15 * Math.pow(2, fails - 1))) * 1000);
+  }).finally(function () { clearTimeout(t); });
+}
+document.addEventListener("visibilitychange", function () { if (!document.hidden && (!last || Date.now() - last.at > 10000)) plan(fails ? 5000 : 0); });
+try { last = JSON.parse(get("asd_tape")) || null; if (!last || !last.q) last = null; } catch (e) { last = null; }
+if (get("asd_upstox_token")) draw();
+loop();
+})();
