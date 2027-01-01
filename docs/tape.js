@@ -3,12 +3,11 @@
 (function () {
 "use strict";
 // Upstox calls IXIX "US Tech 100", but its level is the Nasdaq Composite's, not the Nasdaq 100's
-var US = "For some hours after the US closes, Upstox can show a rate from about an hour before the close, until it updates to the official one";
 // name, code (or the futures in tape.json), decimals, minutes Upstox runs behind, tooltip
 var ITEMS = [
   ["Nifty 50", "NSE_INDEX|Nifty 50", 0, 0], ["Sensex", "BSE_INDEX|SENSEX", 0, 0], ["Bank Nifty", "NSE_INDEX|Nifty Bank", 0, 0], ["Midcap Nifty", "NSE_INDEX|NIFTY MID SELECT", 0, 0, "Nifty Midcap Select, the one with futures and options"], ["Fin Nifty", "NSE_INDEX|Nifty Fin Service", 0, 0],
   ["USD/INR", "USDINR", 2, 0, "Rupees per dollar, most traded NSE futures contract"], ["Crude oil ₹", "CRUDEOIL", 0, 0, "MCX crude oil, rupees a barrel, most traded futures contract"], ["Gold ₹", "GOLD", 0, 0, "MCX gold, rupees per 10 grams, most traded futures contract"],
-  ["GIFT Nifty", "GLOBAL_INDEX|SGX NIFTY", 0, 2], ["India VIX", "NSE_INDEX|India VIX", 2, 0, "Expected swings in the Nifty. Rising VIX means more fear"], ["Dow Jones", "GLOBAL_INDEX|^DJI", 0, 0, US], ["S&P 500", "GLOBAL_INDEX|^GSPC", 0, 0, US], ["Nasdaq", "GLOBAL_INDEX|IXIX", 0, 0, US],
+  ["GIFT Nifty", "GLOBAL_INDEX|SGX NIFTY", 0, 2], ["India VIX", "NSE_INDEX|India VIX", 2, 0, "Expected swings in the Nifty. Rising VIX means more fear"], ["Dow Jones", "GLOBAL_INDEX|^DJI", 0, 0], ["S&P 500", "GLOBAL_INDEX|^GSPC", 0, 0], ["Nasdaq", "GLOBAL_INDEX|IXIX", 0, 0],
   ["Nikkei", "GLOBAL_INDEX|^N225", 0, 15, "Japan"], ["Hang Seng", "GLOBAL_INDEX|^HSI", 0, 15, "Hong Kong"], ["FTSE 100", "GLOBAL_INDEX|^FTSE", 0, 15, "UK"]];
 // the same thing on TradingView; 1! is the nearest futures contract
 var TV = { "Nifty 50": "NSE:NIFTY", "Sensex": "BSE:SENSEX", "Bank Nifty": "NSE:BANKNIFTY", "Midcap Nifty": "NSE:NIFTY_MID_SELECT", "Fin Nifty": "NSE:CNXFINANCE", "USD/INR": "NSE:USDINR1!", "Crude oil ₹": "MCX:CRUDEOIL1!", "Gold ₹": "MCX:GOLD1!", "GIFT Nifty": "NSEIX:NIFTY1!", "India VIX": "NSE:INDIAVIX", "Dow Jones": "DJ:DJI", "S&P 500": "SP:SPX", "Nasdaq": "NASDAQ:IXIC", "Nikkei": "TVC:NI225", "Hang Seng": "HSI:HSI", "FTSE 100": "FTSE:UKX" };
@@ -17,6 +16,21 @@ function get(k) { try { return localStorage.getItem(k) || ""; } catch (e) { retu
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 function num(x, d) { return Number(x).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 function ist(ms, o) { o.timeZone = "Asia/Kolkata"; return new Date(ms).toLocaleString("en-IN", o); }
+
+/* Upstox's world rates can stop before the close, sit a fixed number of points off, or count GIFT Nifty's change from
+   an old close. world.json (scripts/world.py) has the official closes; this puts Upstox's moves on top of them. */
+var WORLD = null, worldAt = 0, ZONE = { "Dow Jones": "America/New_York", "S&P 500": "America/New_York", "Nasdaq": "America/New_York", "Nikkei": "Asia/Tokyo", "Hang Seng": "Asia/Hong_Kong", "FTSE 100": "Europe/London" };
+function world() { if (WORLD && Date.now() - worldAt < 1800000) return Promise.resolve();
+  return fetch("world.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (w) { WORLD = w; worldAt = Date.now(); }).catch(function () { WORLD = WORLD || {}; }); }
+function giftSession(t) { var d = new Date(t + 19800000), m = d.getUTCHours() * 60 + d.getUTCMinutes(), day = Math.floor((t + 19800000) / 86400000); return m < 380 ? (day - 1) + "b" : day + (m < 960 ? "a" : "b"); }   // 06:30-15:40 and 16:35-02:45 IST
+function fix(name, u) {
+  var w = WORLD && WORLD[name]; if (!w) return u;
+  if (name === "GIFT Nifty") { if (u.t < w.t) return { p: w.c, c: w.c - w.p, t: w.t }; if (u.t - w.t > 5 * 86400000) return u;
+    return giftSession(u.t) === giftSession(w.t) ? { p: u.p, c: u.p - w.p, t: u.t } : { p: u.p, c: u.p - w.c, t: u.t, n: "Change since " + ist(w.t, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) }; }
+  var day = new Date(u.t).toLocaleDateString("en-CA", { timeZone: ZONE[name] }), was = u.p - u.c, done = { p: w.c, c: w.c - w.p, t: w.t || Date.parse(w.d + "T12:00:00Z") };
+  if (day <= w.d || Math.abs(was - w.p) < Math.abs(was - w.c) && Math.abs(was / w.p - 1) < .004 && Date.parse(day) - Date.parse(w.d) < 5 * 86400000) return done;      // that session is over (or it is a holiday): official close
+  return Math.abs(was / w.c - 1) < .006 ? { p: w.c + u.c, c: u.c, t: u.t } : u;      // a new session: Upstox's move on the official close
+}
 
 var css = document.createElement("style");
 css.textContent = ".tape{position:sticky;top:0;z-index:15;background:var(--card);border-bottom:1px solid var(--edge)}.tapeo{max-width:1500px;margin:0 auto;display:flex;align-items:stretch}.tapei{flex:1;min-width:0;padding:3px 4px 3px 10px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}" +
@@ -43,7 +57,7 @@ function cell(it, q) {
   var a = '<a class="tc" href="https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(TV[it[0]]) + '" target="_blank" rel="noopener" title="';
   if (!q) return a + 'Open the chart"><div class="tn">' + esc(it[0]) + '</div><div class="tv"><b>–</b></div></a>';
   var now = Date.now(), live = now - q.t < (it[3] + 10) * 60000, was = q.p - q.c, pct = was > 0 ? q.c / was * 100 : 0, up = Math.abs(pct) < .005 ? 0 : pct, day = { day: "numeric", month: "short" }, today = ist(q.t, day) === ist(now, day);
-  var tip = (it[4] ? it[4] + ". " : "") + "Change from the last close. Last traded " + ist(q.t, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + " IST" + (it[3] ? ". Upstox sends this one about " + it[3] + " minutes late" : "");
+  var tip = (it[4] ? it[4] + ". " : "") + (q.n || "Change from the last close") + ". Last traded " + ist(q.t, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + " IST" + (it[3] ? ". Upstox sends this one about " + it[3] + " minutes late" : "");
   var good = it[0] === "India VIX" ? -up : up;
   return a + esc("Open the chart. " + tip) + '"><div class="tn">' + (live ? "<i></i>" : "") + "<span>" + esc(it[0]) + "</span>" + (live ? (it[3] > 5 ? "<small>" + it[3] + "m late</small>" : "") : "<small>" + (today ? ist(q.t, { hour: "numeric", minute: "2-digit" }) : ist(q.t, day)) + "</small>") + '</div><div class="tv"><b>' + num(q.p, it[2]) + '</b><span class="' + (good > 0 ? "up" : good < 0 ? "dn" : "mut") + '">' + (up > 0 ? "+" : "") + num(up, 2) + "%</span></div></a>";
 }
@@ -59,7 +73,7 @@ function loop() {
   clearTimeout(timer); if (busy || off || document.hidden) return;
   var tok = get("asd_upstox_token"); if (!tok) { ask('Live Nifty, Sensex, Bank Nifty, rupee, crude, gold and world indices show here. <a href="live.html">Connect Upstox</a>'); plan(5000); return; }
   busy = true; var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 20000);
-  (FUT ? Promise.resolve(FUT) : fetch("tape.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })).then(function (f) { FUT = f;
+  world().then(function () { return FUT ? FUT : fetch("tape.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); }).then(function (f) { FUT = f;
     var codes = []; ITEMS.forEach(function (it) { if (it[1].indexOf("|") > 0) codes.push(it[1]); else if (pick[it[1]]) codes.push(pick[it[1]]); else (f[it[1]] || []).forEach(function (c) { if (c[1] > Date.now()) codes.push(c[0]); }); });
     return fetch(URL + encodeURIComponent(codes.join(",")), { headers: { Accept: "application/json", Authorization: "Bearer " + tok }, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: stop.signal });
   }).then(function (r) { if (!r.ok) { var e = new Error("Upstox " + r.status); e.status = r.status; throw e; } return r.json(); }).then(function (j) {
@@ -67,7 +81,7 @@ function loop() {
     ITEMS.forEach(function (it) { var k = it[1];
       // futures: stay with the contract that trades the most, so the strip rolls over by itself near expiry
       if (k.indexOf("|") < 0) { if (!pick[k]) { var best = null; (FUT[k] || []).forEach(function (c) { var x = by[c[0]]; if (x && (!best || (x.volume || 0) > (by[best].volume || 0))) best = c[0]; }); if (best && by[best].volume > 0) pick[k] = best; k = best; } else k = pick[k]; }
-      var x = by[k]; if (x) q[it[0]] = { p: x.last_price, c: x.net_change || 0, t: +x.last_trade_time || 0 }; else if (last && last.q[it[0]]) q[it[0]] = last.q[it[0]]; });
+      var x = by[k]; if (x) q[it[0]] = fix(it[0], { p: x.last_price, c: x.net_change || 0, t: +x.last_trade_time || 0 }); else if (last && last.q[it[0]]) q[it[0]] = last.q[it[0]]; });
     busy = false; fails = 0; last = { at: Date.now(), q: q }; try { localStorage.setItem("asd_tape", JSON.stringify(last)); } catch (e) {}
     draw(); any = ITEMS.some(function (it) { var x = q[it[0]]; return x && Date.now() - x.t < (it[3] + 10) * 60000; }); var s = 15; try { s = Math.max(15, +JSON.parse(get("asd_live_every")) || 15); } catch (e) {} plan(any ? s * 1000 : 60000);
   }).catch(function (e) { busy = false; fails++;
