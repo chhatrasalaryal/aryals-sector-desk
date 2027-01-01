@@ -3,7 +3,7 @@
 (function () {
 "use strict";
 // Upstox calls IXIX "US Tech 100", but its level is the Nasdaq Composite's, not the Nasdaq 100's
-var US = "Once the US closes, this is Upstox\u2019s last rate, from about an hour before the close, so it can differ a little from the official close";
+var US = "For some hours after the US closes, Upstox can show a rate from about an hour before the close, until it updates to the official one";
 // name, code (or the futures in tape.json), decimals, minutes Upstox runs behind, tooltip
 var ITEMS = [
   ["Nifty 50", "NSE_INDEX|Nifty 50", 0, 0], ["Sensex", "BSE_INDEX|SENSEX", 0, 0], ["Bank Nifty", "NSE_INDEX|Nifty Bank", 0, 0], ["Midcap Nifty", "NSE_INDEX|NIFTY MID SELECT", 0, 0, "Nifty Midcap Select, the one with futures and options"], ["Fin Nifty", "NSE_INDEX|Nifty Fin Service", 0, 0],
