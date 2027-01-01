@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: "25 6,8,16,17 * * 1-5"    # Tokyo, Hong Kong, London
     - cron: "25 20-23 * * 1-5"        # New York (close is 20:00 or 21:00 UTC)
-    - cron: "25 0,1,2,3 * * 2-6"      # catch-up before the Indian open
+    - cron: "10,40 0-3 * * 1-6"       # catch-up, and GIFT Nifty, before the Indian open
   push:
     branches: [main]
     paths: ["scripts/world.py", ".github/workflows/world.yml"]

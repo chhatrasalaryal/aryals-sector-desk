@@ -18,12 +18,26 @@ OUT = os.path.join(ROOT, "docs", "world.json")
 TICKERS = {"Dow Jones": "^DJI", "S&P 500": "^GSPC", "Nasdaq": "^IXIC", "Nikkei": "^N225", "Hang Seng": "^HSI", "FTSE 100": "^FTSE"}
 
 
+def secs(x):
+    """Yahoo's times arrive as seconds or as a Timestamp, depending on the version."""
+    return x.timestamp() if hasattr(x, "timestamp") else x
+
+
+def gift(g):
+    """NSE's {LASTPRICE, DAYCHANGE, TIMESTMP} as {c: last price, p: the close NSE measures from, t: time in ms}."""
+    t = datetime.strptime(g["TIMESTMP"], "%d-%b-%Y %H:%M").replace(tzinfo=ZoneInfo("Asia/Kolkata"))
+    c, ch = float(g["LASTPRICE"]), float(g["DAYCHANGE"])
+    if c <= 0 or abs(ch / c) > 0.15:
+        raise ValueError(g)
+    return {"c": c, "p": round(c - ch, 2), "t": int(t.timestamp() * 1000)}
+
+
 def finished(closes, meta, now):
     """Last finished session: {d: its date, c: close, p: close before it, t: time in ms}. closes = {date: close}."""
     tz = ZoneInfo(meta["exchangeTimezoneName"])
-    last = datetime.fromtimestamp(meta["regularMarketTime"], tz)
-    end = meta.get("currentTradingPeriod", {}).get("regular", {}).get("end")
-    end = end.timestamp() if hasattr(end, "timestamp") else end
+    last = datetime.fromtimestamp(secs(meta["regularMarketTime"]), tz)
+    end = (meta.get("currentTradingPeriod") or {}).get("regular")
+    end = secs(end["end"]) if isinstance(end, dict) and "end" in end else None
     # 20 minutes' grace: Yahoo runs up to 15 minutes late for some exchanges
     open_now = last.date() == now.astimezone(tz).date() and (end is None or now.timestamp() < end + 1200)
     days = sorted(d for d in closes if d < last.date())
@@ -55,8 +69,11 @@ def main():
             print(name, out[name])
         except Exception as e:
             print(f"::warning::{name} kept as it was:", repr(e))
-    g = (get_json(N + "/api/marketStatus", N + "/") or {}).get("giftnifty")
-    print("GIFT Nifty from NSE:", g)
+    try:
+        out["GIFT Nifty"] = gift(get_json(N + "/api/marketStatus", N + "/")["giftnifty"])
+        print("GIFT Nifty", out["GIFT Nifty"])
+    except Exception as e:
+        print("::warning::GIFT Nifty kept as it was:", repr(e))
     with open(OUT, "w") as fh:
         json.dump(out, fh, indent=0, sort_keys=True)
 
