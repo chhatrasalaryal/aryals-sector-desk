@@ -157,11 +157,17 @@ table.kv td{white-space:normal;vertical-align:top}table.kv td:last-child{white-s
 /* a stock name and its chart button stay on one line */
 .tkr{white-space:nowrap}
 
-/* Sector check: every sector's move in one list */
-.glance{columns:3;column-gap:22px}
-.glance a{display:grid;grid-template-columns:minmax(0,1fr) 56px 54px;gap:8px;align-items:center;padding:3px 6px;border-bottom:1px solid var(--line);font-size:13px;text-decoration:none;break-inside:avoid}
-.glance a:hover{background:var(--hover)}.glance a[aria-current]{background:var(--y);font-weight:700}
-.gn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-.gb{position:relative;height:10px}.gb i{position:absolute;top:0;height:10px;min-width:1px;background:var(--good)}.gb i.neg{background:var(--bad)}
-@media(max-width:900px){.glance{columns:2}}
-@media(max-width:600px){.glance{columns:1;max-height:62vh;overflow:auto}.glance a{padding:6px}}
+/* Sector check: watchlist of all sectors beside the open one */
+.wrap.wide{max-width:1500px}
+.desk2{display:grid;grid-template-columns:390px minmax(0,1fr);gap:14px;align-items:start}
+.wl{grid-column:auto;position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;padding:0;overflow:hidden}.wl[hidden]{display:none}
+.wlh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 8px;font-size:13px;font-weight:700}.wlh>b{font:800 20px/1.1 var(--disp)}
+.wlb{position:relative;overflow:auto;min-height:0}
+.wl table{table-layout:fixed;font-size:13px}.wl th{padding:0;z-index:1}.wl th:first-child{width:39%}
+.wl th button{all:unset;box-sizing:border-box;width:100%;padding:7px 6px;cursor:pointer;text-align:right;white-space:nowrap}.wl th button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.wl th:first-child button{text-align:left;padding-left:14px}.wl th[aria-sort]{color:var(--ink)}
+.wl td{padding:8px 6px 8px 0;font-size:12.5px}.wl td:first-child{overflow:hidden;text-overflow:ellipsis;padding-left:14px;font-size:13.5px}.wl td:last-child,.wl th:last-child button{padding-right:12px}
+.wl td.by{font-weight:700;font-size:13.5px}.wl td a{text-decoration:none}.wl tbody tr{cursor:pointer}
+.wl tr.on,.wl tr.on:hover{background:var(--y)}.wl tr.on a{font-weight:700}
+.wlback{display:none}
+@media(max-width:980px){.desk2{grid-template-columns:minmax(0,1fr)}.wl{position:static;max-height:70vh}.wlback{display:inline-block;margin-bottom:8px;font-size:13px}}

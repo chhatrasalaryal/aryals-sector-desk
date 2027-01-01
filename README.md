@@ -46,7 +46,7 @@ Brought over from the Money-Movement (Streamlit) app. Open any stock with the sm
 | Chart | A year of daily candles from the `stock-data` branch, which each update replaces with one new commit so the repo stays small |
 | Who's in control | 0-100 guess from price and volume, formula in `scripts/checkup.py`. 65+ being bought, 35 or less being sold |
 | The company | P/E, ROE, growth, debt from Yahoo, kept in `docs/fund.json`. Each update refreshes the 150 oldest; run the workflow with a bigger number to refresh all |
-| All sectors at a glance | Every sector's 1-day, 1-week, 1-month or 3-month move from `docs/data.json`, sorted high to low or low to high. The choice is remembered in the browser |
+| Sectors watchlist | Every sector's 1-day, 1-week, 1-month and 3-month move from `docs/data.json`. Click a heading to sort, again to reverse. The choice is remembered in the browser |
 | Sector rank history | The sector score worked out again for each of the last 60 sessions |
 
 The main page also has Rank history, Today's movers, India VIX and warnings on setups; Money & risk has "Who's in control".
