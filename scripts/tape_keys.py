@@ -31,7 +31,7 @@ def futures(rows, now):
         m = x.get("underlying_symbol") or x.get("asset_symbol")
         if x.get("instrument_type") == "FUT" and m in out and x.get("segment") in ("MCX_FO", "NCD_FO") and int(x.get("expiry") or 0) > now:
             out[m].append([x["instrument_key"], int(x["expiry"])])
-    return {m: sorted(v, key=lambda a: a[1])[:4] for m, v in out.items()}
+    return {m: sorted(v, key=lambda a: a[1])[:14 if m == "USDINR" else 4] for m, v in out.items()}
 
 
 def main():
