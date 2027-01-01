@@ -1,0 +1,130 @@
+{
+"global": {
+"GLOBAL_INDEX|DOW FUTURES": [
+"US 30",
+"20 Seconds"
+],
+"GLOBAL_INDEX|IXIX": [
+"US Tech 100",
+"20 Seconds"
+],
+"GLOBAL_INDEX|SGX NIFTY": [
+"GIFT NIFTY",
+"120 Seconds"
+],
+"GLOBAL_INDEX|^DJI": [
+"DOW JONES",
+"20 Seconds"
+],
+"GLOBAL_INDEX|^FCHI": [
+"CAC 40",
+"900 Seconds"
+],
+"GLOBAL_INDEX|^FTSE": [
+"FTSE 100",
+"900 Seconds"
+],
+"GLOBAL_INDEX|^GDAXI": [
+"DAX",
+"900 Seconds"
+],
+"GLOBAL_INDEX|^GSPC": [
+"S&P",
+"20 Seconds"
+],
+"GLOBAL_INDEX|^HSI": [
+"HANG SENG",
+"900 Seconds"
+],
+"GLOBAL_INDEX|^N225": [
+"NIKKEI 225",
+"900 Seconds"
+],
+"GLOBAL_INDICATOR|BZUSD": [
+"Oil (Brent)",
+"20 Seconds"
+],
+"GLOBAL_INDICATOR|CLUSD": [
+"Oil (WTI)",
+"20 Seconds"
+],
+"GLOBAL_INDICATOR|USDINR": [
+"USD INR",
+"20 Seconds"
+]
+},
+"mcx": {
+"CRUDEOIL": [
+[
+"MCX_FO|580377",
+1800383399000
+],
+[
+"MCX_FO|582828",
+1803061799000
+],
+[
+"MCX_FO|584773",
+1805480999000
+],
+[
+"MCX_FO|588645",
+1808159399000
+]
+],
+"GOLD": [
+[
+"MCX_FO|559933",
+1801852199000
+],
+[
+"MCX_FO|569424",
+1806949799000
+],
+[
+"MCX_FO|575691",
+1812133799000
+],
+[
+"MCX_FO|582365",
+1817490599000
+]
+],
+"NATURALGAS": [
+[
+"MCX_FO|581135",
+1800901799000
+],
+[
+"MCX_FO|583829",
+1803407399000
+],
+[
+"MCX_FO|586586",
+1805999399000
+],
+[
+"MCX_FO|590145",
+1808850599000
+]
+],
+"SILVER": [
+[
+"MCX_FO|564619",
+1804271399000
+],
+[
+"MCX_FO|572772",
+1809541799000
+],
+[
+"MCX_FO|579304",
+1814812199000
+],
+[
+"MCX_FO|585027",
+1819996199000
+]
+]
+}
+}
